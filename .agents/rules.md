@@ -4,3 +4,4 @@
 - ネスト構造を減らす
 - プロパティの命令規則はsnake_case
 - 日付はISO8601(UTC)形式を使用する
+- pr,issueはlabelsを適切に付与する

@@ -34,7 +34,20 @@ comming soon
 
 ### gitとgithubの運用方法
 
-comming soon
+### ブランチについて
+
+devlopブランチが開発環境でmasterが本番環境です。
+
+| ブランチ名 | 役割                               | 派生元  | マージ先        |
+| ---------- | ---------------------------------- | ------- | --------------- |
+| master     | 公開するものを置くブランチ         |         |                 |
+| develop    | 開発中のものを置くブランチ         | master  | master          |
+| release    | 次にリリースするものを置くブランチ | develop | develop, master |
+| feature-\* | 新機能開発中に使うブランチ         | develop | develop         |
+| hotfix-\*  | 公開中のもののバグ修正用ブランチ   | master  | develop, master |
+
+issueを上げる際はテンプレートを利用してください。
+
 
 ### プロジェクトを進めるうえでの参考記事
 

@@ -6,13 +6,9 @@ comming soon
 
 ### コーディングルール
 
-comming soon
+[コーディングルールはこちら](https://github.com/minetan1229/milcy_alg_v2/blob/master/CONTRIBUTING.md)
 
 ### 開発構成の概要
-
-comming soon
-
-### 各種リポジトリのリンク
 
 comming soon
 
@@ -46,8 +42,20 @@ devlopブランチが開発環境でmasterが本番環境です。
 | feature-\* | 新機能開発中に使うブランチ         | develop | develop         |
 | hotfix-\*  | 公開中のもののバグ修正用ブランチ   | master  | develop, master |
 
-issueを上げる際はテンプレートを利用してください。
+### コミットメッセージの記法
 
+fix：バグ修正
+hotfix：クリティカルなバグ修正
+add：新規（ファイル）機能追加
+update：機能修正（バグではない）
+change：仕様変更
+clean：整理（リファクタリング等）
+disable：無効化（コメントアウト等）
+remove：削除（ファイル）
+upgrade：バージョンアップ
+revert：変更取り消し
+
+issueを上げる際はテンプレートを利用してください。
 
 ### プロジェクトを進めるうえでの参考記事
 

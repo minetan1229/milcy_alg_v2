@@ -1,0 +1,121 @@
+name: CI
+
+on:
+  push:
+    branches: [master, develop]
+  pull_request:
+    branches: [master, develop]
+
+permissions:
+  contents: read
+
+jobs:
+  repo-hygiene:
+    name: Repo Hygiene & Security Scan
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check LF, case collisions, and secret/path leaks
+        run: |
+          python3 - << 'EOF'
+          import re
+          import subprocess
+          import sys
+          from pathlib import Path
+
+          tracked = subprocess.check_output(
+              ["git", "ls-files", "-z"], text=False
+          ).split(b"\x00")
+          paths = [p.decode("utf-8") for p in tracked if p]
+
+          errors: list[str] = []
+
+          # 1. Case-insensitive filename collision check (Windows/Linux portability)
+          seen_lower: dict[str, str] = {}
+          for p in paths:
+              key = p.lower()
+              if key in seen_lower and seen_lower[key] != p:
+                  errors.append(f"Case collision: {seen_lower[key]} <-> {p}")
+              seen_lower[key] = p
+
+          # 2. Disallowed tracked secret files
+          for p in paths:
+              name = Path(p).name
+              if name == ".env" or (name.startswith(".env.") and name != ".env.example"):
+                  errors.append(f"Tracked secret file forbidden: {p}")
+
+          # 3. LF line ending check (skip read-only legacy AGENTS.md)
+          text_exts = {".md", ".py", ".toml", ".yml", ".yaml", ".json", ".txt", ".cfg", ".ini"}
+          crlf_skip = {"AGENTS.md"}
+          secret_patterns = [
+              ("GitHub token", re.compile(r"(?:ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})")),
+              ("Discord webhook", re.compile(r"https://(?:canary\.|ptb\.)?discord(?:app)?\.com/api/webhooks/")),
+              ("Windows abs path", re.compile(r"[A-Za-z]:\\(?:Users|Documents|Desktop)\\")),
+              ("Unix home path", re.compile(r"(?:/Users/|/home/)[A-Za-z0-9_.-]+/")),
+              ("Private LAN IP", re.compile(r"\b(?:192\.168\.\d{1,3}\.\d{1,3}|10\.\d{1,3}\.\d{1,3}\.\d{1,3})\b")),
+          ]
+
+          for p in paths:
+              file_path = Path(p)
+              if not file_path.is_file():
+                  continue
+              raw = file_path.read_bytes()
+              if b"\x00" in raw:
+                  continue
+              if (file_path.suffix.lower() in text_exts or file_path.name == ".gitignore") and p not in crlf_skip:
+                  if b"\r\n" in raw:
+                      errors.append(f"CRLF detected (LF required): {p}")
+              if p == ".github/workflows/ci.yml":
+                  continue
+              text = raw.decode("utf-8", errors="replace")
+              for label, pat in secret_patterns:
+                  if pat.search(text):
+                      errors.append(f"{label} detected in {p}")
+
+          if errors:
+              for err in errors:
+                  print(f"ERROR: {err}", file=sys.stderr)
+              sys.exit(1)
+          print(f"Hygiene OK: {len(paths)} tracked files verified.")
+          EOF
+
+  python-quality:
+    name: Python Lint, Format & Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Detect Python files and tests
+        id: detect
+        run: |
+          py_count=$(git ls-files '*.py' | wc -l | tr -d ' ')
+          test_count=$(git ls-files 'tests/*.py' 'tests/**/*.py' | wc -l | tr -d ' ')
+          echo "py_count=${py_count}" >> "$GITHUB_OUTPUT"
+          echo "test_count=${test_count}" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Python 3.12
+        if: steps.detect.outputs.py_count != '0'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Ruff and run lint/format checks
+        if: steps.detect.outputs.py_count != '0'
+        run: |
+          python -m pip install --upgrade pip ruff
+          ruff check .
+          ruff format --check .
+
+      - name: Run pytest when test suite exists
+        if: steps.detect.outputs.test_count != '0'
+        run: |
+          python -m pip install pytest
+          pytest -q

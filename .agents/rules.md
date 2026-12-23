@@ -1,2 +1,3 @@
 - 返信は流暢な日本語で行う
 - pr,issueはlabelsを適切に付与する
+- ../CONTRIBUTING.mdの内容に従う

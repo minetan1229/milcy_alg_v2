@@ -1,0 +1,18 @@
+# Enforce LF line endings across the repository (REQ-OPS-006)
+* text=auto eol=lf
+
+# AGENTS.md is strictly read-only and must not be normalized
+AGENTS.md -text
+
+# Explicit binary assets
+*.pdf binary
+*.png binary
+*.jpg binary
+*.mp4 binary
+*.mov binary
+*.mkv binary
+*.zst binary
+*.whl binary
+*.so binary
+*.npz binary
+*.parquet binary

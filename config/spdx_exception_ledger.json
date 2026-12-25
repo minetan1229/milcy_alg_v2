@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0",
+  "permissive_spdx_allowlist": [
+    "MIT",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "Apache-2.0",
+    "ISC",
+    "PSF-2.0",
+    "CC0-1.0",
+    "Unlicense",
+    "0BSD"
+  ],
+  "forbidden_core_licenses": [
+    "GPL-2.0-only",
+    "GPL-2.0-or-later",
+    "GPL-3.0-only",
+    "GPL-3.0-or-later",
+    "LGPL-2.1-only",
+    "LGPL-2.1-or-later",
+    "LGPL-3.0-only",
+    "LGPL-3.0-or-later",
+    "AGPL-3.0-only",
+    "AGPL-3.0-or-later"
+  ],
+  "manual_exceptions": [
+    {
+      "package": "Eigen",
+      "spdx_id": "MPL-2.0",
+      "version_constraint": ">=3.4.0,<4.0",
+      "approved_at_utc": "2026-12-25T07:10:00Z",
+      "conditions": [
+        "unmodified upstream header-only library",
+        "compile all host and device TUs with -DEIGEN_MPL2_ONLY",
+        "include third-party MPL-2.0 license notice in distribution packages"
+      ],
+      "rationale": "Linear algebra core for 6DOF/VLM (T-08 section 3.3, REQ-SCP-007)."
+    }
+  ]
+}

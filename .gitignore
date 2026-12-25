@@ -1,1 +1,30 @@
+# Secrets & local runtime (REQ-SEC-001, REQ-OPS-006)
 .env
+.env.*
+RUNTIME_ROOT/
+DATA_ROOT/
+*.pem
+*.key
+
+# Python & caches
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+build/
+dist/
+
+# Compiled native artifacts & large media
+*.so
+*.pyd
+*.dll
+*.whl
+*.mp4
+*.mov
+*.mkv
+*.avi
+*.zst

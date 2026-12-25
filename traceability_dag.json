@@ -1,0 +1,554 @@
+{
+  "schema_version": "1.0",
+  "source_document": "main.md",
+  "source_version": "1.2.1",
+  "source_status": "frozen_v1_2_1",
+  "nodes": [
+    {
+      "id": "REQ-SCP-001",
+      "node_kind": "REQ",
+      "req_type": "RES",
+      "priority": "Must",
+      "stage": "stage_1",
+      "depends_on": [
+        "REQ-EXP-001",
+        "REQ-EXP-005",
+        "REQ-PHY-001"
+      ]
+    },
+    {
+      "id": "REQ-SCP-002",
+      "node_kind": "REQ",
+      "req_type": "RES",
+      "priority": "Must",
+      "stage": "stage_1",
+      "depends_on": [
+        "REQ-EXP-002",
+        "REQ-EXP-004",
+        "REQ-SCP-001"
+      ]
+    },
+    {
+      "id": "REQ-SCP-003",
+      "node_kind": "REQ",
+      "req_type": "CON",
+      "priority": "Must",
+      "stage": "both",
+      "depends_on": []
+    },
+    {
+      "id": "REQ-SCP-004",
+      "node_kind": "REQ",
+      "req_type": "CON",
+      "priority": "Must",
+      "stage": "both",
+      "depends_on": []
+    },
+    {
+      "id": "REQ-SCP-005",
+      "node_kind": "REQ",
+      "req_type": "CON",
+      "priority": "Must",
+      "stage": "stage_1",
+      "depends_on": [
+        "CAL-002",
+        "REQ-DOM-006"
+      ]
+    },
+    {
+      "id": "REQ-SCP-006",
+      "node_kind": "REQ",
+      "req_type": "CON",
+      "priority": "Must",
+      "stage": "both",
+      "depends_on": []
+    },
+    {
+      "id": "REQ-SCP-007",
+      "node_kind": "REQ",
+      "req_type": "CON",
+      "priority": "Must",
+      "stage": "both",
+      "depends_on": []
+    },
+    {
+      "id": "REQ-SCP-008",
+      "node_kind": "REQ",
+      "req_type": "FR",
+      "priority": "Should",
+      "stage": "stage_1",
+      "depends_on": [
+        "REQ-DAT-003",
+        "REQ-SCP-007"
+      ]
+    },
+    {
+      "id": "REQ-DOM-001",
+      "node_kind": "REQ",
+      "req_type": "CON",
+      "priority": "Must",
+      "stage": "both",
+      "depends_on": []
+    },
+    {
+      "id": "REQ-DOM-002",
+      "node_kind": "REQ",
+      "req_type": "FR",
+      "priority": "Must",
+      "stage": "both",
+      "depends_on": [
+        "REQ-DOM-001"
+      ]
+    },
+    {
+      "id": "REQ-DOM-003",
+      "node_kind": "REQ",
+      "req_type": "FR",
+      "priority": "Must",
+      "stage": "both",
+      "depends_on": [
+        "REQ-DOM-002",
+        "REQ-EXP-001"
+      ]
+    },
+    {
+      "id": "REQ-DOM-004",
+      "node_kind": "REQ",
+      "req_type": "CON",
+      "priority": "Must",
+      "stage": "both",
+      "depends_on": [
+        "REQ-PHY-002"
+      ]
+    },
+    {
+      "id": "REQ-DOM-005",
+      "node_kind": "REQ",
+      "req_type": "FR",
+      "priority": "Must",
+      "stage": "stage_1",
+      "depends_on": [
+        "CAL-001"
+      ]
+    },
+    {
+      "id": "REQ-DOM-006",
+      "node_kind": "REQ",
+      "req_type": "FR",
+      "priority": "Must",
+      "stage": "stage_1",
+      "depends_on": [
+        "CAL-001",
+        "REQ-DOM-005"
+      ]
+    },
+    {
+      "id": "REQ-DOM-007",
+      "node_kind": "REQ",
+      "req_type": "CON",
+      "priority": "Must",
+      "stage": "both",
+      "depends_on": [
+        "REQ-DOM-006"
+      ]
+    },
+    {
+      "id": "REQ-PHY-001",
+      "node_kind": "REQ",
+      "req_type": "FR",
+      "priority": "Must",
+      "stage": "both",
+      "depends_on": [
+        "REQ-DOM-005"
+      ]
+    },
+    {
+      "id": "REQ-PHY-002",
+      "node_kind": "REQ",
+      "req_type": "FR",
+      "priority": "Must",
+      "stage": "stage_1",
+      "depends_on": [
+        "CAL-001"
+      ]
+    },
+    {
+      "id": "REQ-PHY-003",
+      "node_kind": "REQ",
+      "req_type": "NFR",
+      "priority": "Must",
+      "stage": "both",
+      "depends_on": [
+        "REQ-PHY-002"
+      ]
+    },
+    {
+      "id": "REQ-PHY-004",
+      "node_kind": "REQ",
+      "req_type": "FR",
+      "priority": "Must",
+      "stage": "stage_1",
+      "depends_on": [
+        "CAL-001",
+        "REQ-PHY-002"
+      ]
+    },
+    {
+      "id": "REQ-PHY-005",
+      "node_kind": "REQ",
+      "req_type": "CON",
+      "priority": "Must",
+      "stage": "both",
+      "depends_on": [
+        "CAL-003",
+        "REQ-PHY-001",
+        "REQ-SCP-001"
+      ]
+    },
+    {
+      "id": "REQ-EXP-001",
+      "node_kind": "REQ",
+      "req_type": "CON",
+      "priority": "Must",
+      "stage": "stage_1",
+      "depends_on": [
+        "REQ-DOM-001"
+      ]
+    },
+    {
+      "id": "REQ-EXP-002",
+      "node_kind": "REQ",
+      "req_type": "CON",
+      "priority": "Must",
+      "stage": "stage_1",
+      "depends_on": [
+        "REQ-DAT-003",
+        "REQ-EXP-001"
+      ]
+    },
+    {
+      "id": "REQ-EXP-003",
+      "node_kind": "REQ",
+      "req_type": "CON",
+      "priority": "Must",
+      "stage": "stage_1",
+      "depends_on": [
+        "REQ-DOM-005",
+        "REQ-EXP-002"
+      ]
+    },
+    {
+      "id": "REQ-EXP-004",
+      "node_kind": "REQ",
+      "req_type": "CON",
+      "priority": "Must",
+      "stage": "stage_1",
+      "depends_on": [
+        "REQ-DAT-004",
+        "REQ-EXP-002"
+      ]
+    },
+    {
+      "id": "REQ-EXP-005",
+      "node_kind": "REQ",
+      "req_type": "NFR",
+      "priority": "Must",
+      "stage": "stage_1",
+      "depends_on": [
+        "REQ-DOM-005"
+      ]
+    },
+    {
+      "id": "REQ-EXP-006",
+      "node_kind": "REQ",
+      "req_type": "FR",
+      "priority": "Must",
+      "stage": "stage_1",
+      "depends_on": [
+        "REQ-DAT-003",
+        "REQ-DOM-005",
+        "REQ-EXP-005"
+      ]
+    },
+    {
+      "id": "REQ-PRT-001",
+      "node_kind": "REQ",
+      "req_type": "FR",
+      "priority": "Must",
+      "stage": "both",
+      "depends_on": [
+        "REQ-DAT-003",
+        "REQ-DOM-001"
+      ]
+    },
+    {
+      "id": "REQ-PRT-002",
+      "node_kind": "REQ",
+      "req_type": "FR",
+      "priority": "Must (3D: Could)",
+      "stage": "both",
+      "depends_on": [
+        "REQ-PRT-001"
+      ]
+    },
+    {
+      "id": "REQ-OPS-001",
+      "node_kind": "REQ",
+      "req_type": "FR",
+      "priority": "Must",
+      "stage": "both",
+      "depends_on": [
+        "REQ-EXP-006",
+        "REQ-PRT-001"
+      ]
+    },
+    {
+      "id": "REQ-OPS-002",
+      "node_kind": "REQ",
+      "req_type": "NFR",
+      "priority": "Must",
+      "stage": "both",
+      "depends_on": [
+        "REQ-DAT-004",
+        "REQ-OPS-001"
+      ]
+    },
+    {
+      "id": "REQ-OPS-003",
+      "node_kind": "REQ",
+      "req_type": "FR",
+      "priority": "Must",
+      "stage": "both",
+      "depends_on": [
+        "REQ-PHY-001"
+      ]
+    },
+    {
+      "id": "REQ-OPS-004",
+      "node_kind": "REQ",
+      "req_type": "NFR",
+      "priority": "Must",
+      "stage": "both",
+      "depends_on": [
+        "REQ-DAT-004",
+        "REQ-OPS-003"
+      ]
+    },
+    {
+      "id": "REQ-ENV-001",
+      "node_kind": "REQ",
+      "req_type": "CON",
+      "priority": "Must",
+      "stage": "both",
+      "depends_on": [
+        "REQ-SCP-007"
+      ]
+    },
+    {
+      "id": "REQ-ENV-002",
+      "node_kind": "REQ",
+      "req_type": "CON",
+      "priority": "Must",
+      "stage": "both",
+      "depends_on": [
+        "REQ-ENV-001",
+        "REQ-SCP-004"
+      ]
+    },
+    {
+      "id": "REQ-RES-001",
+      "node_kind": "REQ",
+      "req_type": "NFR",
+      "priority": "Must",
+      "stage": "both",
+      "depends_on": [
+        "REQ-ENV-001"
+      ]
+    },
+    {
+      "id": "REQ-RES-002",
+      "node_kind": "REQ",
+      "req_type": "NFR",
+      "priority": "Must",
+      "stage": "both",
+      "depends_on": [
+        "REQ-RES-001"
+      ]
+    },
+    {
+      "id": "REQ-RES-003",
+      "node_kind": "REQ",
+      "req_type": "NFR",
+      "priority": "Must",
+      "stage": "both",
+      "depends_on": [
+        "REQ-DAT-001",
+        "REQ-DAT-003"
+      ]
+    },
+    {
+      "id": "REQ-RES-004",
+      "node_kind": "REQ",
+      "req_type": "NFR",
+      "priority": "Conditional Must",
+      "stage": "stage_1",
+      "depends_on": [
+        "REQ-RES-003",
+        "REQ-SEC-001"
+      ]
+    },
+    {
+      "id": "REQ-RES-005",
+      "node_kind": "REQ",
+      "req_type": "NFR",
+      "priority": "Must",
+      "stage": "both",
+      "depends_on": [
+        "REQ-DOM-006",
+        "REQ-RES-003"
+      ]
+    },
+    {
+      "id": "REQ-RES-006",
+      "node_kind": "REQ",
+      "req_type": "NFR",
+      "priority": "Must",
+      "stage": "both",
+      "depends_on": [
+        "REQ-DAT-001",
+        "REQ-OPS-004"
+      ]
+    },
+    {
+      "id": "REQ-DAT-001",
+      "node_kind": "REQ",
+      "req_type": "NFR",
+      "priority": "Must",
+      "stage": "both",
+      "depends_on": []
+    },
+    {
+      "id": "REQ-DAT-002",
+      "node_kind": "REQ",
+      "req_type": "NFR",
+      "priority": "Should",
+      "stage": "both",
+      "depends_on": [
+        "REQ-DAT-001",
+        "REQ-DAT-003"
+      ]
+    },
+    {
+      "id": "REQ-DAT-003",
+      "node_kind": "REQ",
+      "req_type": "NFR",
+      "priority": "Must",
+      "stage": "both",
+      "depends_on": [
+        "REQ-DAT-001"
+      ]
+    },
+    {
+      "id": "REQ-DAT-004",
+      "node_kind": "REQ",
+      "req_type": "NFR",
+      "priority": "Must",
+      "stage": "both",
+      "depends_on": [
+        "REQ-DAT-003"
+      ]
+    },
+    {
+      "id": "REQ-DAT-005",
+      "node_kind": "REQ",
+      "req_type": "NFR",
+      "priority": "Must",
+      "stage": "both",
+      "depends_on": [
+        "REQ-DAT-001",
+        "REQ-DAT-004"
+      ]
+    },
+    {
+      "id": "REQ-OPS-005",
+      "node_kind": "REQ",
+      "req_type": "NFR",
+      "priority": "Should",
+      "stage": "both",
+      "depends_on": [
+        "REQ-OPS-003",
+        "REQ-OPS-004"
+      ]
+    },
+    {
+      "id": "REQ-SEC-001",
+      "node_kind": "REQ",
+      "req_type": "NFR",
+      "priority": "Must",
+      "stage": "both",
+      "depends_on": [
+        "REQ-DAT-001"
+      ]
+    },
+    {
+      "id": "REQ-OPS-006",
+      "node_kind": "REQ",
+      "req_type": "CON",
+      "priority": "Must",
+      "stage": "both",
+      "depends_on": [
+        "REQ-SCP-007"
+      ]
+    },
+    {
+      "id": "REQ-OPS-007",
+      "node_kind": "REQ",
+      "req_type": "NFR",
+      "priority": "Must",
+      "stage": "both",
+      "depends_on": [
+        "REQ-OPS-006",
+        "REQ-SCP-007"
+      ]
+    },
+    {
+      "id": "CAL-001",
+      "node_kind": "CAL",
+      "req_type": "CAL",
+      "priority": "Must",
+      "stage": "stage_1",
+      "source_phase": "phase_1a",
+      "depends_on": [],
+      "target_reqs": [
+        "REQ-DOM-005",
+        "REQ-DOM-006",
+        "REQ-PHY-002",
+        "REQ-PHY-004"
+      ]
+    },
+    {
+      "id": "CAL-002",
+      "node_kind": "CAL",
+      "req_type": "CAL",
+      "priority": "Must",
+      "stage": "stage_1",
+      "source_phase": "phase_1a",
+      "depends_on": [],
+      "target_reqs": [
+        "REQ-SCP-005"
+      ]
+    },
+    {
+      "id": "CAL-003",
+      "node_kind": "CAL",
+      "req_type": "CAL",
+      "priority": "Must",
+      "stage": "stage_1",
+      "source_phase": "phase_1a_and_1c",
+      "depends_on": [],
+      "target_reqs": [
+        "REQ-PHY-005"
+      ]
+    }
+  ]
+}

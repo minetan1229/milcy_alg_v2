@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0",
+  "target_arch": "sm_89",
+  "os_base": "debian12",
+  "cuda_min_version": "12.4",
+  "pin_mode": "local_image_id",
+  "image_ref": "milcy-compute-sm89:phase1a",
+  "image_digest": "UNPINNED_COMPUTE_PC_BUILD_REQUIRED",
+  "pin_policy": "Fail-closed: scripts/run_gate_b_oci.sh refuses execution until image_digest matches ^sha256:[0-9a-f]{64}$ (use local_image_id via docker image inspect .Id or repo_digest when pushed to a registry)."
+}

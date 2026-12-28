@@ -1,0 +1,59 @@
+# 3. 物理モデリング・不変条件・フリーズ統治要件（`physics`）
+
+上位目次: [main.md](./main.md) / 追跡: [traceability_matrix.md](./traceability_matrix.md) / 用語・記号正本: [glossary.md](./glossary.md)
+
+### REQ-PHY-001
+
+- **ipa_area**: `n/a`
+- **why**: 物理バグ（特に v1 で誤差 96.5% を占めたピッチングモーメント符号・モーメント腕・付加質量欠落や AI 実装特有の単位/座標ミス）が最適化に悪用されるのを実機テスト前に機械的に遮断するため。
+- **what**: **物理不変条件・3 段階数値検証ゲート（Gate A / Gate A+ / Gate B）** を規定する。剛体 6DoF は特異点のない姿勢表現（クォータニオン正規化維持）を用い、重心基準の 6D 速度ベクトル $\boldsymbol{\nu} = [\mathbf{v}^T, \boldsymbol{\omega}^T]^T$・剛体質量行列 $\mathbf{M}_b \succ 0$（同一外形・均一坪量変更時のみ一様質量スケーリング適用、$\mathbf{M}_a$ は非スケーリング）・Kirchhoff 付加質量行列 $\mathbf{M}_a \succeq 0$ による全機械的エネルギー $E = \frac{1}{2}\boldsymbol{\nu}^T(\mathbf{M}_b + \mathbf{M}_a)\boldsymbol{\nu} + mgh_{\text{CG}}$ に対し以下を満たすこと。
+  - **二重計上禁止（方式 (b) 固定）**: 無空力 Gate A では全 $\mathbf{C}_a(\boldsymbol{\nu})\boldsymbol{\nu}$ を有効とする。有空力時は $\mathbf{M}_{a,12} = \mathbf{M}_{a,21}^T = \mathbf{0}$（または付加質量中心基準）のもと、静的風洞データ $C_m(\alpha)$ に既に含まれるトルク側の並進 Munk 項 $\mathbf{v}\times(\mathbf{M}_{a,11}\mathbf{v})$ のみを除外し、$\mathbf{M}_a\dot{\boldsymbol{\nu}}$・並進コリオリ項 $\boldsymbol{\omega}\times(\mathbf{M}_{a,11}\mathbf{v})$・回転ジャイロ項 $\boldsymbol{\omega}\times(\mathbf{M}_{a,22}\boldsymbol{\omega})$ は維持する（方式 (b) は $\mathbf{C}_a$ の反対称性を崩し非保存仕事 $-\boldsymbol{\omega}^T[\mathbf{v}\times(\mathbf{M}_{a,11}\mathbf{v})]$ を生じるため、厳密なエネルギー保存検証は Gate A の無空力全 $\mathbf{C}_a$ 有効条件または $\mathbf{M}_a = \mathbf{0}$ 基準で行い、有空力 Gate B の $\Delta E_{\text{pos}} \le 10^{-3}$ 判定は失速域等で実効 Munk 項と経験的 $C_m(\alpha)$ 勾配の差が正の仕事をしない前提に基づく）。
+  - **(1) Gate A（CI・単体、FP64・$\Delta t_{\text{step}} = 0.002\text{–}0.005\text{ s}$）**: 無空力時 $\lvert\Delta E\rvert/E_0 \le 10^{-6}$ かつ $\Delta t_{\text{step}}/2$ 収束（無重力無空力［Munk/コリオリ保存］・重力あり無空力［回転行列整合］）、有空力時の抗力仕事 $\mathbf{v}_{\text{rel}}^T\mathbf{F}_{\text{drag}} \le 0$・回転減衰仕事 $\boldsymbol{\omega}^T\mathbf{M}_{\text{damp}} \le 0$（散逸成分単体検証）、抗力＝相対対気速度 $\mathbf{v}_{\text{rel}}$ 逆向き、$\mathbf{M}_b$ と $(\mathbf{M}_b+\mathbf{M}_a)$ の正定値性・主慣性モーメントの三角不等式、単ステップ〜短時間での対称時ロール/ヨー残差 $\le 10^{-10}$。
+  - **(2a) Gate A+ 古典解析解 4 点（実機前必須・FP64）**: 円盤/楕円体形状入力時の $\mathbf{M}_a$ 解析解一致、定常直線滑空平衡解（飛行経路仰角 $\gamma$ は上向き正、降下角 $\gamma_{\text{desc}} = -\gamma > 0$ で $L = mg\cos\gamma_{\text{desc}} = mg\cos\gamma$, $D = mg\sin\gamma_{\text{desc}} = -mg\sin\gamma > 0$、CG まわり $M = 0$）、合成高揚抗比条件（$\mathbf{M}_a = \mathbf{0}$・$L/D \ge 20$・地上衝突なし・縦静安定十分・微小速度撹乱 $\lvert\Delta V/V_0\rvert \le 0.05$・2 周期以上）での Phugoid 周期 $T_{\text{ph}} \approx \sqrt{2}\pi V_0/g$ との相対誤差 $\le 5\%$、真空放物線・終端落下速度一致。
+  - **(2b) Gate A+ 単一要素感度符号マトリクス（実機前必須・FP64）**: 小迎え角・$C_{L\alpha} > 0$・上下オフセットなし（$\Delta z_{\text{CG}} = 0$）前提の FRD 座標系で $\Delta x_{\text{CG}} > 0 \Rightarrow \Delta C_{m\alpha} < 0$ 一致、および符号付き左右開き角差 $\Delta\delta = \delta_L - \delta_R$ に対するロール/ヨー応答符号一致（ピッチは 2 次効果として注記）。
+  - **(2c) Gate A+ 独立リファレンス検算（実機前必須・FP64）**: 同一空力ポーラー・$\mathbf{M}_a$ 定義を共有する独立の縦 2D 剛体 3DoF 運動方程式実装との定常滑空角・沈下率・ピッチ振動一致。
+  - **(3) Gate B（探索時 FP32・$\Delta t_{\text{step}} = 0.005\text{–}0.01\text{ s}$）**: NaN/Inf・軌道異常時の $\Delta t_{\text{step}}/2$ 再実行乖離・無風受動滑空条件での初期基準エネルギー超過 $\Delta E_{\text{pos}} = \max_t(E(t)-E_0)/E_0 \le 10^{-3}$（FP64 時 $10^{-4}$）を自動棄却し、代表 3〜6 機体および数値境界（失速近傍・高角速度・低速長時間）で FP64 対比の滞空時間誤差上限・順位相関下限（`REQ-RES-005` 整合、具体値は [handoff_basic_design.md](./handoff_basic_design.md) へ委譲）を満たすこと。
+- **how_verify**: Test: Gate A・Gate A+・Gate B の全自動テスト 100% 合格、独立 2D 剛体 3DoF 検算レポート、および FP64/FP32 パリティ比較ログで確認する。
+- **updated_at**: `2026-12-27T17:30:00Z`
+
+### REQ-PHY-002
+
+- **ipa_area**: `n/a`
+- **why**: Stage 1 に必要な物理現象（低 Re 薄板空力・スプリングバック・MD/CD 異方性・大気条件・地面効果要否）を最小実装で漏れなく検証し、過剰モデル化を防ぐため。
+- **what**: **Stage 1 物理現象の IN / OUT 境界** を規定する。
+  - **大気条件**: シミュレータ基準大気は室温 $T_{\text{air}} = 25^\circ\text{C}$・大気圧 $P$ 明記（標準 `1013.25 hPa` または実測 $P$）から、乾燥空気密度正本（$R_d = 287.058\text{ J/(kg}\cdot\text{K)}$、湿潤空気は比較切替を明示）および Sutherland 粘度式 $\mu(T_{\text{air}})$（$T_{\text{ref}} = 273.15\text{ K}$, $\mu_{\text{ref}} = 1.716\times 10^{-5}\text{ Pa}\cdot\text{s}$, $S = 110.4\text{ K}$）により $\rho, \nu_{\text{air}}$ を算出する。紙物性へ影響する相対湿度（RH）は実験記録・管理対象に含める。
+  - **IN 対象**: (1) 付加質量、(2) 低 Re 準定常剥離・前縁渦・失速（紙飛行機実飛行帯 $Re \sim 10^4\text{–}10^5$・低 AR/高後退角に適合する既存風洞データの薄板 $C_L/C_D/C_m$ 固定参照データセットに対する回帰検証＋全迎え角域 $\alpha \in [-\pi, \pi]$ 連続性および $V \to 0$ 有界性）、(3) スプリングバックの平均開き角オフセット（対称成分）＋左右非対称折り誤差（個体差 $\sigma_{\text{asym}}$）（外部設定・`CAL-001` へ同梱）、(4) MD/CD 2 軸静的剛性下限スクリーニング（無接着単層ベースの片持ち梁 1 回実測 $E_{\text{MD}}, E_{\text{CD}}$ と法線力係数 $C_N = 1$ を仮定した保守的スクリーニング荷重 $w_{\text{load}} = q_{\text{dyn}} b_{\text{strip}}$, $I = b_{\text{strip}} h_{\text{paper}}^3 / 12$, $\delta_{\text{tip}} = \frac{w_{\text{load}} L_{\text{wing}}^4}{8 E I}$（$b_{\text{strip}}$ は計算上約分される）で手投げ最大動圧 $q_{\text{dyn,max}} = \frac{1}{2}\rho V_{\max}^2$ 基準の保守評価；$\delta_{\text{tip}}/L_{\text{wing}} \le 0.10$ は Euler-Bernoulli 微小たわみ域上限の暫定目安とし、確定値は [handoff_basic_design.md](./handoff_basic_design.md) へ委譲）。
+  - **OUT 対象**: 非線形空力弾性、非定常ポストストール渦放出、風外乱、湿度疲労個別モデル化、および地面効果とする。ただし地面効果は境界 3-a で既定 6DoF を 1 回オフライン感度実行し、$h/b \le 1.0$ での $C_{Di}$ 低減と $\Delta C_m$ 文献レンジによる滞空時間差 $\Delta T_{\max} < \sigma_{t,\text{floor}}$ を確認したうえで OUT 確定する。
+- **how_verify**: Analysis / Inspection: 低 Re 固定参照ポーラー回帰レポート・全迎え角連続性テスト・片持ち梁 2 軸剛性テスト・地面効果（$C_{Di}$＋$\Delta C_m$）オフライン感度レポートで確認する。
+- **updated_at**: `2026-12-27T17:30:00Z`
+
+### REQ-PHY-003
+
+- **ipa_area**: `migration`
+- **why**: Stage 1 から Stage 2（全力上投げ・空力弾性・動的座屈・風）へ移行する際、データ形式や評価インターフェースの全面作り直しを防ぐため。
+- **what**: **Stage 2 への拡張境界契約** として、Stage 1 時点から (1) 投射条件・大気条件の外部シナリオ入力化、(2) 材料特性・折り目剛性・動的座屈／フラッター限界指標を追加できるバージョン付きメタデータ拡張枠、(3) 全評価結果への適用範囲タグ（剛体仮定・最大動圧 $q_{\text{dyn,max}}$・失速マージン）付与を必須とする。Stage 2 の URANS 裏付け対象には上昇頂点の姿勢反転フェーズを含める。
+- **how_verify**: Test: スキーマバリデーション合格および Stage 2 拡張フィールド付きダミーシナリオの読込互換テスト 100% 合格で確認する。
+- **updated_at**: `2026-12-27T17:30:00Z`
+
+### REQ-PHY-004
+
+- **ipa_area**: `operations`
+- **why**: 連続パラメータの分散寄与と離散物理項の系統バイアスを混同せず、出力空間の実測限界未満の過剰精緻化を強制停止するため。
+- **what**: **連続パラメータ感度分析と離散物理項アブレーションの分離・打ち切り基準** を規定する。定番 6 機体＋設計空間 LHS 多様サンプル群を対象に（境界 1 では `provisional` 仮設定で試行確認し、境界 3-a 実測確定後に正式判定）以下を実施する。
+  - **(1) 連続パラメータ固定化**: Morris 法で上位 6〜8 軸へスクリーニング後に Sobol 全効果指数 $S_{T_i}$ を算出し、全評価機体の最大値 $\max_j S_{T_i}^{(j)} < 0.05$ のパラメータを公称値固定とする。
+  - **(2) 離散物理項の採否**: 外部シナリオ JSON（3〜5 ケース）による独立アブレーションで各物理項 ON/OFF の最大バイアス $\Delta T_{\max}$・$\Delta\text{MAE}$・$\Delta\rho$・順位逆転有無を検証する。
+  - **(3) 打ち切り基準**: 比較尺度を出力空間の実測ノイズフロア $\sigma_{t,\text{floor}}$ `[s]`（`CAL-001`）に一本化し、$\Delta T_{\max} < \sigma_{t,\text{floor}}$ かつ順位逆転なしの近似誤差はモデル化しない。
+- **how_verify**: Analysis: Morris→Sobol 感度レポート（$\max_j S_{T_i}^{(j)}$ 表）および離散物理項アブレーション比較表（$\Delta T_{\max} < \sigma_{t,\text{floor}}$・順位逆転 0 件）で確認する。
+- **updated_at**: `2026-12-27T17:30:00Z`
+
+### REQ-PHY-005
+
+- **ipa_area**: `operations`
+- **why**: 探索途中の恣意的なモデル改変と境界 3-a/3-b 間の凍結矛盾を防ぎつつ、小標本での自由度未定義・両分散ゼロ除算・偽再オープンを排除するため。
+- **what**: **2 段階物理カーネルフリーズと再オープン条件** を規定する。
+  - **(1) 暫定構造凍結（境界 1 完了時）**: `REQ-PHY-001`（Gate A・Gate A+ 100%）合格をもって物理カーネルの構造・数式インターフェースを暫定凍結する。
+  - **(2) ベースライン凍結（境界 3-a 完了時）**: `REQ-SCP-001`（定番 6 機体 MVP ゲート）通過および `CAL-001`〜`003` 確定をもって Stage 1 物理カーネル＋校正定数セット（`physics_version`, `cal_set_hash`）をベースライン凍結する。
+  - **(3) 再オープン・改訂条件**: 境界 3-b 以降の改訂は、実機テスト（機体平均滞空時間同士の比較）で (a) **系統的順位逆転**（2 順位以上の逆転かつ統計的有意差あり、または連続 2 ラン以上で $\rho$ が `0.15` 超低下）、または (b) **合成標準誤差** $\text{SE}_{\text{total}} = \sqrt{\text{SE}_{\text{sim}}^2 + \text{SE}_{\text{real}}^2}$ **と Welch-Satterthwaite 近似自由度** $\nu_{\text{eff}}$ **による小標本 $t$ 分布判定（Holm-Bonferroni 補正後 $p < 0.05$；両分散ゼロ時はゼロ割せず判定除外・記録）** が発生した場合のみ許可する。
+  - 改訂時は必ず **新版数発行＋`cal_set_hash` 更新＋旧チェックポイント引き継ぎ禁止（アーカイブ隔離）** とする。$\text{SE}_{\text{sim}}$ は独立スクランブル RQMC レプリケート数 $R \ge 8$（$\nu_{\text{sim}} = R - 1 \ge 7$）間の標本標準誤差のみ、$\text{SE}_{\text{real}}$ は機体単位標準誤差（`CAL-003`）と一意定義する。
+- **how_verify**: Inspection / Analysis: 2 段階凍結バージョンタグ・`cal_set_hash`・RQMC $R \ge 8$ 確認・Welch-Satterthwaite 自由度および補正後 $p$ 値算出ログ・再オープン監査ログで確認する。
+- **updated_at**: `2026-12-27T17:30:00Z`

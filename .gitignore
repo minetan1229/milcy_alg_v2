@@ -1,1 +1,40 @@
+# Secrets & local environment
 .env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+dist/
+
+# C++ / CMake / CUDA
+build/
+out/
+compile_commands.json
+*.o
+*.obj
+*.so
+*.pyd
+*.dll
+*.exe
+
+# Data & media (keep portable data root outside repo)
+data/
+*.mp4
+*.mov
+*.avi
+*.mkv
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

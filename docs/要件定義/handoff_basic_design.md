@@ -2,7 +2,7 @@
 
 - `normative`: `false`
 - `status`: `deferred_handover`
-- `updated_at`: `2026-12-29T08:00:00Z`
+- `updated_at`: `2026-12-29T14:00:00Z`
 - 上位目次: [main.md](./main.md)
 
 本書は要件定義書（規範文書）から基本設計詳細を分離退避した非規範メモである。本 PR（要件定義フェーズ）では `docs/基本設計/` に着手せず、基本設計フェーズ開始時に本書の各項目を設計書へ取り込み確定する。
@@ -29,14 +29,15 @@
 
 ## 3. 新規申し送り事項（要件分割・監査で抽出した基本設計詳細）
 
-- **コンパイラフラグ具体文字列と実効ログ検証実装**（元: `REQ-ENV-001`）: `REQ-ENV-001` の規範要件（`compile_commands.json`/詳細ログからの `-Xcompiler`・`-ftz=false -prec-div=true -prec-sqrt=true` 検証）を実装する具体 CMake/CI パーサ詳細。
+- **コンパイラフラグ具体文字列と実効ログ検証実装**（元: `REQ-ENV-001`）: `REQ-ENV-001` の規範要件（`compile_commands.json`/詳細ログからの `-Xcompiler`・`-ftz=false -prec-div=true -prec-sqrt=true --fmad=false`・`-ffp-contract=off` / `/fp:strict` 検証）を実装する具体 CMake/CI パーサ詳細。
 - **Python バインディング方式**（元: `REQ-ENV-001`, `REQ-ENV-002`）: C++20/CUDA 単一ソースを Python 3.12 から呼び出すバインディング手段（例：nanobind / pybind11 / ctypes 等）の選定。
 - **6×6 連立方程式ソルバ方式**（元: `REQ-PHY-001`, `REQ-SCP-007`）: Eigen 直接依存禁止下で $(\mathbf{M}_b + \mathbf{M}_a)\dot{\boldsymbol{\nu}} = \mathbf{f}$ を解く小規模 6×6 固定サイズソルバ（例：部分ピボット付きガウス消去／Cholesky 等）の実装詳細。
 - **JSON 正規化シリアライザ選定**（元: `REQ-RES-003`, `REQ-PHY-005`）: `cal_set_hash` の RFC 8785 JCS 正規化を実装するライブラリまたは自前最小実装の選定。
 - **Windows アトミック置換リトライ詳細**（元: `REQ-DAT-004`）: `os.replace()` 実行時のウイルススキャナ等による一時ロックに対するリトライ回数・バックオフ間隔。
-- **Damm 準群（order 32）テーブル実装詳細**（元: `REQ-DAT-003`）: 単一仕様定数として固定する 32×32 完全反対称準群表（または $\mathbb{F}_{32}$ 原始多項式＋生成式）の具体定義と版数・ハッシュ管理。
+- **Damm 準群（order 32）テーブル実装詳細**（元: `REQ-DAT-003`）: 単一仕様定数として固定する 32×32 弱完全反対称準群表（または $\mathbb{F}_{32}$ 原始多項式＋生成式）の具体定義と版数・ハッシュ管理。
 - **3 点ロックの人間専用承認機構設定**（元: `REQ-OPS-007`）: `REQ-OPS-007` の脅威モデル（Private Free の検知限定 vs Pro/Public サーバ側ロック／トークン権限剥奪＋外部鍵許可リスト）に対応する具体 GitHub 設定手順。
 - **本番はりぼて静的検査の除外実装**（元: `REQ-SCP-004`, `REQ-OPS-007`）: `Protocol` や `@abstractmethod` 等の正当な抽象定義を誤検知しない AST 検査除外ルール。
 - **CLI 具体終了コード番号割り当て**（元: `REQ-OPS-001`）: 非ゼロ 3 区分（設定/スキーマ Fail Fast・システム/実行エラー・ドメイン/物理棄却）への具体整数値マッピング。
 - **外部同期ツール実装・設計空間構成的表現・QD アーカイブ構造**（元: `REQ-DOM-002`, `REQ-DOM-007`, `REQ-RES-004`）: クラウドチェックポイント外部同期ツール選定、折り紙設計空間の具体的パラメータ化、Quality-Diversity アーカイブ構造。
 - **Reward Hacking ソフト閾値・CRN 更新周期の具体値**（元: `REQ-DOM-006`, `REQ-OPS-003`）: ハード上限 `L/D > 25` 未満のソフト要確認閾値、CRN スクランブルシードの有限更新周期（世代数または評価数）、および瞬時 $L/D$ 判定用の最小対気速度/動圧ガード具体値。
+- **停滞判定ローリング窓下限 `W_min`・強制 `destroy` 保守上界式**（元: `REQ-SCP-005`, `REQ-RES-004`）: `clamp(0.25 * n_eval_in_epoch, W_min, 10_000)` の `W_min` 具体値、および強制 `destroy` 復旧時の評価カウンタ未反映分保守上界加算式。

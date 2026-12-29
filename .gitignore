@@ -2,6 +2,12 @@
 .env
 .env.*
 !.env.example
+*.pem
+*.key
+*.pfx
+id_rsa*
+id_ed25519*
+*credentials*.json
 
 # Python
 __pycache__/
@@ -13,21 +19,33 @@ venv/
 .ruff_cache/
 .mypy_cache/
 *.egg-info/
-dist/
+/dist/
+.coverage
+htmlcov/
 
 # C++ / CMake / CUDA
-build/
-out/
+/build/
+/out/
 compile_commands.json
+CMakeFiles/
+CMakeCache.txt
+CMakeUserPresets.json
 *.o
 *.obj
+*.a
+*.lib
 *.so
 *.pyd
 *.dll
 *.exe
+*.pdb
+*.ilk
+*.exp
+*.ptx
+*.cubin
 
 # Data & media (keep portable data root outside repo)
-data/
+/data/
 *.mp4
 *.mov
 *.avi
@@ -36,5 +54,7 @@ data/
 # OS / IDE
 .DS_Store
 Thumbs.db
+desktop.ini
 .vscode/
+.vs/
 .idea/

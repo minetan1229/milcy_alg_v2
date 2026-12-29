@@ -1,23 +1,25 @@
 ---
-name: 機能追加テンプレート
-about: none
+name: 機能追加・改善
+about: 新機能の追加や既存機能の改善を提案する
+labels: enhancement
 ---
-## :cyclone: やるべきこと
 
-- here
+## 目的・背景
 
-## :cyclone: なぜやるのか
+- 
 
-- here
+## 関連要件 ID
 
-## :cyclone: デザイン(あれば)
+- 
 
-- here
+## 実施内容
 
-## :cyclone: 実装する上での参考資料(あれば)
+- 
 
-- here
+## 完了条件（受け入れ基準）
 
-## :cyclone: 完了条件
+- 
 
-- here
+## 参考資料（あれば）
+
+- 

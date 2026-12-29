@@ -53,7 +53,7 @@
 | `REQ-OPS-002` | NFR | `must` | `both` | `REQ-OPS-001`, `REQ-DAT-004` | 同時実行制御・危険操作・監査ログ 6 項目 |
 | `REQ-OPS-003` | FR | `must` | `both` | `REQ-PHY-001` | 異常 3 レーン・`L/D > 25`・`pending_max_count` |
 | `REQ-OPS-004` | NFR | `must` | `both` | `REQ-OPS-003`, `REQ-DAT-004`, `REQ-DAT-005` | RPO 3 階層・エラー分離・2 段階全滅ガード |
-| `REQ-OPS-005` | NFR | `should` | `both` | `REQ-OPS-003`, `REQ-OPS-004` | 外部 Webhook 通知・秘密マスク |
+| `REQ-OPS-005` | NFR | `should` | `both` | `REQ-OPS-003`, `REQ-OPS-004` | 外部 Webhook 通知・秘密マスク（クラウドバースト時は `conditional_must`） |
 | `REQ-SEC-001` | NFR | `must` | `both` | `REQ-DAT-001` | ISO8601 UTC・論理クロック・暗号化転送 |
 | `REQ-OPS-006` | CON | `must` | `both` | `REQ-SCP-007` | リポジトリ運用基盤ドキュメント（別 PR） |
 | `REQ-OPS-007` | NFR | `must` | `both` | `REQ-OPS-006`, `REQ-SCP-004`, `REQ-SCP-007` | Phase 0 機械的ガードレール・CI ゲート |

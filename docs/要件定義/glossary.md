@@ -40,6 +40,7 @@
 | $h/b$ vs $b_{\text{strip}}, h_{\text{paper}}$ | 地面効果比（対地高さ/翼幅） vs 梁試験片幅・紙厚 | $h/b$ 無次元 vs $b_{\text{strip}}, h_{\text{paper}}$ `[m]` |
 | $\delta_{\text{tip}}$ vs $\delta_L, \delta_R$ | 片持ち梁先端たわみ vs 左右開き角 | $\delta_{\text{tip}}$ `[m]` vs $\delta_L, \delta_R$ `[rad]` |
 | $\mathbf{v}_{\text{rel}}$ | 相対対気速度ベクトル | `[m/s]`（抗力仕事 $\mathbf{v}_{\text{rel}}^T\mathbf{F}_{\text{drag}} \le 0$） |
+| $p_{\text{obs}}, p_{\text{design}}$ | 観測収束次数 vs 積分器設計次数 | $p_{\text{obs}} = \log_2(e(\Delta t)/e(\Delta t/2))$（誤差下限ガード $e(\Delta t) > 10^{-12}$ 域で評価） |
 
 ## 3. `data_zone` × `phase_tag` × `scenario_mode` 対応表
 

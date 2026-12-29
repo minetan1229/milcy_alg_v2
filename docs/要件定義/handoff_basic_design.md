@@ -2,7 +2,7 @@
 
 - `normative`: `false`
 - `status`: `deferred_handover`
-- `updated_at`: `2026-12-29T14:00:00Z`
+- `updated_at`: `2026-12-29T14:10:00Z`
 - 上位目次: [main.md](./main.md)
 
 本書は要件定義書（規範文書）から基本設計詳細を分離退避した非規範メモである。本 PR（要件定義フェーズ）では `docs/基本設計/` に着手せず、基本設計フェーズ開始時に本書の各項目を設計書へ取り込み確定する。
@@ -18,9 +18,9 @@
 ## 2. 既存要件定義からの移管事項（基本設計で確定）
 
 - **タイブレーク辞書式順序**（元: `REQ-DOM-003`）: 主目的スコア差 `0.05 s` 以内の候補間での優先順序（例：工程数 → 最大層数）。
-- **Top 50 全機 OOS 劣化超過時のフォールバック詳細**（元: `REQ-DOM-006`）: Top 50 枠拡大手順（未使用シード再検証は規範必須）および $N_{\text{oos}}$ 増加時の具体基準。
+- **Top 50 全機 OOS 劣化超過時のフォールバック詳細**（元: `REQ-DOM-006`）: Top 50 枠拡大手順（未使用シード再検証および最終選出前 `seed_final_cert` 確定再評価は規範必須）および $N_{\text{oos}}$ 増加時の具体基準。
 - **片持ち梁スクリーニング $I_{\text{eff}}$ 算定式・許容たわみ比の確定値**（元: `REQ-PHY-002`）: 規範上下界（無接着 $\sum I_i$ 〜 剛体接着）内の具体 $I_{\text{eff}}$ 算定式、射出時座屈ガード具体式、および許容たわみ比 $\delta_{\text{tip}}/L_{\text{wing}}$ の基本設計確定値。
-- **Gate B 厳密化詳細**（元: `REQ-PHY-001`, `REQ-RES-005`）: FP64 対比の滞空時間誤差上限・順位相関下限の具体数値、1 評価レイテンシ目標（ベンチマーク実測後設定）。
+- **Gate B 厳密化詳細**（元: `REQ-PHY-001`, `REQ-RES-005`）: FP64 対比の滞空時間誤差上限・順位相関下限の具体数値、不変仕様 `physics_invariants.json` と経験閾値 `gate_tuning_provisional.json` のスキーマ詳細、1 評価レイテンシ目標（ベンチマーク実測後設定）。
 - **$\mu + 3\sigma$ 統計窓の具体設計**（元: `REQ-OPS-003`）: ウォームアップ 200 評価後の統計窓（全履歴 vs 直近窓長）。
 - **AC 抜去時の長時間ジョブ例外**（元: `REQ-RES-002`）: CFD 等の長時間単体ジョブ安全中断・次回再開例外の具体手順。
 - **3 点編集ロック対象ディレクトリの具体パス**（元: `REQ-OPS-007`）: ①物理カーネル境界、②Gate 基準値・参照ポーラー・校正定数・CI 設定、③`holdout_final`・データ隔離ルールに対応する具体ディレクトリ／パス一覧。
@@ -29,7 +29,7 @@
 
 ## 3. 新規申し送り事項（要件分割・監査で抽出した基本設計詳細）
 
-- **コンパイラフラグ具体文字列と実効ログ検証実装**（元: `REQ-ENV-001`）: `REQ-ENV-001` の規範要件（`compile_commands.json`/詳細ログからの `-Xcompiler`・`-ftz=false -prec-div=true -prec-sqrt=true --fmad=false`・`-ffp-contract=off` / `/fp:strict` 検証）を実装する具体 CMake/CI パーサ詳細。
+- **コンパイラフラグ具体文字列と実効ログ検証実装**（元: `REQ-ENV-001`）: `REQ-ENV-001` の規範要件（`compile_commands.json`/詳細ログからの `-Xcompiler`・`-ftz=false -prec-div=true -prec-sqrt=true --fmad=false`・`-ffp-contract=off` / `/fp:strict`・浮動小数点 `atomicAdd` 禁止・推移的 Eigen 時のみ `-DEIGEN_MPL2_ONLY` 検証）を実装する具体 CMake/CI パーサ詳細（Windows では Ninja または詳細ビルドログを使用）。
 - **Python バインディング方式**（元: `REQ-ENV-001`, `REQ-ENV-002`）: C++20/CUDA 単一ソースを Python 3.12 から呼び出すバインディング手段（例：nanobind / pybind11 / ctypes 等）の選定。
 - **6×6 連立方程式ソルバ方式**（元: `REQ-PHY-001`, `REQ-SCP-007`）: Eigen 直接依存禁止下で $(\mathbf{M}_b + \mathbf{M}_a)\dot{\boldsymbol{\nu}} = \mathbf{f}$ を解く小規模 6×6 固定サイズソルバ（例：部分ピボット付きガウス消去／Cholesky 等）の実装詳細。
 - **JSON 正規化シリアライザ選定**（元: `REQ-RES-003`, `REQ-PHY-005`）: `cal_set_hash` の RFC 8785 JCS 正規化を実装するライブラリまたは自前最小実装の選定。

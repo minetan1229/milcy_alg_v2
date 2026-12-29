@@ -27,9 +27,9 @@
 ### CAL-003
 
 - **target_req**: `REQ-PHY-005`
-- **updated_at**: `2026-12-29T08:00:00Z`
+- **updated_at**: `2026-12-29T14:10:00Z`
 - **what_tbd**: 再オープン判定式に代入する各検証機体の機体単位平均滞空時間の標準誤差 $\text{SE}_{\text{real}}$（$N_{\text{specimen}} \ge 2$ 必須、および独立スクランブル RQMC レプリケート数 $R \ge 8$ の $\text{SE}_{\text{sim}}$）。
-- **locked_contract**: $\text{SE}_{\text{total}} = \sqrt{\text{SE}_{\text{sim}}^2 + \text{SE}_{\text{real}}^2}$ と Welch-Satterthwaite 近似自由度 $\nu_{\text{eff}}$（片側分散ゼロ時は $\nu_{\text{nonzero}}$・連続値/`floor` 規約固定）による両側小標本 $t$ 検定＋Holm-Bonferroni 補正（両分散ゼロ時除外、$N_{\text{specimen}} \ge 2$・$R \ge 8$ 必須）。
+- **locked_contract**: $\text{SE}_{\text{total}} = \sqrt{\text{SE}_{\text{sim}}^2 + \text{SE}_{\text{real}}^2}$ と Welch-Satterthwaite 近似自由度 $\nu_{\text{eff}}$（片側分散ゼロ時は $\nu_{\text{nonzero}}$・保守的な `floor` 規約に固定）による両側小標本 $t$ 検定＋Holm-Bonferroni 補正（両分散ゼロ時除外、$N_{\text{specimen}} \ge 2$・$R \ge 8$ 必須）。
 - **why_deferred**: 設計者が事前に選ぶ閾値ではなく、実機テストの結果から定まる観測値そのものであるため。
 - **calibration_method**: 境界 3-a / 3-c の各検証機体の `specimen_id` 算術平均間の不偏標準偏差 $s_{\text{specimen}}$ から $\text{SE}_{\text{real}} = s_{\text{specimen}} / \sqrt{N_{\text{specimen}}}$ を自動算出し生ログへ紐づけて記録する。
 - **freeze_timing**: 境界 3-a / 3-c 各実機テスト完了時

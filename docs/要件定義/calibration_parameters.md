@@ -16,10 +16,10 @@
 
 ### CAL-002
 
-- **target_req**: `REQ-SCP-005`
-- **updated_at**: `2026-12-27T17:30:00Z`
+- **target_req**: `REQ-SCP-005`, `REQ-RES-004`
+- **updated_at**: `2026-12-29T08:00:00Z`
 - **what_tbd**: MCTS・軽量サロゲート導入判定に併用する「絶対滞空時間の目標値（秒）」。
-- **locked_contract**: 境界 3-a MVP 通過済み・`eval_total_global < eval_cap_global` を前提とした `25,000` 評価後停滞ルールおよび `100,000` 評価未達ゲート（境界 1〜2 は未設定/無効）。
+- **locked_contract**: 境界 3-a MVP 通過済み・通算資源上限未達（`eval_total_global`・軌道換算 `trajectory_equiv_count`・`gpu_wall_hours` の論理和上限契約は `REQ-SCP-005` / `REQ-RES-004` と同一）を前提とした `25,000` 評価後停滞ルール（同一 `crn_epoch_id` 窓）および `100,000` 評価未達ゲート（境界 1〜2 は未設定/無効）。
 - **why_deferred**: 定番 6 機体の実測天井とベースライン凍結版 Stage 1 シミュレータの基準スコアを測る前に秒数を決めると非現実的な目標になるため。
 - **calibration_method**: 境界 3-a の定番 6 機体実測（特にスカイキング（Sky King））およびベースライン凍結版の初期基準ラン結果から現実的な目標秒数を確定記録する。
 - **freeze_timing**: 境界 3-a 完了・境界 3-b 本探索開始前
@@ -27,9 +27,9 @@
 ### CAL-003
 
 - **target_req**: `REQ-PHY-005`
-- **updated_at**: `2026-12-27T17:30:00Z`
-- **what_tbd**: 再オープン判定式に代入する各検証機体の機体単位平均滞空時間の標準誤差 $\text{SE}_{\text{real}}$（および独立スクランブル RQMC レプリケート数 $R \ge 8$ の $\text{SE}_{\text{sim}}$）。
-- **locked_contract**: $\text{SE}_{\text{total}} = \sqrt{\text{SE}_{\text{sim}}^2 + \text{SE}_{\text{real}}^2}$ と Welch-Satterthwaite 近似自由度 $\nu_{\text{eff}}$ による小標本 $t$ 分布判定＋Holm-Bonferroni 補正（両分散ゼロ時除外、$R \ge 8$ 必須）。
+- **updated_at**: `2026-12-29T08:00:00Z`
+- **what_tbd**: 再オープン判定式に代入する各検証機体の機体単位平均滞空時間の標準誤差 $\text{SE}_{\text{real}}$（$N_{\text{specimen}} \ge 2$ 必須、および独立スクランブル RQMC レプリケート数 $R \ge 8$ の $\text{SE}_{\text{sim}}$）。
+- **locked_contract**: $\text{SE}_{\text{total}} = \sqrt{\text{SE}_{\text{sim}}^2 + \text{SE}_{\text{real}}^2}$ と Welch-Satterthwaite 近似自由度 $\nu_{\text{eff}}$（片側分散ゼロ時は $\nu_{\text{nonzero}}$・連続値/`floor` 規約固定）による両側小標本 $t$ 検定＋Holm-Bonferroni 補正（両分散ゼロ時除外、$N_{\text{specimen}} \ge 2$・$R \ge 8$ 必須）。
 - **why_deferred**: 設計者が事前に選ぶ閾値ではなく、実機テストの結果から定まる観測値そのものであるため。
 - **calibration_method**: 境界 3-a / 3-c の各検証機体の `specimen_id` 算術平均間の不偏標準偏差 $s_{\text{specimen}}$ から $\text{SE}_{\text{real}} = s_{\text{specimen}} / \sqrt{N_{\text{specimen}}}$ を自動算出し生ログへ紐づけて記録する。
 - **freeze_timing**: 境界 3-a / 3-c 各実機テスト完了時

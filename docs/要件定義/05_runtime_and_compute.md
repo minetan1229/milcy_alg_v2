@@ -8,7 +8,7 @@
 - **why**: Windows / Linux の環境差や CUDA マイナーバージョン差による数値ズレ・開発品質劣化を防ぎ、Python＋C++20/CUDA 単一ソースを GPU 非搭載 CI でも安定検証するため。
 - **what**: **ランタイム・OS・2 言語構成・静的解析ゲート** を規定する。
   - 構成は **Python `3.12.x` オーケストレーション ＋ C++20/CUDA 単一ソース計算コア**（`FP64` Gate A/A+ と `FP32` Gate B を同一ロジック・高精度/単精度切替およびステートレス乱数で実現、**Eigen 直接依存禁止**）とする。
-  - ロックファイルで Python 依存を固定し、`tf32_enabled: false` 等の決定論フラグを明示制御する。暗黙の `fast-math` および FMA 縮約を禁止し、ビルド設定ファイルの文字列検索ではなく **`compile_commands.json` または詳細ビルドログから実効コンパイラフラグ（`-Xcompiler` 経由のホスト側 `-ffp-contract=off`［MSVC は `/fp:strict`］および CUDA `-ftz=false -prec-div=true -prec-sqrt=true --fmad=false`、浮動小数点 `atomicAdd` 等の非決定並列リダクション禁止を含み、推移的依存で Eigen を含む場合のみ `-DEIGEN_MPL2_ONLY` を必須とする）** を自動検証するアサーションと丸め差回帰テストで担保する。
+  - ロックファイルで Python 依存を固定し、`tf32_enabled: false` 等の決定論フラグを明示制御する。暗黙の `fast-math` および FMA 縮約を禁止し、ビルド設定ファイルの文字列検索ではなく **`compile_commands.json` または詳細ビルドログから実効コンパイラフラグ（`-Xcompiler` 経由のホスト側 `-ffp-contract=off`［MSVC は `/fp:strict`］および CUDA `-ftz=false -prec-div=true -prec-sqrt=true --fmad=false`、浮動小数点 `atomicAdd` 等の非決定並列リダクション禁止を含み、SPDX 依存台帳または `.d` depfile / `/showIncludes` ヘッダ走査で推移的依存に Eigen を含む場合のみ `-DEIGEN_MPL2_ONLY` を必須とする）** を自動検証するアサーションと丸め差回帰テストで担保する。
   - CUDA ランタイムおよび `nvidia-*-cu12` は `REQ-SCP-007` に従い配布物へ非同梱とし、実行時環境に **`CUDA 12.4` 以上** を要求する。
   - OS 非依存の適用範囲はコア物理・探索ソースおよび入出力データ仕様（UTF-8・LF・相対パス）とする。毎 PR の必須 CI は Linux（`ubuntu-latest`）CPU 互換ジョブで Phase 0〜基本 CI（ホスト C++ ビルド設定アサーション＋CUDA ビルド定義の静的アサーション含む）を完結可能とし（Windows 互換検証はローカル実機または手動トリガに分離して Actions 無料枠を保全）、CUDA 実行時の丸め差回帰テストおよび GPU 実行検証は GPU ランナー（境界 1 以降または別ジョブ）へ分離する。
   - 静的解析・フォーマット合格をマージ前必須ゲートとする。

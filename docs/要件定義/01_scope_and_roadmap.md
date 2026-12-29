@@ -81,11 +81,11 @@
 - **why**: 現段階での無断利用を防ぎつつ、将来の査読論文公開・OSS 化時に Python および C++20/CUDA 双方の推移的依存・コピーレフトによるライセンス衝突を防ぐため。
 - **what**: **ライセンス方針・SPDX 許可リスト・条件付き例外管理** を適用する。
   - 現フェーズは All Rights Reserved（閲覧のみ・無断利用不可）とする。
-  - Python コアおよび C++20/CUDA 計算コアの直接・推移的依存は寛容型 SPDX 完全リスト（`MIT`, `BSD-2-Clause`, `BSD-3-Clause`, `Apache-2.0`, `ISC`, `PSF-2.0`, `CC0-1.0`, `Unlicense`, `0BSD`）のみ無条件許可し、**Eigen への直接依存を禁止** する（万一推移的依存として Eigen ヘッダが混入した場合の LGPL 機能有効化を遮断するため、全ホスト C++ および `nvcc` 翻訳単位へ `-DEIGEN_MPL2_ONLY` を強制付与する）。
+  - Python コアおよび C++20/CUDA 計算コアの直接・推移的依存は寛容型 SPDX 完全リスト（`MIT`, `BSD-2-Clause`, `BSD-3-Clause`, `Apache-2.0`, `ISC`, `PSF-2.0`, `CC0-1.0`, `Unlicense`, `0BSD`）のみ無条件許可し、**Eigen への直接依存を禁止** する（万一推移的依存として Eigen ヘッダが混入した場合の LGPL 機能有効化を遮断するため、SPDX 依存台帳または `.d` depfile / `/showIncludes` ヘッダ走査で推移的依存に Eigen を含む場合のみ、該当ホスト C++ および `nvcc` 翻訳単位へ `-DEIGEN_MPL2_ONLY` を必須付与する）。
   - `MPL-2.0` は「未改変・推移的依存のみ・ライセンス通知同梱」を条件とする手動例外台帳（承認日・対象バージョン・根拠記載）でのみ許可する。
   - `LGPL` / `GPL` 系（OpenFOAM 等）はコア依存を禁止し独立外部プロセス呼出のみとする。CUDA ランタイムおよび `nvidia-*-cu12` 実行環境は配布物へバイナリ非同梱・実行時環境前提として例外管理する。
   - 配布・公開を行う全成果物には、寛容型・例外分を含むサードパーティライセンス通知を必須同梱する。
-- **how_verify**: Test: CI 上の Python＋C++20/CUDA 依存 SPDX 自動検査で許可リスト・承認済み例外台帳外 0 件、Eigen 直接依存 0 件、全翻訳単位 `-DEIGEN_MPL2_ONLY` 付与確認、およびライセンス通知生成確認で行う。
+- **how_verify**: Test: CI 上の Python＋C++20/CUDA 依存 SPDX 自動検査で許可リスト・承認済み例外台帳外 0 件、Eigen 直接依存 0 件、推移的 Eigen 検出時の `-DEIGEN_MPL2_ONLY` 付与確認、およびライセンス通知生成確認で行う。
 - **updated_at**: `2026-12-29T08:00:00Z`
 
 ### REQ-SCP-008

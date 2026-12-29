@@ -9,7 +9,7 @@
 | `Phase 0 / 3 層境界（案 B-2 改）` | 本流実装前に最小機械ガードレールを敷く **Phase 0**、実機 0 投で全機能を垂直スライス段階検収する **境界 1（`provisional`）**、定番 4 機 12〜24 投で構造異常だけ確認する **境界 2（`Smoke Gate` / `smoke_only`）**、厳密 6 機体本計測・本探索・独立ホールドアウト＆対決を集約する **境界 3（3-a/3-b/3-c、`calibrated`）** の進行構造。 |
 | `Gate A / Gate A+ / Gate B` | **Gate A**（FP64 無空力保存則・散逸仕事・短時間対称性）、**Gate A+**（実機前必須の古典解析解 4 点・単一要素感度符号マトリクス・独立縦 2D 剛体 3DoF 検算）、**Gate B**（探索時 FP32 発散/エネルギー超過棄却＋代表機 FP64 パリティ）の 3 段階数値検証ゲート。 |
 | `cal_set_hash` | 境界 3-a で確定凍結した `CAL-001`〜`003` および外部校正定数ファイルの統合 SHA-256 ハッシュ。RFC 8785 JCS（§3.2.3：ASCII キー限定時は非 ASCII キーを Fail Fast 拒否、非限定時は UTF-16 コード単位順ソート必須；§3.2.2.3：IEEE 754 最短ラウンドトリップ・`-0.0`→`0`・`NaN`/`±Infinity` 拒否）準拠シリアライザを用い、重複 JSON キーを Fail Fast 拒否する。UTF-8 テキスト形式の外部校正ファイルはデコード前生バイト列で先頭 UTF-8 BOM（`0xEF 0xBB 0xBF`）を Fail Fast 拒否したうえで LF 正規化（`\r\n`→`\n`、単独 `\r` 拒否）後の小文字 64 桁 hex SHA-256 ダイジェストを JCS 対象オブジェクトへ格納し、Windows/Linux ゴールデン一致テストで担保する。 |
-| `mivio` | 60fps 以上 CFR 動画から PTS 昇順で滞空時間（11 列 TSV/CSV）およびサイドカー JSON（`schema_version`, `cfr_valid`, `pts_anomaly_frames`, `scale_px_per_m`, SAR 補正済 `+y` 生クリック座標 $y_{\text{img}}$・PTS）を出力する独立外部計測ツール（Python 本体側で 2 次 OLS を正本算出）。 |
+| `mivio` | 60fps 以上 CFR 動画から PTS 昇順で滞空時間（11 列 TSV/CSV）およびサイドカー JSON（`schema_version`, `cfr_valid`, `pts_anomaly_frames`, `scale_px_per_m`, SAR 補正済生クリック座標 $(x_{\text{img}}, y_{\text{img}})$・$\theta_0$ 算出元・PTS）を出力する独立外部計測ツール（Python 本体側で 2 次 OLS を正本算出）。 |
 | `cvar_10` / $\text{CVaR}_{10}$ | Conditional Value at Risk（下位 10% 平均）。昇順ソート＋非整数端数の線形補間による直接平均で定義し（$N \ge 10$ 前提・本体非クランプ）、Stage 1 では 5 速度別 $\text{CVaR}_{10}$ を重み付き平均する。データ/ログキーは `cvar_10` を使用する。 |
 | `RQMC / CRN` | Randomized Quasi-Monte Carlo（スクランブル Sobol 列等の低食い違い点列）および Common Random Numbers（比較ペア・世代内で共通摂動を適用して比較ノイズを除去する手法；無期限固定禁止・有限周期更新必須）。 |
 | `TOST / Wasserstein 距離` | 同等性検定（Two One-Sided Tests：同一乱数系列では設計単位 paired、別シードでは unpaired）および 2 分布間のズレ量を物理単位（秒）で測る参考記録指標。 |
@@ -28,7 +28,7 @@
 | symbol | meaning | convention_or_unit |
 | --- | --- | --- |
 | 機体座標系 **FRD** | 右手機体固定座標（`+x` 機首・`+y` 右翼・`+z` 腹側下向き） | ピッチ上げ角速度 $q > 0$；小迎え角・$C_{L\alpha} > 0$・$\Delta z_{\text{CG}} = 0$ で $\Delta x_{\text{CG}} > 0 \Rightarrow \Delta C_{m\alpha} < 0$ |
-| ワールド座標系 **NED** | 右手地上固定 3D 座標（`+X_N` 進行・`+Y_E` 右手/画面奥・`+Z_D` 鉛直下向き） | 重力は $+Z_D$ 方向；高度 $h_{\text{CG}} = -Z_D$ |
+| ワールド座標系 **NED** | 右手地上固定 3D 座標（`+X_N` 進行・`+Y_E` 右手/画面手前［左→右飛行時］・`+Z_D` 鉛直下向き） | 重力は $+Z_D$ 方向；高度 $h_{\text{CG}} = -Z_D$ |
 | `(x_img, +y_img)` | `mivio` 2D 側面計測座標（SAR 補正済） | `(x_img, +y_img) ↦ (X_N, -Z_D)`（鉛直上向き $y_{\text{img}}$） |
 | $\gamma, \gamma_{\text{desc}}, \theta, \alpha$ | 飛行経路仰角・降下角・ピッチ姿勢角・迎角 | $\gamma$ は上向き正、降下時 $\gamma_{\text{desc}} = -\gamma > 0$、無風・2D 縦運動前提で $\alpha = \theta - \gamma$（有風時は対気経路角 $\gamma_{\text{air}}$） |
 | $q_{\text{dyn}}, q_{\text{dyn,max}}$ vs $q$ | 動圧（最大動圧） vs ピッチ角速度 | $q_{\text{dyn}} = \frac{1}{2}\rho V^2$ `[Pa]` vs $q$ `[rad/s]` |

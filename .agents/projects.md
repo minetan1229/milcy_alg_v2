@@ -1,11 +1,12 @@
 # milcy_alg_v2 プロジェクト運用コンテキスト
 
 - **デフォルトブランチ**: `master`（`master` への direct/force push 禁止、短命ブランチから PR 経由でマージ）
-- **単一検証コマンド**: `python tools/verify.py`（Stage 2b で導入。CI 契約: workflow `name: verify-ci`、`fetch-depth: 0`、`uv run python tools/verify.py --no-cache`）
+- **単一検証コマンド**: `python tools/verify.py`（`CI-1` で導入。CI 契約: `.github/workflows/verify.yml` / workflow `name: verify-ci`、`fetch-depth: 0`、`uv run --no-cache python tools/verify.py`）
 - **GitHub 運用方針**: 個人開発・1 アカウント運用（GitHub Pro・Public リポジトリ）
-  - **Stage 1a（即時）**: Rulesets で `master` direct/force push 禁止のみ有効化（`Required approvals = 0`・`Code Owners = OFF`）。Secret Scanning / Push Protection を ON にする
-  - **Stage 1b（Stage 2b の `verify-ci` 初回 green 後）**: 必須ステータスチェック `verify-ci` を Ruleset へ追加する（先行有効化によるデッドロック防止）
-  - **ローカル AI プロファイル分離**: `GH_TOKEN` / `GIT_CONFIG_GLOBAL` を分離し、Windows の Git Credential Manager（GCM）キャッシュによるバイパスを防ぐため `GIT_CONFIG_NOSYSTEM=1` と空の `credential.helper=` を明示する
+  - **`RS-1`（即時）**: Rulesets で `master` direct/force push 禁止のみ有効化（`Required approvals = 0`・`Code Owners = OFF`）。Secret Scanning / Push Protection を ON にする
+  - **`CI-1`（次段階）**: `tools/verify.py` と `.github/workflows/verify.yml`（`verify-ci`）を導入し初回 green を確認する
+  - **`RS-2`（`CI-1` の `verify-ci` 初回 green 後）**: 必須ステータスチェック `verify-ci` を Ruleset へ追加する（先行有効化によるデッドロック防止）
+  - **ローカル AI プロファイル分離**: AI 用 fine-grained PAT（`GH_TOKEN`）は `contents:write` + `pull_requests:write` のみに限定（`actions:write` / `workflows:write` / `administration:write` なし）し、`GIT_CONFIG_GLOBAL` を分離する。Windows の Git Credential Manager（GCM）キャッシュによるバイパスを防ぐため `GIT_CONFIG_NOSYSTEM=1` と空の `credential.helper=` を明示する
 - **Windows ローカル環境注意**:
   - `git config core.autocrlf false` を設定し、改行コードは LF に統一する
   - 可搬データルートは OneDrive 同期対象外（例: `C:\milcy_data`）に配置する

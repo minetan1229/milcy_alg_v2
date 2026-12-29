@@ -52,7 +52,7 @@
 - [ ] `REQ-OPS-001`（[06](./06_data_operations_security.md#req-ops-001)）: ユーザー操作 9 種 CLI 結合テスト・ドライラン非汚染・終了コード 3 区分テスト合格
 - [ ] `REQ-OPS-002`（[06](./06_data_operations_security.md#req-ops-002)）: 同時実行制御・危険操作 5 種ガード・監査ログ 6 項目出力・秘密マスクテスト合格
 - [ ] `REQ-OPS-003`（[06](./06_data_operations_security.md#req-ops-003)）: 異常 3 レーン・`L/D > 25` ハード自動棄却・`max(robust_upper, 1.25×実機最高値)`・$\sigma = 0$×実機 0 件フォールバック・ローカル停止＆クラウド異常親凍結→TTL 超過 `destroy` 合格
-- [ ] `REQ-OPS-004`（[06](./06_data_operations_security.md#req-ops-004)）: RPO 3 階層復旧・エラー種別分離・2 段階全滅ガード（`window_count == 200` で `> 0.95`）・窓リセット再開テスト合格
+- [ ] `REQ-OPS-004`（[06](./06_data_operations_security.md#req-ops-004)）: RPO 3 階層復旧・エラー種別分離・2 段階全滅ガード（`len(window) == 200` で `> 0.95`）・窓リセット再開テスト合格
 - [ ] `REQ-SEC-001`（[06](./06_data_operations_security.md#req-sec-001)）: ISO8601 UTC・論理クロック順序保証・クラウド暗号化通信・資格情報分離テスト合格
 - [ ] `REQ-OPS-006`（[06](./06_data_operations_security.md#req-ops-006)）: `README.md` / `CONTRIBUTING.md`（リンク修正・LF 統一） / `.gitignore` / テンプレート / `.agents/projects.md` 整合監査合格
 - [ ] `REQ-OPS-007`（[06](./06_data_operations_security.md#req-ops-007)）: Phase 0 `tools/` 横断検証・`handoff_*.md`＋登録済み `CAL-*` TBD 許可・3 点ロック＆脅威モデル明記・`.gitattributes`/CI 2 ファイル同時撤去・CI グリーン確認

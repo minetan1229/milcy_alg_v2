@@ -8,12 +8,12 @@
 - **why**: Windows / Linux の環境差や CUDA マイナーバージョン差による数値ズレ・開発品質劣化を防ぎ、Python＋C++20/CUDA 単一ソースを GPU 非搭載 CI でも安定検証するため。
 - **what**: **ランタイム・OS・2 言語構成・静的解析ゲート** を規定する。
   - 構成は **Python `3.12.x` オーケストレーション ＋ C++20/CUDA 単一ソース計算コア**（`FP64` Gate A/A+ と `FP32` Gate B を同一ロジック・高精度/単精度切替およびステートレス乱数で実現、**Eigen 直接依存禁止**）とする。
-  - ロックファイルで Python 依存を固定し、`tf32_enabled: false` 等の決定論フラグを明示制御する。暗黙の `fast-math` および FMA 縮約を禁止し、ビルド設定ファイルの文字列検索ではなく **`compile_commands.json` または詳細ビルドログから実効コンパイラフラグ（`-Xcompiler` 経由のホスト側 `-ffp-contract=off`［MSVC は `/fp:strict`］および CUDA `-ftz=false -prec-div=true -prec-sqrt=true --fmad=false`、`-DEIGEN_MPL2_ONLY`、浮動小数点 `atomicAdd` 等の非決定並列リダクション禁止を含む）** を自動検証するアサーションと丸め差回帰テストで担保する。
+  - ロックファイルで Python 依存を固定し、`tf32_enabled: false` 等の決定論フラグを明示制御する。暗黙の `fast-math` および FMA 縮約を禁止し、ビルド設定ファイルの文字列検索ではなく **`compile_commands.json` または詳細ビルドログから実効コンパイラフラグ（`-Xcompiler` 経由のホスト側 `-ffp-contract=off`［MSVC は `/fp:strict`］および CUDA `-ftz=false -prec-div=true -prec-sqrt=true --fmad=false`、浮動小数点 `atomicAdd` 等の非決定並列リダクション禁止を含み、推移的依存で Eigen を含む場合のみ `-DEIGEN_MPL2_ONLY` を必須とする）** を自動検証するアサーションと丸め差回帰テストで担保する。
   - CUDA ランタイムおよび `nvidia-*-cu12` は `REQ-SCP-007` に従い配布物へ非同梱とし、実行時環境に **`CUDA 12.4` 以上** を要求する。
   - OS 非依存の適用範囲はコア物理・探索ソースおよび入出力データ仕様（UTF-8・LF・相対パス）とする。毎 PR の必須 CI は Linux（`ubuntu-latest`）CPU 互換ジョブで Phase 0〜基本 CI（ホスト C++ ビルド設定アサーション＋CUDA ビルド定義の静的アサーション含む）を完結可能とし（Windows 互換検証はローカル実機または手動トリガに分離して Actions 無料枠を保全）、CUDA 実行時の丸め差回帰テストおよび GPU 実行検証は GPU ランナー（境界 1 以降または別ジョブ）へ分離する。
   - 静的解析・フォーマット合格をマージ前必須ゲートとする。
 - **how_verify**: Test: Windows / Linux クリーン環境でのロックファイル再現構築・CPU 互換 CI（`compile_commands.json`/詳細ログからの実効フラグ検証含む）合格・GPU 環境での CUDA 12.4 以上＆`tf32_enabled: false`＆丸め差回帰テスト・静的解析 100% 合格で確認する。
-- **updated_at**: `2026-12-29T08:00:00Z`
+- **updated_at**: `2026-12-29T14:10:00Z`
 
 ### REQ-ENV-002
 
@@ -75,11 +75,11 @@
 - **ipa_area**: `performance`
 - **why**: 1 台実行・別端末／クラウド引き継ぎの数値一致を、GPU 非決定論性や CRN・シード重複なしに正しく検証するため。
 - **what**: **再現性 4 ルールと一致許容基準** として、(1) 単機再現保証、(2) 論理 ID シード決定論性＋シード空間（`seed_search` vs `seed_oos`）分離＋チャンク冪等性キー・3 点一致検証、(3) 欠損・二重カウント 0 件、(4) 環境メタデータ（OS・Python・CUDA・GPU・決定論フラグ・コミット SHA）全件記録を満たすこと。一致許容は 3 区分とする。
-  - **(a) 同機種・同精度・同一シード**: 同一ビルド条件の回帰はビット完全一致（または ULP 上限）を基本とし、明示的なコンパイラ・アルゴリズム変更時のみ単一ステップ／非カオス基準軌道で FP32 相対誤差 $\le 10^{-4}$（FP64 $\le 10^{-6}$）かつ全軌道滞空時間の $\text{CVaR}_{10}$ 差 $\le \max(0.02\text{ s}, 0.01 \lvert\text{ref}\rvert)$ を許容する。
+  - **(a) 同機種・同精度・同一シード**: 同一ビルド条件の単一ステップ／非カオス基準軌道回帰はビット完全一致（または `<= 4 ULP`）を基本とし、明示的なコンパイラ・アルゴリズム変更時のみ単一ステップ／非カオス基準軌道で FP32 相対誤差 $\le 10^{-4}$（FP64 $\le 10^{-6}$）かつ全軌道滞空時間の $\text{CVaR}_{10}$ 差 $\le \max(0.02\text{ s}, 0.01 \lvert\text{ref}\rvert)$ を許容する。
   - **(b) 異機種 GPU（例：ローカル vs クラウド）・同一乱数系列（CRN）**: 機体設計を標本単位とする対応のある（paired）TOST（$\Delta = \max(0.05\text{ s}, 0.02 \lvert\text{ref}\rvert)$, $\alpha = 0.05$, 最小 $n \ge 64$ 設計＋$\sigma_{\text{diff}}$ 検出力 80% 確認）に加え、最大絶対差・レジーム別バイアス・順位相関（Spearman $\rho$ / Kendall $\tau$）を並列監視する。
   - **(c) 別シード独立比較**: $\text{CVaR}_{10}$ 許容差または対応なし TOST。Wasserstein 距離は物理単位の参考記録（非ゲート）として併記する。
-- **how_verify**: Test: 基準軌道誤差テスト（FP32/FP64）、シード空間分離テスト、$\text{CVaR}_{10}$ 許容差テスト、および paired/unpaired TOST レポートで確認する。
-- **updated_at**: `2026-12-27T17:30:00Z`
+- **how_verify**: Test: 基準軌道誤差テスト（同一ビルド bit-exact/`<= 4 ULP`・FP32/FP64）、シード空間分離テスト、$\text{CVaR}_{10}$ 許容差テスト、および paired/unpaired TOST レポートで確認する。
+- **updated_at**: `2026-12-29T14:10:00Z`
 
 ### REQ-RES-006
 

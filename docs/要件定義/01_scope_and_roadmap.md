@@ -8,12 +8,12 @@
 - **why**: 旧 `Milcy-algorithm` では Sim-to-Real 距離誤差の 96.5% をピッチングモーメント誤差と付加質量省略が占め、最適化がシミュレータの欠陥を突いたため。また短滞空機での MAPE 過敏化・小標本 $\rho$ の偶然変動・滞空時間単体でのエラーキャンセルを防ぐため。
 - **what**: **第 1 貢献（主軸・物理基盤確立）** として、A4 無切断・手折り紙飛行機の実機滞空時間を定量予測する最小厳密物理基盤を確立する。
   - 集計単位は「機体×公称投射条件の代表滞空時間（`specimen_id` 算術平均）」に一意化する。
-  - 境界 3-a の MVP ゲート（定番 6 機体）は Spearman $\rho \ge 0.80$・MAE $\le 0.45\text{ s}$・対称誤差 $\text{sMAPE}_{100} = \frac{100}{n}\sum \frac{\lvert\hat{T}_i - T_i\rvert}{\max((\lvert\hat{T}_i\rvert + \lvert T_i\rvert)/2,\, T_{\text{floor}})} \le 25\%$ を満たすこと。
-  - ゼロ割ガード $T_{\text{floor}} = 0.05\text{ s}$ は、$\text{CVaR}_{10}$ 本体をクランプせず、`REQ-SCP-001`（$\text{sMAPE}_{100}$・単機最大相対誤差）および `REQ-DOM-006`（OOS 片側劣化率）の各分母ゼロ割ガードに限り共通適用する。
-  - 境界 3-c の論文ゲート（独立ホールドアウト設計：目標 $n \ge 15$ 設計、最低 $n \ge 10$ 設計を層別抽出）は $\rho \ge 0.90$・MAE $\le 0.30\text{ s}$・$\text{sMAPE}_{100} \le 15\%$・単機最大相対誤差 $\le 25\%$ を満たすこと。
+  - 境界 3-a の MVP ゲート（定番 6 機体）は Spearman $\rho \ge 0.80$・MAE $\le 0.45\text{ s}$・対称誤差 $\text{sMAPE}_{100} = \frac{100}{n}\sum \frac{\lvert\hat{T}_i - T_i\rvert}{\max((\lvert\hat{T}_i\rvert + \lvert T_i\rvert)/2,\, T_{\text{floor}})} \le 25\%$ を満たすこと。全誤差指標の算出前に $n \ge 1$・$T_{\text{floor}} > 0$・全要素 `isfinite(T̂_i) && isfinite(T_i) && T_i >= 0 && T̂_i >= 0` を必須とし、違反時は即不合格とする。Spearman $\rho$ は平均順位ベクトル間の Pearson 相関係数（同順位で誤る簡便式禁止）で算出し、`var <= eps`（定数配列含む）または `!isfinite(ρ)` は不合格とする。
+  - ゼロ割ガード $T_{\text{floor}} = 0.05\text{ s}$ は、$\text{CVaR}_{10}$ 本体をクランプせず、`REQ-SCP-001`（$\text{sMAPE}_{100}$・単機最大相対誤差）、`REQ-DOM-006`（OOS ゲート）、および `REQ-EXP-002`（境界 2 相対誤差）の各分母ゼロ割ガードに限り共通適用する。
+  - 境界 3-c の論文ゲート（独立ホールドアウト設計：目標 $n \ge 15$ 設計、最低 $n \ge 10$ 設計を層別抽出；$n < 10$ は $\rho$ 算出前に Fail Fast 不合格）は $\rho \ge 0.90$・MAE $\le 0.30\text{ s}$・$\text{sMAPE}_{100} \le 15\%$・単機最大相対誤差 $\max_i \frac{\lvert\hat{T}_i - T_i\rvert}{\max(\lvert T_i\rvert, T_{\text{floor}})} \le 0.25$ を満たすこと。
   - 補助指標として RMSE（秒）・MAPE・$\rho$ のブートストラップ 95% CI に加え、エラーキャンセル検知のため **水平到達距離または滑空角・離散飛行モード（安定直線滑空／ポーポイズ／スパイラル／フリップ・宙返り）の一致率** を必須併記する。
-- **how_verify**: Analysis: 境界 3-a 定番 6 機体および境界 3-c 独立ホールドアウト設計（$n \ge 10$）の実測・予測照合レポートで全数値ゲート、95% CI、および副指標併記を確認する。
-- **updated_at**: `2026-12-27T17:30:00Z`
+- **how_verify**: Analysis: 境界 3-a 定番 6 機体および境界 3-c 独立ホールドアウト設計（$n \ge 10$）の実測・予測照合レポートで全数値ゲート（`NaN`/非負事前検査・平均順位 Pearson Spearman・$n < 10$ Fail Fast）、95% CI、および副指標併記を確認する。
+- **updated_at**: `2026-12-29T08:00:00Z`
 
 ### REQ-SCP-002
 
@@ -23,10 +23,10 @@
   - 統計単位は `specimen_id` に固定し、同一環境・同条件 24h 静置・交互／ランダム順投射で 1 設計あたり `8〜10 機 × 3〜4 有効投射`（計 30 投射前後/設計）を実施する。
   - 主検定は機体代表値（算術平均）による独立 2 群非パラメトリック両側検定（**タイ補正必須の Mann-Whitney U**、$\alpha = 0.05$、Holm-Bonferroni 補正）とする（混合効果モデル LMM は小標本 singular fit 対策として副次の感度解析に留める）。
   - 境界 3-c 開始前に比較ペア（主比較は設計 ID 固定の $m = 1$ 推奨）・ファミリーサイズ $m$・最小実用効果（$+10\%$ または $+0.5\text{ s}$ の大きい方）・Hodges-Lehmann 95% CI 判定ルールを [handoff_experiment_protocol.md](./handoff_experiment_protocol.md) の事前登録凍結節へ確定登録する。
-  - 検出力不足時の機体数追加（適応的 $n$）は **効果量を参照しない盲検のプール分散再推定のみ** に限定し、境界 3-a 実測分散で Power $\ge 0.80$ を確認する。
+  - 検出力不足時の機体数追加（適応的 $n$）は **効果量を参照しない盲検のプール分散再推定（Blinded SSR）のみ** に限定し、計測開始前に $\delta^2/4$ バイアスを考慮した分散推定式・中間参照 1 回（例: 計画 $n$ の 50% 時点）・固定 $\alpha$ と目標効果量 $\delta$・個人実施可能な上限 $n_{\max}$ を事前登録したうえで、境界 3-a 実測分散で Power $\ge 0.80$ を確認する。
   - 未達時は基準を緩和せず、第 1 貢献＋ネガティブ結果報告、または `REQ-PHY-005` に基づく物理改訂を行う。
-- **how_verify**: Analysis: 事前登録プロトコルと一致する `specimen_id` 単位検定レポート（タイ補正付き $p$ 値・Hodges-Lehmann 95% CI・検出力算出・副次 LMM 結果）で合格判定する。
-- **updated_at**: `2026-12-27T17:30:00Z`
+- **how_verify**: Analysis: 事前登録プロトコル（Blinded SSR 細則・$n_{\max}$ 含む）と一致する `specimen_id` 単位検定レポート（タイ補正付き $p$ 値・Hodges-Lehmann 95% CI・検出力算出・副次 LMM 結果）で合格判定する。
+- **updated_at**: `2026-12-29T08:00:00Z`
 
 ### REQ-SCP-003
 
@@ -61,11 +61,11 @@
 - **ipa_area**: `operations`
 - **why**: 優位性未実証のまま MCTS やサロゲートを早期導入して複雑化するのを防ぎ、境界 1〜3 間の再探索や `CAL-002` 未達時のデッドロック・予算青天井を排除するため。
 - **what**: **高度探索手法の段階導入ゲートと 2 系統予算カウンタ** を設定する。MCTS および軽量サロゲートは初期スコープから除外する。
-  - 評価 1 カウントの粒度は **1 候補機体に対するバッチ物理評価カーネル呼出 1 回（5 速度 × RQMC 摂動評価群の 1 サイクル；同一候補の未使用シード再検証・CRN 更新再評価および Gate B・NaN/Inf・異常棄却となった試行も含む。単一軌道積分カウントではない）** に統一し、`REQ-RES-004` と 1 対 1 整合させる。
-  - **(a) 通算資源上限カウンタ**（`eval_total_global`・`eval_total_cloud`：`eval_total_cloud` は `eval_total_global` に包含、境界 1〜3 通算・リセット不可）と **(b) 同一 `(physics_version, cal_set_hash)` 内停滞判定カウンタ**（`eval_since_cal_reset`：全試行カウント、物理/校正更新時リセット）を分離して可搬データルートへ永続化する。
-  - 高度手法の導入検討解禁条件は、**現 `(physics_version, cal_set_hash)` が境界 3-a の物理適合（MVP）を通過済み、かつ `eval_total_global < eval_cap_global` であり、`(eval_since_cal_reset >= 100,000 AND CAL-002 未達) OR (eval_since_cal_reset >= 25,000 AND 末尾 25% ローリング窓の主目的改善幅 < max(0.01 × 現最良主目的, σ_t,floor))` を満たした場合のみ** とする（同一単位 `[s]` で比較）。
-- **how_verify**: Analysis: 永続化された 2 系統評価カウンタ・収束曲線・`CAL-002` 照合ログで論理式充足と同一単位比較を確認する。
-- **updated_at**: `2026-12-27T17:30:00Z`
+  - 評価粒度は **(i) 候補バッチ評価カウンタ `eval_total_global` / `eval_total_cloud`**（1 候補機体のバッチ物理評価カーネル呼出 1 回；未使用シード再検証・CRN 更新再評価・Gate B/NaN/Inf/異常棄却を含む）、**(ii) 軌道換算カウンタ `trajectory_equiv_count`**（実際に積分した速度×RQMC 軌道数累計）、**(iii) GPU 実稼働時間 `gpu_wall_hours`** の 3 指標を分離記録し、資源上限判定は正規化上限の論理和（いずれか到達で上限）として `REQ-RES-004`・`CAL-002` と 1 対 1 整合させる。
+  - **(a) 通算資源上限カウンタ**（`eval_total_global`・`eval_total_cloud`［`eval_total_global` に包含］・`trajectory_equiv_count`・`gpu_wall_hours`：境界 1〜3 通算・リセット不可）と **(b) 同一 `(physics_version, cal_set_hash)` 内停滞判定カウンタ**（`eval_since_cal_reset`：全試行カウント、物理/校正更新時リセット）を分離して可搬データルートへ永続化する。
+  - 高度手法の導入検討解禁条件は、**現 `(physics_version, cal_set_hash)` が境界 3-a の物理適合（MVP）を通過済み、かつ通算資源上限未達であり、`(eval_since_cal_reset >= 100,000 AND CAL-002 未達) OR (eval_since_cal_reset >= 25,000 AND 同一 crn_epoch_id 内のローリング窓［窓幅 clamp(0.25*N, W_min, 10_000)、エポック切替時リセット］での主目的改善幅 < max(0.01 × 現最良主目的, σ_t,floor))` を満たした場合のみ** とする（同一単位 `[s]` で比較）。
+- **how_verify**: Analysis: 永続化された分離評価カウンタ・同一 `crn_epoch_id` ローリング窓収束曲線・`CAL-002` 照合ログで論理式充足と同一単位比較を確認する。
+- **updated_at**: `2026-12-29T08:00:00Z`
 
 ### REQ-SCP-006
 
@@ -81,12 +81,12 @@
 - **why**: 現段階での無断利用を防ぎつつ、将来の査読論文公開・OSS 化時に Python および C++20/CUDA 双方の推移的依存・コピーレフトによるライセンス衝突を防ぐため。
 - **what**: **ライセンス方針・SPDX 許可リスト・条件付き例外管理** を適用する。
   - 現フェーズは All Rights Reserved（閲覧のみ・無断利用不可）とする。
-  - Python コアおよび C++20/CUDA 計算コアの直接・推移的依存は寛容型 SPDX 完全リスト（`MIT`, `BSD-2-Clause`, `BSD-3-Clause`, `Apache-2.0`, `ISC`, `PSF-2.0`, `CC0-1.0`, `Unlicense`, `0BSD`）のみ無条件許可し、**Eigen への直接依存を禁止** する。
+  - Python コアおよび C++20/CUDA 計算コアの直接・推移的依存は寛容型 SPDX 完全リスト（`MIT`, `BSD-2-Clause`, `BSD-3-Clause`, `Apache-2.0`, `ISC`, `PSF-2.0`, `CC0-1.0`, `Unlicense`, `0BSD`）のみ無条件許可し、**Eigen への直接依存を禁止** する（万一推移的依存として Eigen ヘッダが混入した場合の LGPL 機能有効化を遮断するため、全ホスト C++ および `nvcc` 翻訳単位へ `-DEIGEN_MPL2_ONLY` を強制付与する）。
   - `MPL-2.0` は「未改変・推移的依存のみ・ライセンス通知同梱」を条件とする手動例外台帳（承認日・対象バージョン・根拠記載）でのみ許可する。
   - `LGPL` / `GPL` 系（OpenFOAM 等）はコア依存を禁止し独立外部プロセス呼出のみとする。CUDA ランタイムおよび `nvidia-*-cu12` 実行環境は配布物へバイナリ非同梱・実行時環境前提として例外管理する。
   - 配布・公開を行う全成果物には、寛容型・例外分を含むサードパーティライセンス通知を必須同梱する。
-- **how_verify**: Test: CI 上の Python＋C++20/CUDA 依存 SPDX 自動検査で許可リスト・承認済み例外台帳外 0 件、Eigen 直接依存 0 件、およびライセンス通知生成確認で行う。
-- **updated_at**: `2026-12-27T17:30:00Z`
+- **how_verify**: Test: CI 上の Python＋C++20/CUDA 依存 SPDX 自動検査で許可リスト・承認済み例外台帳外 0 件、Eigen 直接依存 0 件、全翻訳単位 `-DEIGEN_MPL2_ONLY` 付与確認、およびライセンス通知生成確認で行う。
+- **updated_at**: `2026-12-29T08:00:00Z`
 
 ### REQ-SCP-008
 

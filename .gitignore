@@ -1,1 +1,66 @@
+# Secrets & local environment
 .env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+id_rsa*
+id_ed25519*
+*credentials*.json
+secrets.toml
+*.p12
+.npmrc
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+/dist/
+.coverage
+htmlcov/
+
+# C++ / CMake / CUDA
+/build/
+/out/
+compile_commands.json
+CMakeFiles/
+CMakeCache.txt
+CMakeUserPresets.json
+build.ninja
+*.o
+*.obj
+*.a
+*.lib
+*.so
+*.so.*
+*.dylib
+*.pyd
+*.dll
+*.exe
+*.pdb
+*.ilk
+*.exp
+*.ptx
+*.cubin
+
+# Data & media (keep portable data root outside repo)
+/data/
+*.mp4
+*.mov
+*.avi
+*.mkv
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.vs/
+.idea/

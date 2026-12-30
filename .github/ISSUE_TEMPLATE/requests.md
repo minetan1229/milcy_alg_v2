@@ -1,27 +1,23 @@
 ---
-name: やってほしいことテンプレート
-about: none
+name: 作業・調査依頼
+about: 設計検討・ドキュメント整備・リポジトリ運用作業を起票する
+labels: chore
 ---
-## :cyclone: やるべきこと
 
-- here
+<!-- ドキュメント整備 Issue は labels を documentation に切り替えてください -->
 
-## :cyclone: なぜやるのか
+## 目的
 
-- here
+-
 
-## :cyclone: やり方
+## 作業内容・進め方
 
-- here
+-
 
-## :cyclone: デザイン(あれば)
+## 完了条件
 
-- here
+-
 
-## :cyclone: 実装する上での参考資料(あれば)
+## 参考資料（あれば）
 
-- here
-
-## :cyclone: 完了条件
-
-- here
+-

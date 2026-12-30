@@ -88,9 +88,17 @@ def build_parser() -> argparse.ArgumentParser:
         help="Emit compact single-line JSON output.",
     )
 
+    sub_common = argparse.ArgumentParser(add_help=False)
+    sub_common.add_argument("--repo", default=argparse.SUPPRESS)
+    sub_common.add_argument("--token-env", default=argparse.SUPPRESS)
+    sub_common.add_argument("--timeout", type=float, default=argparse.SUPPRESS)
+    sub_common.add_argument("--compact", action="store_true", default=argparse.SUPPRESS)
+
     sub = parser.add_subparsers(dest="command", required=True)
 
-    p_list = sub.add_parser("list-prs", help="List open PRs (or inspect one PR).")
+    p_list = sub.add_parser(
+        "list-prs", parents=[sub_common], help="List open PRs (or inspect one PR)."
+    )
     p_list.add_argument("--pr", type=int, default=None, help="Specific PR number.")
     p_list.add_argument("--limit", type=int, default=None, help="Max PRs to return.")
     p_list.add_argument("--include-files", action="store_true")
@@ -98,24 +106,34 @@ def build_parser() -> argparse.ArgumentParser:
     p_list.add_argument("--include-review-comments", action="store_true")
     p_list.add_argument("--max-body-chars", type=int, default=None)
 
-    p_push = sub.add_parser("push", help="Safely push current or named branch.")
+    p_push = sub.add_parser(
+        "push", parents=[sub_common], help="Safely push current or named branch."
+    )
     p_push.add_argument("--remote", default="origin")
     p_push.add_argument("--branch", default=None)
     p_push.add_argument("--no-upstream", action="store_true")
 
-    p_fetch = sub.add_parser("fetch", help="Fetch from remote with env auth.")
+    p_fetch = sub.add_parser(
+        "fetch", parents=[sub_common], help="Fetch from remote with env auth."
+    )
     p_fetch.add_argument("--remote", default="origin")
     p_fetch.add_argument("--refspec", default=None)
 
-    p_comment = sub.add_parser("comment", help="Post an issue comment on a PR.")
+    p_comment = sub.add_parser(
+        "comment", parents=[sub_common], help="Post an issue comment on a PR."
+    )
     p_comment.add_argument("--pr", type=int, required=True)
     _add_body_args(p_comment, required=True)
 
-    p_close = sub.add_parser("close", help="Close a PR without deleting its branch.")
+    p_close = sub.add_parser(
+        "close", parents=[sub_common], help="Close a PR without deleting its branch."
+    )
     p_close.add_argument("--pr", type=int, required=True)
     _add_body_args(p_close, required=False)
 
-    p_merge = sub.add_parser("merge", help="Merge a PR with strict HEAD SHA match.")
+    p_merge = sub.add_parser(
+        "merge", parents=[sub_common], help="Merge a PR with strict HEAD SHA match."
+    )
     p_merge.add_argument("--pr", type=int, required=True)
     p_merge.add_argument("--sha", required=True)
     p_merge.add_argument(
@@ -124,7 +142,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_merge.add_argument("--commit-title", default=None)
     p_merge.add_argument("--commit-message", default=None)
 
-    p_create = sub.add_parser("create", help="Create a pull request.")
+    p_create = sub.add_parser(
+        "create", parents=[sub_common], help="Create a pull request."
+    )
     p_create.add_argument("--title", required=True)
     p_create.add_argument("--head", required=True)
     p_create.add_argument("--base", default="master")
@@ -138,6 +158,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_review = sub.add_parser(
         "review",
+        parents=[sub_common],
         help="Submit a PR review (use COMMENT for self-authored PRs).",
     )
     p_review.add_argument("--pr", type=int, required=True)

@@ -139,3 +139,13 @@ def test_cli_close_partial_success_and_invalid_timeout(
     err2 = capsys.readouterr().err
     assert code2 == 1
     assert "timeout" in err2
+
+
+def test_cli_accepts_global_flags_after_subcommand(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setenv("GITHUB_TOKEN", "tok_test")
+    monkeypatch.setattr(pr_ops, "list_open_prs", lambda *a, **kw: [{"number": 10}])
+    code = pr_ops.main(["list-prs", "--repo", "o/r", "--compact"])
+    assert code == 0
+    assert capsys.readouterr().out.strip() == '[{"number":10}]'

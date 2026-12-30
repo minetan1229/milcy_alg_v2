@@ -143,6 +143,7 @@ def build_authenticated_git_env(
         if not key.startswith("GIT_TRACE") and key != "GIT_CURL_VERBOSE"
     }
     env["GIT_TERMINAL_PROMPT"] = "0"
+    env["GIT_CONFIG_NOSYSTEM"] = "1"
 
     raw_count = env.get("GIT_CONFIG_COUNT", "0").strip()
     try:
@@ -152,14 +153,16 @@ def build_authenticated_git_env(
     if count < 0:
         raise GitOpsError("Existing GIT_CONFIG_COUNT must be non-negative.")
 
-    # Reset any persisted extraheader first to prevent duplicate Authorization headers.
-    env[f"GIT_CONFIG_KEY_{count}"] = GITHUB_EXTRAHEADER_KEY
+    # Disable cached credential helpers (e.g., Windows GCM) and reset extraheader.
+    env[f"GIT_CONFIG_KEY_{count}"] = "credential.helper"
     env[f"GIT_CONFIG_VALUE_{count}"] = ""
     env[f"GIT_CONFIG_KEY_{count + 1}"] = GITHUB_EXTRAHEADER_KEY
-    env[f"GIT_CONFIG_VALUE_{count + 1}"] = (
+    env[f"GIT_CONFIG_VALUE_{count + 1}"] = ""
+    env[f"GIT_CONFIG_KEY_{count + 2}"] = GITHUB_EXTRAHEADER_KEY
+    env[f"GIT_CONFIG_VALUE_{count + 2}"] = (
         f"AUTHORIZATION: basic {build_basic_auth_value(token)}"
     )
-    env["GIT_CONFIG_COUNT"] = str(count + 2)
+    env["GIT_CONFIG_COUNT"] = str(count + 3)
     return env
 
 

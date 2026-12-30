@@ -65,12 +65,15 @@ def test_build_authenticated_git_env_preserves_existing_and_strips_traces() -> N
     assert "GIT_TRACE_CURL" not in env
     assert "GIT_CURL_VERBOSE" not in env
     assert env["GIT_TERMINAL_PROMPT"] == "0"
-    assert env["GIT_CONFIG_COUNT"] == "3"
+    assert env["GIT_CONFIG_NOSYSTEM"] == "1"
+    assert env["GIT_CONFIG_COUNT"] == "4"
     assert env["GIT_CONFIG_KEY_0"] == "safe.directory"
-    assert env["GIT_CONFIG_KEY_1"] == GITHUB_EXTRAHEADER_KEY
+    assert env["GIT_CONFIG_KEY_1"] == "credential.helper"
     assert env["GIT_CONFIG_VALUE_1"] == ""
     assert env["GIT_CONFIG_KEY_2"] == GITHUB_EXTRAHEADER_KEY
-    assert env["GIT_CONFIG_VALUE_2"] == (
+    assert env["GIT_CONFIG_VALUE_2"] == ""
+    assert env["GIT_CONFIG_KEY_3"] == GITHUB_EXTRAHEADER_KEY
+    assert env["GIT_CONFIG_VALUE_3"] == (
         f"AUTHORIZATION: basic {build_basic_auth_value('tok_xyz')}"
     )
 

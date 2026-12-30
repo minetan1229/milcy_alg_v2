@@ -8,6 +8,9 @@
 id_rsa*
 id_ed25519*
 *credentials*.json
+secrets.toml
+*.p12
+.npmrc
 
 # Python
 __pycache__/
@@ -30,11 +33,14 @@ compile_commands.json
 CMakeFiles/
 CMakeCache.txt
 CMakeUserPresets.json
+build.ninja
 *.o
 *.obj
 *.a
 *.lib
 *.so
+*.so.*
+*.dylib
 *.pyd
 *.dll
 *.exe

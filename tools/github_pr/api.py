@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 import re
 import urllib.error
 import urllib.parse
@@ -110,11 +111,13 @@ def _format_http_error(exc: urllib.error.HTTPError, token: str) -> GitHubApiErro
             detail = raw_body[:_MAX_ERROR_BODY_CHARS]
 
     headers: dict[str, str] = (
-        dict(exc.headers.items()) if exc.headers is not None else {}
+        {k.lower(): v for k, v in exc.headers.items()}
+        if exc.headers is not None
+        else {}
     )
-    retry_after = headers.get("Retry-After")
-    rate_reset = headers.get("X-RateLimit-Reset")
-    rate_rem = headers.get("X-RateLimit-Remaining")
+    retry_after = headers.get("retry-after")
+    rate_reset = headers.get("x-ratelimit-reset")
+    rate_rem = headers.get("x-ratelimit-remaining")
     suffix = ""
     if exc.code in (403, 429) and (retry_after or rate_rem == "0"):
         hint = (
@@ -140,6 +143,10 @@ class GitHubClient:
         max_pages: int = DEFAULT_MAX_PAGES,
         opener: UrlOpener | None = None,
     ) -> None:
+        if not math.isfinite(timeout) or timeout <= 0:
+            raise ValueError("timeout must be a finite number > 0.")
+        if max_pages < 1:
+            raise ValueError("max_pages must be >= 1.")
         self._token = token
         self._api_base = api_base.rstrip("/")
         self._allowed_origin = _origin(self._api_base)
@@ -221,9 +228,12 @@ class GitHubClient:
         *,
         params: Mapping[str, str | int] | None = None,
         max_pages: int | None = None,
+        max_items: int | None = None,
     ) -> list[dict[str, Any]]:
-        """Fetch all pages for a list endpoint with cycle and origin guards."""
+        """Fetch paginated list items with origin, cycle, page, and item guards."""
         limit = self._max_pages if max_pages is None else max_pages
+        if max_items is not None and max_items < 1:
+            raise ValueError("max_items must be >= 1.")
         merged_params: dict[str, str | int] = {"per_page": DEFAULT_PER_PAGE}
         if params:
             merged_params.update(params)
@@ -245,6 +255,8 @@ class GitHubClient:
             if not body:
                 break
             items.extend(body)
+            if max_items is not None and len(items) >= max_items:
+                return items[:max_items]
             pages += 1
             next_url = _extract_next_url(
                 resp_headers.get("Link") or resp_headers.get("link")

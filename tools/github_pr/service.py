@@ -30,6 +30,7 @@ class ApiClient(Protocol):
         *,
         params: Mapping[str, str | int] | None = None,
         max_pages: int | None = None,
+        max_items: int | None = None,
     ) -> list[dict[str, Any]]: ...
 
 
@@ -74,6 +75,17 @@ def _clip_text(value: Any, max_chars: int | None) -> str:
 
 def _as_mapping(value: Any) -> Mapping[str, Any]:
     return value if isinstance(value, Mapping) else {}
+
+
+def _require_mapping(
+    value: Any, context: str, required_keys: Sequence[str] = ()
+) -> Mapping[str, Any]:
+    if not isinstance(value, Mapping):
+        raise ValueError(f"Unexpected empty or non-object response for {context}.")
+    for key in required_keys:
+        if key not in value:
+            raise ValueError(f"Missing expected key '{key}' in {context} response.")
+    return value
 
 
 def _project_pr(
@@ -121,6 +133,8 @@ def list_open_prs(
     valid_repo = _validate_repo(repo)
     if limit is not None and limit < 1:
         raise ValueError("limit must be >= 1.")
+    if max_body_chars is not None and max_body_chars < 0:
+        raise ValueError("max_body_chars must be >= 0.")
 
     raw_prs: Sequence[Mapping[str, Any]]
     if pr_number is not None:
@@ -128,10 +142,14 @@ def list_open_prs(
         single = client.request_json("GET", f"/repos/{valid_repo}/pulls/{num}")
         raw_prs = [single] if isinstance(single, Mapping) else []
     else:
-        fetched = client.get_paginated(
-            f"/repos/{valid_repo}/pulls", params={"state": "open"}
+        list_params: dict[str, str | int] = {"state": "open"}
+        if limit is not None:
+            list_params["per_page"] = min(limit, 100)
+        raw_prs = client.get_paginated(
+            f"/repos/{valid_repo}/pulls",
+            params=list_params,
+            max_items=limit,
         )
-        raw_prs = fetched[:limit] if limit is not None else fetched
 
     results: list[dict[str, Any]] = []
     for raw in raw_prs:
@@ -188,11 +206,12 @@ def comment_pr(
     num = _validate_pr_number(pr_number)
     if not body.strip():
         raise ValueError("Comment body must not be empty.")
-    resp = client.request_json(
+    raw = client.request_json(
         "POST",
         f"/repos/{valid_repo}/issues/{num}/comments",
         payload={"body": body},
     )
+    resp = _require_mapping(raw, "comment_pr", ("id",))
     return {
         "id": int(resp["id"]),
         "html_url": str(resp.get("html_url", "")),
@@ -204,11 +223,12 @@ def close_pr(client: ApiClient, repo: str, pr_number: int) -> dict[str, Any]:
     """Close a pull request without deleting its remote branch."""
     valid_repo = _validate_repo(repo)
     num = _validate_pr_number(pr_number)
-    resp = client.request_json(
+    raw = client.request_json(
         "PATCH",
         f"/repos/{valid_repo}/pulls/{num}",
         payload={"state": "closed"},
     )
+    resp = _require_mapping(raw, "close_pr", ("number",))
     return {
         "number": int(resp["number"]),
         "state": str(resp.get("state", "")),
@@ -237,9 +257,10 @@ def merge_pr(
         payload["commit_title"] = commit_title
     if commit_message is not None:
         payload["commit_message"] = commit_message
-    resp = client.request_json(
+    raw = client.request_json(
         "PUT", f"/repos/{valid_repo}/pulls/{num}/merge", payload=payload
     )
+    resp = _require_mapping(raw, "merge_pr")
     return {
         "merged": bool(resp.get("merged", False)),
         "sha": str(resp.get("sha", "")),
@@ -263,7 +284,7 @@ def create_pr(
         raise ValueError("PR title must not be empty.")
     if not head.strip() or not base.strip():
         raise ValueError("PR head and base branches must not be empty.")
-    resp = client.request_json(
+    raw = client.request_json(
         "POST",
         f"/repos/{valid_repo}/pulls",
         payload={
@@ -274,6 +295,7 @@ def create_pr(
             "draft": draft,
         },
     )
+    resp = _require_mapping(raw, "create_pr", ("number",))
     head_obj = _as_mapping(resp.get("head"))
     return {
         "number": int(resp["number"]),
@@ -322,11 +344,12 @@ def post_review(
         raise ValueError(f"Unsupported review event: {event!r}")
     if event in ("COMMENT", "REQUEST_CHANGES") and not body.strip():
         raise ValueError(f"Review body is required for event {event}.")
-    resp = client.request_json(
+    raw = client.request_json(
         "POST",
         f"/repos/{valid_repo}/pulls/{num}/reviews",
         payload={"event": event, "body": body},
     )
+    resp = _require_mapping(raw, "post_review", ("id",))
     return {
         "id": int(resp["id"]),
         "state": str(resp.get("state", "")),

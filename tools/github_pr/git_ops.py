@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import os
 import re
 import subprocess
@@ -66,9 +67,15 @@ def _default_runner(
     )
 
 
+def _validate_timeout(timeout: float) -> float:
+    if not math.isfinite(timeout) or timeout <= 0:
+        raise ValueError("timeout must be a finite number > 0.")
+    return timeout
+
+
 def _truncate_and_mask(text: str, token: str = "") -> str:
-    clipped = text[:MAX_OUTPUT_CHARS]
-    return mask_secrets(clipped, token) if token else clipped
+    masked = mask_secrets(text, token) if token else text
+    return masked[:MAX_OUTPUT_CHARS]
 
 
 def _validate_remote_name(remote: str) -> str:
@@ -84,7 +91,8 @@ def _validate_push_branch(branch: str) -> str:
         raise GitOpsError(
             "Unsafe refspec or option-like branch name is forbidden for push."
         )
-    if branch in PROTECTED_BRANCHES:
+    normalized = branch.removeprefix("refs/heads/")
+    if normalized in PROTECTED_BRANCHES:
         raise GitOpsError(f"Direct push to protected branch '{branch}' is forbidden.")
     return branch
 
@@ -169,8 +177,10 @@ def _get_remote_url(
     return result.stdout.strip()
 
 
-def _require_https_github_remote(remote: str, *, runner: GitRunner) -> None:
-    remote_url = _get_remote_url(remote, runner=runner)
+def _require_https_github_remote(
+    remote: str, *, runner: GitRunner, timeout: float = DEFAULT_GIT_TIMEOUT_SECONDS
+) -> None:
+    remote_url = _get_remote_url(remote, runner=runner, timeout=timeout)
     parsed = urllib.parse.urlsplit(remote_url)
     if (
         parsed.scheme.lower() != "https"
@@ -189,15 +199,18 @@ def detect_origin_repo(
     return parse_github_repo_url(_get_remote_url(remote, runner=active_runner))
 
 
-def get_current_branch(*, runner: GitRunner | None = None) -> str:
+def get_current_branch(
+    *, runner: GitRunner | None = None, timeout: float = DEFAULT_GIT_TIMEOUT_SECONDS
+) -> str:
     """Return the active local Git branch name."""
+    _validate_timeout(timeout)
     active_runner = _default_runner if runner is None else runner
     env = dict(os.environ)
     env["GIT_TERMINAL_PROMPT"] = "0"
     result = active_runner(
         ["rev-parse", "--abbrev-ref", "HEAD"],
         env=env,
-        timeout=DEFAULT_GIT_TIMEOUT_SECONDS,
+        timeout=timeout,
     )
     branch = result.stdout.strip()
     if result.returncode != 0 or not branch or branch == "HEAD":
@@ -215,10 +228,15 @@ def push_branch(
     timeout: float = DEFAULT_GIT_TIMEOUT_SECONDS,
 ) -> dict[str, str]:
     """Push a non-protected branch to GitHub HTTPS remote without force options."""
+    _validate_timeout(timeout)
     active_runner = _default_runner if runner is None else runner
     _validate_remote_name(remote)
-    _require_https_github_remote(remote, runner=active_runner)
-    target = get_current_branch(runner=active_runner) if branch is None else branch
+    _require_https_github_remote(remote, runner=active_runner, timeout=timeout)
+    target = (
+        get_current_branch(runner=active_runner, timeout=timeout)
+        if branch is None
+        else branch
+    )
     _validate_push_branch(target)
 
     args = ["push"]
@@ -243,9 +261,10 @@ def fetch_remote(
     timeout: float = DEFAULT_GIT_TIMEOUT_SECONDS,
 ) -> dict[str, str]:
     """Fetch from a GitHub HTTPS remote using env-injected token auth."""
+    _validate_timeout(timeout)
     active_runner = _default_runner if runner is None else runner
     _validate_remote_name(remote)
-    _require_https_github_remote(remote, runner=active_runner)
+    _require_https_github_remote(remote, runner=active_runner, timeout=timeout)
 
     args = ["fetch", "--", remote]
     if refspec is not None:

@@ -22,7 +22,7 @@
 - [ ] `REQ-DOM-002`（[02](./02_aircraft_domain.md#req-dom-002)）: 直線折り・対称・後縁曲面カール禁止・自動トポロジー/自己交差/層貫通/2D→3D 投影バリデータ 100% 合格
 - [ ] `REQ-DOM-003`（[02](./02_aircraft_domain.md#req-dom-003)）: 製作性上限（`5.0 mm`・主要部 8 層・機首 `15.0 mm` 12 層例外・20 ステップ）・6 機体適合・`0.05 s` タイブレーク合格
 - [ ] `REQ-DOM-004`（[02](./02_aircraft_domain.md#req-dom-004)）: 設計空間と物理評価摂動（スプリングバック）の分離監査合格
-- [ ] `REQ-DOM-005`（[02](./02_aircraft_domain.md#req-dom-005)）: FRD/NED/`mivio` 単一座標規約一致テスト（4 象限検証）および境界 3-a 5 点初速グリッド 1 回ロック確認
+- [ ] `REQ-DOM-005`（[02](./02_aircraft_domain.md#req-dom-005)）: FRD/NED/`mivio` 単一座標規約一致テスト（生点 1 回 SAR 補正＋Y 反転・4 象限検証）および境界 3-a 5 点初速グリッド 1 回ロック確認
 - [ ] `REQ-DOM-006`（[02](./02_aircraft_domain.md#req-dom-006)）: 5 速度別 `cvar_10`・RQMC $N=128$・有限周期 CRN・Top 50 $N_{\text{oos}} \ge 512$（$T_{\text{floor}}$ 片側劣化 $\le 3\%$・拡大時未使用シード再検証・最終選出前 `seed_final_cert` 確定再評価）合格
 - [ ] `REQ-DOM-007`（[02](./02_aircraft_domain.md#req-dom-007)）: CG/AC 目標ペナルティ 0 件および多様性軸仕様確認
 - [ ] `REQ-PHY-001`（[03](./03_physics_and_gates.md#req-phy-001)）: 方式 (b) 二重計上禁止・Gate A・Gate A+（Phugoid $\le 5\%$ 含む）・Gate B（FP64 パリティ含む）100% 合格
@@ -35,7 +35,7 @@
 - [ ] `REQ-EXP-003`（[04](./04_experiment_and_print.md#req-exp-003)）: 境界 3 の 24h 静置・セッション 10 分静置・温湿度記録・同一ブロック割付・`imbalanced_block` 隔離・直線折りトリム制限確認
 - [ ] `REQ-EXP-004`（[04](./04_experiment_and_print.md#req-exp-004)）: 無効試行欠番ゼロ・`0.2 s` ブラインド `bad_release`・`slate_alias` 一意 1 対 1 写像表＆ハッシュ照合確認
 - [ ] `REQ-EXP-005`（[04](./04_experiment_and_print.md#req-exp-005)）: iPad 2 台＋DC フリッカーレス照明運用（1 台目背面 4K 60fps CFR・AF/AWB/EIS OFF・PTS `±1 ms`・視覚クラップ開始/終了同期・$\le 0.034\text{ s}$ 再ラベリング・2 台目欠損時画角外ブロック隔離）確認
-- [ ] `REQ-EXP-006`（[04](./04_experiment_and_print.md#req-exp-006)）: 白 A4 紙片 1 クリップ `mivio` 疎通（`schema_version` Fail Fast）・Python 2 次 OLS 4 区分（`+y_img = -Z_D` 写像・`scale_px_per_m > 0`・`ols_low_dof_warning`・`n>=14` 窓＋`0 <= frame_idx - t0_idx <= 12` 切り出し＆切り出し後 $\Delta t_{\text{ols}}$ 再検証）＆異常 6 パターン隔離合格
+- [ ] `REQ-EXP-006`（[04](./04_experiment_and_print.md#req-exp-006)）: 白 A4 紙片 1 クリップ `mivio` `"1.1.0"` 疎通（`schema_version`/`coordinate_space`/重複キー Fail Fast）・PTS 厳密有理数検算（`first_pts_ticks`・`0.5 ns` 境界・`t0`/`kinematics` 整合）・Python 2 次 OLS 4 区分（全 `*_px` 1 回 SAR 補正＋左右飛行方向符号 $s$＋鉛直上向き $h=-Z_D$ 写像・`scale_px_per_m` 非二重補正・厳密有理数閉区間 `[47/500, 53/250] s`・`ols_low_dof_warning`・`n>=14` 窓＋`0 <= frame_idx - t0_idx <= 12` 切り出し＆切り出し後 $\Delta t_{\text{ols}}$ 再検証）＆異常注入全パターン隔離合格
 - [ ] `REQ-PRT-001`（[04](./04_experiment_and_print.md#req-prt-001)）: 探索機・定番 6 機体の A4 100% 実寸 PDF 印刷パック（スケール実測 $\le 0.5\text{ mm}$）検品合格
 - [ ] `REQ-PRT-002`（[04](./04_experiment_and_print.md#req-prt-002)）: 一意手順書・検品寸法表同梱確認（ブラウザ 3D ビューアは `could` のため任意）
 - [ ] `REQ-ENV-001`（[05](./05_runtime_and_compute.md#req-env-001)）: Python 3.12＋C++20/CUDA 単一ソース・Eigen 直接依存禁止・CUDA 12.4 以上・`tf32_enabled: false`・FMA 縮約禁止・CPU 互換 CI＆GPU 回帰合格

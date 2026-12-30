@@ -1,0 +1,120 @@
+from __future__ import annotations
+
+import pytest
+
+from tools.github_pr.auth import build_basic_auth_value
+from tools.github_pr.git_ops import (
+    GITHUB_EXTRAHEADER_KEY,
+    GitCommandResult,
+    GitOpsError,
+    build_authenticated_git_env,
+    fetch_remote,
+    parse_github_repo_url,
+    push_branch,
+)
+
+
+class FakeGitRunner:
+    def __init__(self, results: list[GitCommandResult]) -> None:
+        self._results = list(results)
+        self.calls: list[tuple[list[str], dict[str, str], float]] = []
+
+    def __call__(
+        self, args: list[str], *, env: dict[str, str], timeout: float
+    ) -> GitCommandResult:
+        self.calls.append((args, env, timeout))
+        return self._results.pop(0)
+
+
+@pytest.mark.parametrize(
+    ("url", "expected"),
+    [
+        ("https://github.com/minetan1229/milcy_alg_v2.git", "minetan1229/milcy_alg_v2"),
+        ("https://github.com/minetan1229/milcy_alg_v2", "minetan1229/milcy_alg_v2"),
+        ("https://github.com/o/mygit.git", "o/mygit"),
+        ("git@github.com:minetan1229/milcy_alg_v2.git", "minetan1229/milcy_alg_v2"),
+        (
+            "ssh://git@github.com/minetan1229/milcy_alg_v2.git",
+            "minetan1229/milcy_alg_v2",
+        ),
+    ],
+)
+def test_parse_github_repo_url_valid(url: str, expected: str) -> None:
+    assert parse_github_repo_url(url) == expected
+
+
+def test_parse_github_repo_url_rejects_non_github_without_leaking_userinfo() -> None:
+    secret_url = "https://user:super_secret_pw@gitlab.example.com/o/r.git"
+    with pytest.raises(GitOpsError) as exc_info:
+        parse_github_repo_url(secret_url)
+    assert "super_secret_pw" not in str(exc_info.value)
+
+
+def test_build_authenticated_git_env_preserves_existing_and_strips_traces() -> None:
+    base = {
+        "PATH": "/usr/bin",
+        "GIT_TRACE": "1",
+        "GIT_TRACE_CURL": "1",
+        "GIT_CURL_VERBOSE": "1",
+        "GIT_CONFIG_COUNT": "1",
+        "GIT_CONFIG_KEY_0": "safe.directory",
+        "GIT_CONFIG_VALUE_0": "*",
+    }
+    env = build_authenticated_git_env("tok_xyz", base_env=base)
+    assert "GIT_TRACE" not in env
+    assert "GIT_TRACE_CURL" not in env
+    assert "GIT_CURL_VERBOSE" not in env
+    assert env["GIT_TERMINAL_PROMPT"] == "0"
+    assert env["GIT_CONFIG_COUNT"] == "3"
+    assert env["GIT_CONFIG_KEY_0"] == "safe.directory"
+    assert env["GIT_CONFIG_KEY_1"] == GITHUB_EXTRAHEADER_KEY
+    assert env["GIT_CONFIG_VALUE_1"] == ""
+    assert env["GIT_CONFIG_KEY_2"] == GITHUB_EXTRAHEADER_KEY
+    assert env["GIT_CONFIG_VALUE_2"] == (
+        f"AUTHORIZATION: basic {build_basic_auth_value('tok_xyz')}"
+    )
+
+
+@pytest.mark.parametrize(
+    "bad_branch",
+    ["master", "main", "develop", "--force", "+HEAD:feat", ":delete-me", ""],
+)
+def test_push_branch_rejects_unsafe_or_protected_branches(bad_branch: str) -> None:
+    runner = FakeGitRunner([GitCommandResult(0, "https://github.com/o/r.git\n", "")])
+    with pytest.raises(GitOpsError):
+        push_branch("tok_xyz", branch=bad_branch, runner=runner)
+
+
+def test_push_branch_rejects_ssh_remote() -> None:
+    runner = FakeGitRunner([GitCommandResult(0, "git@github.com:o/r.git\n", "")])
+    with pytest.raises(GitOpsError, match="https://github.com/"):
+        push_branch("tok_xyz", branch="feat/test", runner=runner)
+
+
+def test_push_branch_masks_secret_in_error_output() -> None:
+    token = "pat_secret_12345"
+    b64 = build_basic_auth_value(token)
+    runner = FakeGitRunner(
+        [
+            GitCommandResult(0, "https://github.com/o/r.git\n", ""),
+            GitCommandResult(1, "", f"fatal: auth failed for {token} and {b64}"),
+        ]
+    )
+    with pytest.raises(GitOpsError) as exc_info:
+        push_branch(token, branch="feat/test", runner=runner)
+    msg = str(exc_info.value)
+    assert token not in msg
+    assert b64 not in msg
+
+
+def test_fetch_remote_success() -> None:
+    runner = FakeGitRunner(
+        [
+            GitCommandResult(0, "https://github.com/o/r.git\n", ""),
+            GitCommandResult(0, "", "From https://github.com/o/r"),
+        ]
+    )
+    res = fetch_remote("tok_xyz", remote="origin", refspec="master", runner=runner)
+    assert res["remote"] == "origin"
+    assert res["refspec"] == "master"
+    assert runner.calls[1][0] == ["fetch", "--", "origin", "master"]

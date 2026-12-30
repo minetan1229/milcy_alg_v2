@@ -2,7 +2,7 @@
 
 上位目次: [main.md](./main.md) / 校正項目: [calibration_parameters.md](./calibration_parameters.md) / 受入チェック: [acceptance_checklist.md](./acceptance_checklist.md)
 
-- **対象範囲**: 全 51 `REQ-*` および 3 `CAL-*`（計 54 ノード）
+- **対象範囲**: 全 52 `REQ-*` および 3 `CAL-*`（計 55 ノード）
 - **`priority` 許容 enum（単一値）**: `must` | `should` | `could` | `conditional_must`（条件補足や部分拡張は `notes` 列へ分離）
 - **`depends_on` 記載基準**: 実装・検証順序を拘束する非循環のハード依存のみを記載する（既存逆辺と循環を生じる参照関係は含めない。`CAL-*` は実測入力ノードのため `depends_on` は `-` とし算出手順は [calibration_parameters.md](./calibration_parameters.md) で管理する。トポロジカルソート循環 0 件を必須とする）
 
@@ -59,6 +59,7 @@
 | `REQ-OPS-007` | NFR | `must` | `both` | `REQ-OPS-006`, `REQ-SCP-004`, `REQ-SCP-007` | Phase 0 機械的ガードレール・CI ゲート |
 | `REQ-OPS-008` | NFR | `must` | `both` | `REQ-OPS-007`, `REQ-SCP-004` | Phase 0 多層封じ込めハーネス・Trusted Base 自己改ざん耐性・故障注入検証・本流着手前ゲート（Layer 3 接続先 9 件は境界 1〜3 で段階有効化するため直接前提依存に含めない） |
 | `REQ-OPS-009` | NFR | `must` | `both` | `REQ-OPS-007`, `REQ-OPS-008`, `REQ-SCP-004`, `REQ-SCP-007` | Phase 0 肥大化防止バジェット・項目別ラチェット・2 層免除・全体横断監査ゲート（Tier 1〜3・Layer 4 追加故障注入・境界 1 C++20/CUDA 段階有効化） |
+| `REQ-OPS-010` | NFR | `must` | `both` | `REQ-OPS-008`, `REQ-ENV-001`, `REQ-ENV-002` | C++20/CUDA・GPU 封じ込めハーネス（3 環境分離・境界 1 手元 GPU MVP・境界 3-b クラウド 2 段プリフライト；Phase 0 完了を非阻害、`REQ-PHY-001`・`REQ-RES-001/002/004/005`・`REQ-SCP-004` は DRY 参照・段階接続先のため直接前提依存に含めない） |
 | `CAL-001` | CAL | `must` | `stage_1` | `-` | 境界 3-a 実測入力（入力摂動・初速グリッド・$\sigma_{t,\text{floor}}$） |
 | `CAL-002` | CAL | `must` | `stage_1` | `-` | 境界 3-a 実測入力（高度手法解禁用絶対滞空時間目標） |
 | `CAL-003` | CAL | `must` | `stage_1` | `-` | 境界 3-a / 3-c 実測入力（再オープン判定用標準誤差） |

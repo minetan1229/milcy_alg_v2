@@ -1,10 +1,10 @@
-# Stage 1 完了受入チェックリスト（全 51 要件＋3 CAL 100% 網羅）
+# Stage 1 完了受入チェックリスト（全 52 要件＋3 CAL 100% 網羅）
 
 上位目次: [main.md](./main.md) / 追跡: [traceability_matrix.md](./traceability_matrix.md) / 校正項目: [calibration_parameters.md](./calibration_parameters.md)
 
 各チェック項目の詳細仕様・合格基準は対応する規範要件ファイル（`01`〜`06`）および [calibration_parameters.md](./calibration_parameters.md) を単一正本（DRY）とする。
 
-## Phase 0 移行チェックリスト（54 ID 外の 1 回限りセットアップゲート）
+## Phase 0 移行チェックリスト（55 ID 外の 1 回限りセットアップゲート）
 
 - [ ] 人間承認による現行 `AGENTS.md` の 1 回修復（存在しない `.agents/projects.md` 参照の整合・未記入実行コマンドプレースホルダの確定）
 - [ ] 単一検証エントリポイント（`tools/`）、3 点編集ロック（空疎通）、物理単方向依存検査（違反サンプル FAIL 確認）、はりぼて禁止検査、軽量ネガティブテスト骨格、`REQ-OPS-008` 多層封じ込めハーネス（Trusted Base 改ざん検知・Phase 0 必須故障シナリオ 6 系統）、および `REQ-OPS-009` 肥大化防止バジェット・全体横断監査ゲート（言語非依存規模天井・直接依存数・例外失効・追加故障注入＋正常系偽陽性 0 件）の本流着手前稼働確認
@@ -58,6 +58,7 @@
 - [ ] `REQ-OPS-007`（[06](./06_data_operations_security.md#req-ops-007)）: Phase 0 `tools/` 横断検証・`handoff_*.md`＋登録済み `CAL-*` TBD 許可・3 点ロック＆`RS-1`/`CI-1`/`RS-2` 段階有効化・LF 統一・AI サーキットブレーカー・CI グリーン確認
 - [ ] `REQ-OPS-008`（[06](./06_data_operations_security.md#req-ops-008)）: Phase 0 多層封じ込めハーネス（主体非依存 Layer 1〜4・Trusted Base 自己改ざん耐性・隔離故障注入 6 系統＋正常系偽陽性 0 件・本流着手前マージ禁止ゲート）稼働合格
 - [ ] `REQ-OPS-009`（[06](./06_data_operations_security.md#req-ops-009)）: Phase 0 肥大化防止バジェット 5 指標・項目別ラチェット・2 層免除（恒久構造免除／期限付き一時例外）・全体横断監査 Tier 1〜3・Layer 4 追加故障注入・境界 1 物理固有正常系 3 パターン偽陽性 0 件合格
+- [ ] `REQ-OPS-010`（[06](./06_data_operations_security.md#req-ops-010)）: C++20/CUDA・GPU 封じ込めハーネス（CPU CI 単一ジョブ内静的検査＋C++20 スモーク＋DI モック故障注入、境界 1 手元 GPU 検証＋`compute-sanitizer`＋PTX 補助ガード＋out-of-band JSON マニフェスト、境界 3-b クラウド 2 段プリフライト）合格
 - [ ] `CAL-001`（[CAL](./calibration_parameters.md#cal-001)）: 境界 3-a 実測による入力摂動・5 点初速グリッド・$\sigma_{t,\text{floor}}$ 確定および `cal_set_hash` 凍結完了
 - [ ] `CAL-002`（[CAL](./calibration_parameters.md#cal-002)）: 境界 3-a 実測および基準ランによる絶対滞空時間目標値の確定記録完了
 - [ ] `CAL-003`（[CAL](./calibration_parameters.md#cal-003)）: 境界 3-a / 3-c 実測 $\text{SE}_{\text{real}}$ および RQMC $R \ge 8$ の $\text{SE}_{\text{sim}}$ 自動算出・生ログ紐づけ完了

@@ -110,3 +110,32 @@ def test_cli_create_partial_success_reports_created_pr(
     assert "Partial success" in captured.err
     assert "#42" in captured.err
     assert "https://github.com/o/r/pull/42" in captured.err
+
+
+def test_cli_close_partial_success_and_invalid_timeout(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setenv("GITHUB_TOKEN", "tok_test")
+
+    def _fake_comment(*args: Any, **kwargs: Any) -> dict[str, Any]:
+        return {
+            "id": 77,
+            "html_url": "https://github.com/o/r/pull/3#c77",
+            "created_at": "Z",
+        }
+
+    def _fail_close(*args: Any, **kwargs: Any) -> dict[str, Any]:
+        raise GitHubApiError("HTTP 403 forbidden", status=403)
+
+    monkeypatch.setattr(pr_ops, "comment_pr", _fake_comment)
+    monkeypatch.setattr(pr_ops, "close_pr", _fail_close)
+    code = pr_ops.main(["--repo", "o/r", "close", "--pr", "3", "--body", "bye"])
+    err = capsys.readouterr().err
+    assert code == 1
+    assert "Partial success" in err
+    assert "id=77" in err
+
+    code2 = pr_ops.main(["--repo", "o/r", "--timeout", "0", "list-prs"])
+    err2 = capsys.readouterr().err
+    assert code2 == 1
+    assert "timeout" in err2

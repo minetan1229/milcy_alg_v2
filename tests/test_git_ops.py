@@ -118,3 +118,38 @@ def test_fetch_remote_success() -> None:
     assert res["remote"] == "origin"
     assert res["refspec"] == "master"
     assert runner.calls[1][0] == ["fetch", "--", "origin", "master"]
+
+
+def test_push_branch_rejects_refs_heads_protected_and_invalid_timeout() -> None:
+    for ref in ("refs/heads/master", "refs/heads/main", "refs/heads/develop"):
+        runner = FakeGitRunner(
+            [GitCommandResult(0, "https://github.com/o/r.git\n", "")]
+        )
+        with pytest.raises(GitOpsError, match="protected"):
+            push_branch("tok_xyz", branch=ref, runner=runner)
+
+    with pytest.raises(ValueError, match="timeout"):
+        push_branch("tok_xyz", branch="feat/a", timeout=0.0, runner=FakeGitRunner([]))
+
+
+def test_mask_occurs_before_truncation_at_output_boundary() -> None:
+    from tools.github_pr.git_ops import MAX_OUTPUT_CHARS
+
+    token = "pat_boundary_secret_token_999"
+    prefix = "x" * (MAX_OUTPUT_CHARS - 5)
+    runner = FakeGitRunner(
+        [
+            GitCommandResult(0, "https://github.com/o/r.git\n", ""),
+            GitCommandResult(1, "", prefix + token + "tail"),
+        ]
+    )
+    with pytest.raises(GitOpsError) as exc_info:
+        push_branch(token, branch="feat/a", runner=runner)
+    assert "pat_boundary" not in str(exc_info.value)
+
+
+def test_build_authenticated_git_env_rejects_bad_config_count() -> None:
+    with pytest.raises(GitOpsError, match="integer"):
+        build_authenticated_git_env("tok", base_env={"GIT_CONFIG_COUNT": "abc"})
+    with pytest.raises(GitOpsError, match="non-negative"):
+        build_authenticated_git_env("tok", base_env={"GIT_CONFIG_COUNT": "-1"})

@@ -39,10 +39,13 @@ class FakeApiClient:
         *,
         params: Mapping[str, str | int] | None = None,
         max_pages: int | None = None,
+        max_items: int | None = None,
     ) -> list[dict[str, Any]]:
-        self.calls.append(("GET_PAGINATED", path, params))
+        self.calls.append(
+            ("GET_PAGINATED", path, {"params": params, "max_items": max_items})
+        )
         result: list[dict[str, Any]] = self._responses[("GET_PAGINATED", path)]
-        return result
+        return result[:max_items] if max_items is not None else result
 
 
 def test_list_open_prs_projects_whitelist_and_excludes_patch() -> None:
@@ -170,3 +173,39 @@ def test_review_comment_close_create_and_labels() -> None:
 
     with pytest.raises(ValueError, match="required"):
         post_review(client, "o/r", 9, event="COMMENT", body="   ")
+
+
+def test_service_edge_cases_negative_bounds_and_none_responses() -> None:
+    client = FakeApiClient(
+        {
+            ("POST", "/repos/o/r/issues/1/comments"): None,
+            ("PATCH", "/repos/o/r/pulls/1"): None,
+            ("PUT", "/repos/o/r/pulls/1/merge"): None,
+            ("POST", "/repos/o/r/pulls"): None,
+            ("POST", "/repos/o/r/pulls/1/reviews"): {
+                "id": 9,
+                "state": "APPROVED",
+                "html_url": "https://github.com/o/r/pull/1",
+                "submitted_at": "2026-12-30T00:00:00Z",
+            },
+        }
+    )
+    with pytest.raises(ValueError, match="limit"):
+        list_open_prs(client, "o/r", limit=0)
+    with pytest.raises(ValueError, match="max_body_chars"):
+        list_open_prs(client, "o/r", max_body_chars=-1)
+    with pytest.raises(ValueError, match="empty"):
+        comment_pr(client, "o/r", 1, "   ")
+    with pytest.raises(ValueError, match="Unexpected empty"):
+        comment_pr(client, "o/r", 1, "ok")
+    with pytest.raises(ValueError, match="Unexpected empty"):
+        close_pr(client, "o/r", 1)
+    with pytest.raises(ValueError, match="Unexpected empty"):
+        merge_pr(client, "o/r", 1, "a" * 40)
+    with pytest.raises(ValueError, match="Unexpected empty"):
+        create_pr(client, "o/r", title="t", head="h")
+    with pytest.raises(ValueError, match="required"):
+        post_review(client, "o/r", 1, event="REQUEST_CHANGES", body="")
+    assert (
+        post_review(client, "o/r", 1, event="APPROVE", body="")["state"] == "APPROVED"
+    )

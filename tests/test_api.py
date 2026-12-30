@@ -141,3 +141,41 @@ def test_get_paginated_respects_max_pages() -> None:
     client = GitHubClient("tok", max_pages=1, opener=FakeOpener([p1, p2]))
     with pytest.raises(GitHubApiError, match="Pagination limit"):
         client.get_paginated("/p")
+
+
+def test_http_error_non_json_and_lowercase_headers_and_urlerror_masking() -> None:
+    token = "pat_err_secret_77"
+    err_html = _http_error(
+        403,
+        f"<html>rate limit {token}</html>",
+        headers={"retry-after": "15", "x-ratelimit-remaining": "0"},
+    )
+    with pytest.raises(GitHubApiError) as exc_info:
+        GitHubClient(token, opener=FakeOpener([err_html])).request_json("GET", "/p")
+    assert exc_info.value.retry_after == "15"
+    assert token not in str(exc_info.value)
+    assert "retry_after=15" in str(exc_info.value)
+
+    url_err = urllib.error.URLError(f"proxy refused {token}")
+    with pytest.raises(GitHubApiError) as exc_url:
+        GitHubClient(token, opener=FakeOpener([url_err])).request_json("GET", "/p")
+    assert token not in str(exc_url.value)
+
+    bad_json = FakeResponse(b"not-json")
+    with pytest.raises(GitHubApiError, match="invalid JSON"):
+        GitHubClient(token, opener=FakeOpener([bad_json])).request_json("GET", "/p")
+
+
+def test_get_paginated_max_items_stops_early_and_validates_timeout() -> None:
+    p1 = FakeResponse(
+        json.dumps([{"id": 1}, {"id": 2}, {"id": 3}]).encode(),
+        headers={"Link": '<https://api.github.com/p?page=2>; rel="next"'},
+    )
+    opener = FakeOpener([p1])
+    client = GitHubClient("tok", max_pages=1, opener=opener)
+    assert client.get_paginated("/p", max_items=2) == [{"id": 1}, {"id": 2}]
+    assert len(opener.requests) == 1
+
+    for bad_timeout in (0.0, -5.0, float("nan"), float("inf")):
+        with pytest.raises(ValueError, match="timeout"):
+            GitHubClient("tok", timeout=bad_timeout, opener=FakeOpener([]))

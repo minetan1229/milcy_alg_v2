@@ -16,6 +16,6 @@
 
 <h2 id="coding_rules">コーディングルール</h2>
 
-- 改行コードは LF・文字コードは UTF-8（BOM なし）で統一する
+- 改行コードは LF（ただし `.gitattributes` 定義の `*.bat`・`*.cmd` は CRLF 例外）・文字コードは UTF-8（BOM なし）で統一する
 - Python 3.12 のフォーマット・lint は `pyproject.toml`（`ruff`）に従う
 - 公開 API や物理定数・単位（SI）・座標系（FRD/NED）は明示的な型・契約で表現する

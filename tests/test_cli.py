@@ -149,3 +149,117 @@ def test_cli_accepts_global_flags_after_subcommand(
     code = pr_ops.main(["list-prs", "--repo", "o/r", "--compact"])
     assert code == 0
     assert capsys.readouterr().out.strip() == '[{"number":10}]'
+
+
+def test_cli_create_posts_coderabbit_review_comment_by_default(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setenv("GITHUB_TOKEN", "tok_test")
+    posted: list[tuple[str, int, str]] = []
+
+    def _fake_create(*args: Any, **kwargs: Any) -> dict[str, Any]:
+        return {
+            "number": 12,
+            "html_url": "https://github.com/o/r/pull/12",
+            "state": "open",
+            "draft": False,
+            "head_sha": "b" * 40,
+        }
+
+    def _fake_comment(client: Any, repo: str, pr: int, body: str) -> dict[str, Any]:
+        posted.append((repo, pr, body))
+        return {
+            "id": 901,
+            "html_url": "https://github.com/o/r/pull/12#issuecomment-901",
+            "created_at": "2026-12-30T00:00:00Z",
+        }
+
+    monkeypatch.setattr(pr_ops, "create_pr", _fake_create)
+    monkeypatch.setattr(pr_ops, "comment_pr", _fake_comment)
+
+    code = pr_ops.main(
+        ["--repo", "o/r", "create", "--title", "New PR", "--head", "feat/cr"]
+    )
+    assert code == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["number"] == 12
+    assert payload["coderabbit_review_comment_id"] == 901
+    assert posted == [("o/r", 12, "@coderabbitai review")]
+
+
+@pytest.mark.parametrize(
+    "extra_flag",
+    ["--draft", "--no-coderabbit-review"],
+)
+def test_cli_create_skips_coderabbit_review_when_draft_or_disabled(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    extra_flag: str,
+) -> None:
+    monkeypatch.setenv("GITHUB_TOKEN", "tok_test")
+    called = False
+
+    def _fake_create(*args: Any, **kwargs: Any) -> dict[str, Any]:
+        return {
+            "number": 13,
+            "html_url": "https://github.com/o/r/pull/13",
+            "state": "open",
+            "draft": extra_flag == "--draft",
+            "head_sha": "c" * 40,
+        }
+
+    def _fail_if_called(*args: Any, **kwargs: Any) -> dict[str, Any]:
+        nonlocal called
+        called = True
+        raise AssertionError("comment_pr should not be called")
+
+    monkeypatch.setattr(pr_ops, "create_pr", _fake_create)
+    monkeypatch.setattr(pr_ops, "comment_pr", _fail_if_called)
+
+    code = pr_ops.main(
+        [
+            "--repo",
+            "o/r",
+            "create",
+            "--title",
+            "Skip CR",
+            "--head",
+            "feat/skip",
+            extra_flag,
+        ]
+    )
+    assert code == 0
+    assert called is False
+    payload = json.loads(capsys.readouterr().out)
+    assert "coderabbit_review_comment_id" not in payload
+
+
+def test_cli_create_partial_success_when_coderabbit_comment_fails(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setenv("GITHUB_TOKEN", "tok_test")
+
+    def _fake_create(*args: Any, **kwargs: Any) -> dict[str, Any]:
+        return {
+            "number": 44,
+            "html_url": "https://github.com/o/r/pull/44",
+            "state": "open",
+            "draft": False,
+            "head_sha": "d" * 40,
+        }
+
+    def _fail_comment(*args: Any, **kwargs: Any) -> dict[str, Any]:
+        raise GitHubApiError("HTTP 403 forbidden", status=403)
+
+    monkeypatch.setattr(pr_ops, "create_pr", _fake_create)
+    monkeypatch.setattr(pr_ops, "comment_pr", _fail_comment)
+
+    code = pr_ops.main(
+        ["--repo", "o/r", "create", "--title", "Fail CR", "--head", "feat/fail"]
+    )
+    captured = capsys.readouterr()
+    assert code == 1
+    assert "Partial success" in captured.err
+    assert "#44" in captured.err
+    assert "https://github.com/o/r/pull/44" in captured.err
+    assert "CodeRabbit" in captured.err

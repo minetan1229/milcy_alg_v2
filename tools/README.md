@@ -36,7 +36,7 @@ python3 tools/pr_ops.py close --pr 7 --body "現行優位のためクローズ�
 # PR マージ（HEAD SHA 一致検証付き）
 python3 tools/pr_ops.py merge --pr 7 --sha <40hex_head_sha> --method merge
 
-# PR 作成＋ラベル付与
+# PR 作成＋ラベル付与（非 Draft PR では作成後に `@coderabbitai review` を自動投稿。抑止する場合は `--no-coderabbit-review` を指定）
 python3 tools/pr_ops.py create --title "add: ..." --head feat/x --base master --labels enhancement --body-file pr_body.md
 
 # PR レビュー投稿（自己作成 PR に対しては --event COMMENT を使用）

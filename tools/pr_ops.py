@@ -39,6 +39,8 @@ from tools.github_pr.service import (  # noqa: E402
     post_review,
 )
 
+CODERABBIT_REVIEW_COMMENT = "@coderabbitai review"
+
 
 def _add_body_args(parser: argparse.ArgumentParser, *, required: bool) -> None:
     group = parser.add_mutually_exclusive_group(required=required)
@@ -154,6 +156,11 @@ def build_parser() -> argparse.ArgumentParser:
         default="",
         help="Comma-separated label names to apply after creation.",
     )
+    p_create.add_argument(
+        "--no-coderabbit-review",
+        action="store_true",
+        help="Skip posting automatic @coderabbitai review comment after PR creation.",
+    )
     _add_body_args(p_create, required=False)
 
     p_review = sub.add_parser(
@@ -260,6 +267,18 @@ def _dispatch(args: argparse.Namespace, token: str) -> Any:
                     f"Partial success: created PR #{created['number']} "
                     f"({created['html_url']}), but adding labels failed: {exc}"
                 ) from None
+        if not args.draft and not args.no_coderabbit_review:
+            try:
+                review_trigger = comment_pr(
+                    client, repo, created["number"], CODERABBIT_REVIEW_COMMENT
+                )
+            except (GitHubApiError, ValueError) as exc:
+                raise RuntimeError(
+                    f"Partial success: created PR #{created['number']} "
+                    f"({created['html_url']}), but posting CodeRabbit review "
+                    f"trigger failed: {exc}"
+                ) from None
+            created["coderabbit_review_comment_id"] = review_trigger["id"]
         return created
     if args.command == "review":
         body = _read_body(args) or ""

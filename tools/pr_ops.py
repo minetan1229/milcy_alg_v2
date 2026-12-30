@@ -74,7 +74,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--token-env",
         default=None,
-        help="Environment variable holding GitHub token (default: GITHUB_TOKEN/GH_TOKEN).",
+        help="Env var holding GitHub token (default: GITHUB_TOKEN or GH_TOKEN).",
     )
     parser.add_argument(
         "--timeout",
@@ -193,10 +193,10 @@ def _dispatch(args: argparse.Namespace, token: str) -> Any:
         body = _read_body(args) or ""
         return comment_pr(client, repo, args.pr, body)
     if args.command == "close":
-        body = _read_body(args)
+        close_body = _read_body(args)
         posted: dict[str, Any] | None = None
-        if body is not None:
-            posted = comment_pr(client, repo, args.pr, body)
+        if close_body is not None:
+            posted = comment_pr(client, repo, args.pr, close_body)
         try:
             closed = close_pr(client, repo, args.pr)
         except (GitHubApiError, ValueError) as exc:

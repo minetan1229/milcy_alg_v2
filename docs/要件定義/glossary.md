@@ -7,6 +7,7 @@
 | term | definition |
 | --- | --- |
 | `Phase 0 / 3 層境界（案 B-2 改）` | 本流実装前に最小機械ガードレールを敷く **Phase 0**、実機 0 投で全機能を垂直スライス段階検収する **境界 1（`provisional`）**、定番 4 機 12〜24 投で構造異常だけ確認する **境界 2（`Smoke Gate` / `smoke_only`）**、厳密 6 機体本計測・本探索・独立ホールドアウト＆対決を集約する **境界 3（3-a/3-b/3-c、`calibrated`）** の進行構造。 |
+| `多層封じ込めハーネス（Containment Harness）` | 実行主体（人間・任意 AI・サブエージェント・スクリプト・計算プロセス）の規約無視や暴走を前提に、Layer 1（ローカル即時遮断・非権威）→ Layer 2（サーバ/CI 強制遮断・Trusted Base 自己改ざん耐性）→ Layer 3（実行時・物理・研究・予算封じ込め契約）→ Layer 4（隔離故障注入自己検証）の多段で機械的に受け止める Phase 0 先行構築基盤（`REQ-OPS-008`）。個別検証仕様の正本である機械的ガードレール（`REQ-OPS-007`）を包含・統合して運用する。 |
 | `Gate A / Gate A+ / Gate B` | **Gate A**（FP64 無空力保存則・散逸仕事・短時間対称性）、**Gate A+**（実機前必須の古典解析解 4 点・単一要素感度符号マトリクス・独立縦 2D 剛体 3DoF 検算）、**Gate B**（探索時 FP32 発散/エネルギー超過棄却＋代表機 FP64 パリティ）の 3 段階数値検証ゲート。 |
 | `cal_set_hash` | 境界 3-a で確定凍結した `CAL-001`〜`003` および外部校正定数ファイルの統合 SHA-256 ハッシュ。RFC 8785 JCS（§3.2.3：ASCII キー限定時は非 ASCII キーを Fail Fast 拒否、非限定時は UTF-16 コード単位順ソート必須；§3.2.2.3：IEEE 754 最短ラウンドトリップ・`-0.0`→`0`・`NaN`/`±Infinity` 拒否）準拠シリアライザを用い、重複 JSON キーを Fail Fast 拒否する。UTF-8 テキスト形式の外部校正ファイルはデコード前生バイト列で先頭 UTF-8 BOM（`0xEF 0xBB 0xBF`）を Fail Fast 拒否したうえで LF 正規化（`\r\n`→`\n`、単独 `\r` 拒否）後の小文字 64 桁 hex SHA-256 ダイジェストを JCS 対象オブジェクトへ格納し、Windows/Linux ゴールデン一致テストで担保する。 |
 | `mivio` | 60fps 以上 CFR 動画から PTS 昇順で滞空時間（11 列 TSV/CSV）およびサイドカー JSON（`schema_version`, `cfr_valid`, `pts_anomaly_frames`, `scale_px_per_m`, SAR 補正済生クリック座標 $(x_{\text{img}}, y_{\text{img}})$・$\theta_0$ 算出元・PTS）を出力する独立外部計測ツール（Python 本体側で 2 次 OLS を正本算出）。 |

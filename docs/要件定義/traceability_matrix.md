@@ -2,7 +2,7 @@
 
 上位目次: [main.md](./main.md) / 校正項目: [calibration_parameters.md](./calibration_parameters.md) / 受入チェック: [acceptance_checklist.md](./acceptance_checklist.md)
 
-- **対象範囲**: 全 49 `REQ-*` および 3 `CAL-*`（計 52 ノード）
+- **対象範囲**: 全 50 `REQ-*` および 3 `CAL-*`（計 53 ノード）
 - **`priority` 許容 enum（単一値）**: `must` | `should` | `could` | `conditional_must`（条件補足や部分拡張は `notes` 列へ分離）
 - **`depends_on` 記載基準**: 実装・検証順序を拘束する非循環のハード依存のみを記載する（既存逆辺と循環を生じる参照関係は含めない。`CAL-*` は実測入力ノードのため `depends_on` は `-` とし算出手順は [calibration_parameters.md](./calibration_parameters.md) で管理する。トポロジカルソート循環 0 件を必須とする）
 
@@ -57,6 +57,7 @@
 | `REQ-SEC-001` | NFR | `must` | `both` | `REQ-DAT-001` | ISO8601 UTC・論理クロック・暗号化転送 |
 | `REQ-OPS-006` | CON | `must` | `both` | `REQ-SCP-007` | リポジトリ運用基盤ドキュメント（別 PR） |
 | `REQ-OPS-007` | NFR | `must` | `both` | `REQ-OPS-006`, `REQ-SCP-004`, `REQ-SCP-007` | Phase 0 機械的ガードレール・CI ゲート |
+| `REQ-OPS-008` | NFR | `must` | `both` | `REQ-OPS-007`, `REQ-SCP-004` | Phase 0 多層封じ込めハーネス・Trusted Base 自己改ざん耐性・故障注入検証・本流着手前ゲート（Layer 3 接続先 9 件は境界 1〜3 で段階有効化するため直接前提依存に含めない） |
 | `CAL-001` | CAL | `must` | `stage_1` | `-` | 境界 3-a 実測入力（入力摂動・初速グリッド・$\sigma_{t,\text{floor}}$） |
 | `CAL-002` | CAL | `must` | `stage_1` | `-` | 境界 3-a 実測入力（高度手法解禁用絶対滞空時間目標） |
 | `CAL-003` | CAL | `must` | `stage_1` | `-` | 境界 3-a / 3-c 実測入力（再オープン判定用標準誤差） |

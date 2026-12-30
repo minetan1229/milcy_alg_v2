@@ -1,62 +1,41 @@
-# milcy algolithm version 2
+# milcy_alg_v2
 
-## 目次
+紙飛行機の滞空時間最大化に向けた 6DoF 物理シミュレーション・探索・実機検証基盤（クリーンルーム再設計版）。
 
-comming soon
+## 開発ステージ概要
 
-### コーディングルール
+- **Stage 1（1.50 m 穏やか手投げ・滞空時間での第 1 論文完成）**: Phase 0（機械的ガードレール）→ 境界 1（CPU/CUDA 単一ソース 6DoF 物理コア・Gate A/A+/B）→ 境界 2/3（定番 6 機体実測校正・5 速度重み付き平均 `CVaR_10` 単一スカラー最大化探索・独立ホールドアウト検証）。
+- **Stage 2（全力上投げ `15–22 m/s`・仰角 `45–80°`）**: 低次元準静的空力弾性＋経験的非定常失速＋上位候補の非定常 CFD（URANS）裏付けハイブリッド（探索ループ内フル 2-Way FSI は除外）。
 
-[コーディングルールはこちら](https://github.com/minetan1229/milcy_alg_v2/blob/master/CONTRIBUTING.md)
+## ドキュメント
 
-### 開発構成の概要
+- [要件定義書](./docs/要件定義/main.md)
+- [プロジェクト運用コンテキスト](./.agents/projects.md)
+- [コーディングルール](./CONTRIBUTING.md)
+- [エージェント運用規約](./AGENTS.md)
 
-comming soon
+## 技術構成（予定）
 
-### 仕様技術
+- Python 3.12.x（オーケストレーション・検証）
+- C++20 / CUDA（単一ソース物理計算コア）
 
-comming soon
+## ブランチ・PR・セキュリティ運用
 
-### 環境構築の手順
+デフォルトブランチは `master` です。作業は短命の作業ブランチ（`feature/*`, `fix/*`, `docs/*`, `chore/*` 等）を切り、`master` へ PR を作成してマージします。本リポジトリは Public 運用のため、トークン・鍵・環境固有パスをコミットせず、GitHub の Secret Scanning / Push Protection を有効化します。
 
-comming soon
+### コミットメッセージの接頭辞
 
-### ディレクトリー構造
+- `fix:` バグ修正
+- `hotfix:` クリティカルなバグ修正
+- `add:` 新規機能・ファイル追加
+- `update:` 既存機能の改善
+- `change:` 仕様変更
+- `clean:` リファクタリング・整理
+- `chore:` 設定・CI・ツール整備
+- `docs:` ドキュメント更新
+- `remove:` ファイル・機能削除
+- `revert:` 変更取り消し
 
-comming soon
+## ライセンス
 
-### コンポーネントの責務早見表
-
-comming soon
-
-### gitとgithubの運用方法
-
-### ブランチについて
-
-devlopブランチが開発環境でmasterが本番環境です。
-
-| ブランチ名 | 役割                               | 派生元  | マージ先        |
-| ---------- | ---------------------------------- | ------- | --------------- |
-| master     | 公開するものを置くブランチ         |         |                 |
-| develop    | 開発中のものを置くブランチ         | master  | master          |
-| release    | 次にリリースするものを置くブランチ | develop | develop, master |
-| feature-\* | 新機能開発中に使うブランチ         | develop | develop         |
-| hotfix-\*  | 公開中のもののバグ修正用ブランチ   | master  | develop, master |
-
-### コミットメッセージの記法
-
-fix：バグ修正
-hotfix：クリティカルなバグ修正
-add：新規（ファイル）機能追加
-update：機能修正（バグではない）
-change：仕様変更
-clean：整理（リファクタリング等）
-disable：無効化（コメントアウト等）
-remove：削除（ファイル）
-upgrade：バージョンアップ
-revert：変更取り消し
-
-issueを上げる際はテンプレートを利用してください。
-
-### プロジェクトを進めるうえでの参考記事
-
-comming soon
+All Rights Reserved.

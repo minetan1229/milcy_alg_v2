@@ -1,3 +1,3 @@
 - 返信は流暢な日本語で行う
-- pr,issueはlabelsを適切に付与する
-- ../CONTRIBUTING.mdの内容に従う
+- PR・Issue には適切な labels（`bug` / `enhancement` / `documentation` / `chore`）を付与する
+- `CONTRIBUTING.md` および `.agents/projects.md` の内容に従う

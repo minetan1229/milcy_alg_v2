@@ -1,0 +1,259 @@
+"""Safe Git operations with environment-injected HTTPS authentication."""
+
+from __future__ import annotations
+
+import os
+import re
+import subprocess
+import urllib.parse
+from collections.abc import Mapping
+from dataclasses import dataclass
+from typing import Protocol
+
+from .auth import build_basic_auth_value, mask_secrets
+
+DEFAULT_GIT_TIMEOUT_SECONDS = 120.0
+MAX_OUTPUT_CHARS = 16_384
+GITHUB_EXTRAHEADER_KEY = "http.https://github.com/.extraheader"
+PROTECTED_BRANCHES = frozenset({"master", "main", "develop"})
+_SCP_GITHUB_RE = re.compile(r"^(?:[^@\s]+@)?github\.com:([^/\s]+)/([^/\s]+)$")
+_REPO_SEGMENT_RE = re.compile(r"^[A-Za-z0-9._-]+$")
+
+
+class GitOpsError(RuntimeError):
+    """Raised when a Git command or validation fails."""
+
+
+@dataclass(frozen=True)
+class GitCommandResult:
+    """Captured output of a Git subprocess invocation."""
+
+    returncode: int
+    stdout: str
+    stderr: str
+
+
+class GitRunner(Protocol):
+    """Injectable subprocess runner for Git commands."""
+
+    def __call__(
+        self, args: list[str], *, env: dict[str, str], timeout: float
+    ) -> GitCommandResult: ...
+
+
+def _default_runner(
+    args: list[str], *, env: dict[str, str], timeout: float
+) -> GitCommandResult:
+    try:
+        completed = subprocess.run(
+            ["git", *args],
+            env=env,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=timeout,
+            check=False,
+        )
+    except subprocess.TimeoutExpired as exc:
+        raise GitOpsError(f"Git command timed out after {timeout}s.") from exc
+    except OSError as exc:
+        raise GitOpsError(f"Failed to execute git: {exc}") from exc
+    return GitCommandResult(
+        returncode=completed.returncode,
+        stdout=completed.stdout,
+        stderr=completed.stderr,
+    )
+
+
+def _truncate_and_mask(text: str, token: str = "") -> str:
+    clipped = text[:MAX_OUTPUT_CHARS]
+    return mask_secrets(clipped, token) if token else clipped
+
+
+def _validate_remote_name(remote: str) -> str:
+    if not remote or remote.startswith("-") or any(ch.isspace() for ch in remote):
+        raise GitOpsError(f"Invalid git remote name: {remote!r}")
+    return remote
+
+
+def _validate_push_branch(branch: str) -> str:
+    if not branch or any(ch.isspace() for ch in branch):
+        raise GitOpsError("Branch name must not be empty or contain whitespace.")
+    if branch.startswith(("-", "+")) or ":" in branch:
+        raise GitOpsError(
+            "Unsafe refspec or option-like branch name is forbidden for push."
+        )
+    if branch in PROTECTED_BRANCHES:
+        raise GitOpsError(f"Direct push to protected branch '{branch}' is forbidden.")
+    return branch
+
+
+def _validate_refspec(refspec: str) -> str:
+    if not refspec or refspec.startswith("-") or any(ch.isspace() for ch in refspec):
+        raise GitOpsError("Invalid refspec for fetch.")
+    return refspec
+
+
+def parse_github_repo_url(remote_url: str) -> str:
+    """Parse a GitHub HTTPS or SSH remote URL into 'owner/repo'."""
+    cleaned = remote_url.strip()
+    scp_match = _SCP_GITHUB_RE.match(cleaned)
+    if scp_match:
+        owner = scp_match.group(1)
+        repo = scp_match.group(2).rstrip("/").removesuffix(".git")
+        if _REPO_SEGMENT_RE.match(owner) and _REPO_SEGMENT_RE.match(repo):
+            return f"{owner}/{repo}"
+        raise GitOpsError("Unable to parse GitHub owner/repo from SSH remote.")
+
+    parsed = urllib.parse.urlsplit(cleaned)
+    host = (parsed.hostname or "").lower()
+    if host != "github.com":
+        raise GitOpsError(
+            "Remote host is not github.com; specify --repo owner/name explicitly."
+        )
+    parts = [part for part in parsed.path.strip("/").split("/") if part]
+    if len(parts) != 2:
+        raise GitOpsError(
+            "Remote URL path does not match owner/repo; specify --repo explicitly."
+        )
+    owner = parts[0]
+    repo = parts[1].removesuffix(".git")
+    if not (_REPO_SEGMENT_RE.match(owner) and _REPO_SEGMENT_RE.match(repo)):
+        raise GitOpsError("Invalid GitHub owner/repo characters in remote URL.")
+    return f"{owner}/{repo}"
+
+
+def build_authenticated_git_env(
+    token: str, base_env: Mapping[str, str] | None = None
+) -> dict[str, str]:
+    """Build a sanitized env injecting GitHub HTTPS extraheader via GIT_CONFIG_*."""
+    source = os.environ if base_env is None else base_env
+    env = {
+        key: value
+        for key, value in source.items()
+        if not key.startswith("GIT_TRACE") and key != "GIT_CURL_VERBOSE"
+    }
+    env["GIT_TERMINAL_PROMPT"] = "0"
+
+    raw_count = env.get("GIT_CONFIG_COUNT", "0").strip()
+    try:
+        count = int(raw_count) if raw_count else 0
+    except ValueError as exc:
+        raise GitOpsError("Existing GIT_CONFIG_COUNT is not an integer.") from exc
+    if count < 0:
+        raise GitOpsError("Existing GIT_CONFIG_COUNT must be non-negative.")
+
+    # Reset any persisted extraheader first to prevent duplicate Authorization headers.
+    env[f"GIT_CONFIG_KEY_{count}"] = GITHUB_EXTRAHEADER_KEY
+    env[f"GIT_CONFIG_VALUE_{count}"] = ""
+    env[f"GIT_CONFIG_KEY_{count + 1}"] = GITHUB_EXTRAHEADER_KEY
+    env[f"GIT_CONFIG_VALUE_{count + 1}"] = (
+        f"AUTHORIZATION: basic {build_basic_auth_value(token)}"
+    )
+    env["GIT_CONFIG_COUNT"] = str(count + 2)
+    return env
+
+
+def _get_remote_url(
+    remote: str, *, runner: GitRunner, timeout: float = DEFAULT_GIT_TIMEOUT_SECONDS
+) -> str:
+    _validate_remote_name(remote)
+    env = dict(os.environ)
+    env["GIT_TERMINAL_PROMPT"] = "0"
+    result = runner(["remote", "get-url", "--", remote], env=env, timeout=timeout)
+    if result.returncode != 0:
+        raise GitOpsError(
+            f"Failed to read remote '{remote}' URL: {_truncate_and_mask(result.stderr)}"
+        )
+    return result.stdout.strip()
+
+
+def _require_https_github_remote(remote: str, *, runner: GitRunner) -> None:
+    remote_url = _get_remote_url(remote, runner=runner)
+    parsed = urllib.parse.urlsplit(remote_url)
+    if (
+        parsed.scheme.lower() != "https"
+        or (parsed.hostname or "").lower() != "github.com"
+    ):
+        raise GitOpsError(
+            f"Remote '{remote}' must use https://github.com/ for token authentication."
+        )
+
+
+def detect_origin_repo(
+    remote: str = "origin", *, runner: GitRunner | None = None
+) -> str:
+    """Infer 'owner/repo' from the configured git remote URL."""
+    active_runner = _default_runner if runner is None else runner
+    return parse_github_repo_url(_get_remote_url(remote, runner=active_runner))
+
+
+def get_current_branch(*, runner: GitRunner | None = None) -> str:
+    """Return the active local Git branch name."""
+    active_runner = _default_runner if runner is None else runner
+    env = dict(os.environ)
+    env["GIT_TERMINAL_PROMPT"] = "0"
+    result = active_runner(
+        ["rev-parse", "--abbrev-ref", "HEAD"],
+        env=env,
+        timeout=DEFAULT_GIT_TIMEOUT_SECONDS,
+    )
+    branch = result.stdout.strip()
+    if result.returncode != 0 or not branch or branch == "HEAD":
+        raise GitOpsError("Unable to determine current branch (detached HEAD?).")
+    return branch
+
+
+def push_branch(
+    token: str,
+    *,
+    remote: str = "origin",
+    branch: str | None = None,
+    set_upstream: bool = True,
+    runner: GitRunner | None = None,
+    timeout: float = DEFAULT_GIT_TIMEOUT_SECONDS,
+) -> dict[str, str]:
+    """Push a non-protected branch to GitHub HTTPS remote without force options."""
+    active_runner = _default_runner if runner is None else runner
+    _validate_remote_name(remote)
+    _require_https_github_remote(remote, runner=active_runner)
+    target = get_current_branch(runner=active_runner) if branch is None else branch
+    _validate_push_branch(target)
+
+    args = ["push"]
+    if set_upstream:
+        args.append("-u")
+    args.extend(["--", remote, target])
+
+    env = build_authenticated_git_env(token)
+    result = active_runner(args, env=env, timeout=timeout)
+    combined = _truncate_and_mask(f"{result.stdout}\n{result.stderr}".strip(), token)
+    if result.returncode != 0:
+        raise GitOpsError(f"git push failed (exit {result.returncode}): {combined}")
+    return {"remote": remote, "branch": target, "output": combined}
+
+
+def fetch_remote(
+    token: str,
+    *,
+    remote: str = "origin",
+    refspec: str | None = None,
+    runner: GitRunner | None = None,
+    timeout: float = DEFAULT_GIT_TIMEOUT_SECONDS,
+) -> dict[str, str]:
+    """Fetch from a GitHub HTTPS remote using env-injected token auth."""
+    active_runner = _default_runner if runner is None else runner
+    _validate_remote_name(remote)
+    _require_https_github_remote(remote, runner=active_runner)
+
+    args = ["fetch", "--", remote]
+    if refspec is not None:
+        args.append(_validate_refspec(refspec))
+
+    env = build_authenticated_git_env(token)
+    result = active_runner(args, env=env, timeout=timeout)
+    combined = _truncate_and_mask(f"{result.stdout}\n{result.stderr}".strip(), token)
+    if result.returncode != 0:
+        raise GitOpsError(f"git fetch failed (exit {result.returncode}): {combined}")
+    return {"remote": remote, "refspec": refspec or "", "output": combined}

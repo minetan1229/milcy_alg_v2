@@ -109,7 +109,9 @@ def _format_http_error(exc: urllib.error.HTTPError, token: str) -> GitHubApiErro
         except json.JSONDecodeError:
             detail = raw_body[:_MAX_ERROR_BODY_CHARS]
 
-    headers: Mapping[str, str] = exc.headers if exc.headers is not None else {}
+    headers: dict[str, str] = (
+        dict(exc.headers.items()) if exc.headers is not None else {}
+    )
     retry_after = headers.get("Retry-After")
     rate_reset = headers.get("X-RateLimit-Reset")
     rate_rem = headers.get("X-RateLimit-Remaining")

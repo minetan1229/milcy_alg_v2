@@ -2,7 +2,7 @@
 
 - `normative`: `false`
 - `status`: `deferred_handover`
-- `updated_at`: `2026-12-30T16:45:00Z`
+- `updated_at`: `2026-12-30T17:00:00Z`
 - 上位目次: [main.md](./main.md)
 
 本書は要件定義書（規範文書）から基本設計詳細を分離退避した非規範メモである。本 PR（要件定義フェーズ）では `docs/基本設計/` に着手せず、基本設計フェーズ開始時に本書の各項目を設計書へ取り込み確定する。
@@ -42,3 +42,4 @@
 - **Reward Hacking ソフト閾値・CRN 更新周期の具体値**（元: `REQ-DOM-006`, `REQ-OPS-003`）: ハード上限 `L/D > 25` 未満のソフト要確認閾値、CRN スクランブルシードの有限更新周期（世代数または評価数）、および瞬時 $L/D$ 判定用の最小対気速度/動圧ガード具体値。
 - **停滞判定ローリング窓下限 `W_min`・強制 `destroy` 保守上界式**（元: `REQ-SCP-005`, `REQ-RES-004`）: `clamp(0.25 * n_eval_in_epoch, W_min, 10_000)` の `W_min` 具体値、および強制 `destroy` 復旧時の評価カウンタ未反映分保守上界加算式。
 - **多層封じ込めハーネス具体実装・運用目安**（元: `REQ-OPS-008`）: `blast_radius` 単一設定ファイル（`snake_case` キー・正本パス）の具体初期閾値・例外検証条件、`core.hooksPath` による Windows 11 / Linux 共通 POSIX `sh` hook セットアップ手順、Trusted Check / Untrusted Test 物理分離の GitHub Actions 実装詳細、機械可読出力の最小キー（`layer`, `scenario_id`, `status`, `reason_code`）および `DEFERRED_TO_LAYER2` 表現、毎 PR 軽量スモーク vs フル故障注入の対照表、ローカル pre-commit レイテンシ目標（例: 10 秒以内）と CI 実行時間・コスト棚卸し基準、Rulesets 設定ドリフト確認手順（手動チェックまたは `Administration: read` 権限前提の定期監査）、および境界 1〜3 段階有効化時の物理・研究故障注入カタログ詳細。
+- **肥大化防止バジェット・全体横断監査の具体実装・初期閾値**（元: `REQ-OPS-009`）: Trusted Base 単一設定ファイル（`snake_case`・正本パス）の領域区分（`src/`・`perf_critical`/`gpu_kernel`・`docs/`・`tests/`・`tools/`・不変データ）と初期ハード天井・最大 TTL（例: 30 日または次境界出口まで）・失効前 Warning 日数、SLOC/複雑度（Python `ast`/`tokenize` および C++20/CUDA アナライザ版数固定）の厳密定義、Type-1/Type-2 トークン重複の最小ブロック長、明示的 `entrypoints`/`orphan_exempt_globs` 一覧、実行ティア SLO（例: Tier 1 $\le 30\text{ s}$・Tier 2 $\le 2\text{ 分}$・Tier 3 $\le 15\text{ 分}$）、定期実行頻度・鮮度上限および `audit-failure` Issue 自動起票、定期監査失敗時の最小権限（`issues: write` は schedule/master 専用ワークフロー限定・既存 Issue upsert 更新）、スキーマ型分離（`limits: int >= 1` vs `debt_baseline: int >= 0`・解消時引き下げ運用・`REQ-OPS-009` サブ検証証跡 `009-1`〜`009-5`）、`gpu_kernel` 非 GPU ランナー向け `nvcc --ptxas-options=-v` 静的プロキシ・Tier 2/3 の SHA-256/`compile_commands.json` キャッシュ、ならびに機械可読レポート JSON スキーマ（`schema_version`, `exit_code`, `mode`, `timestamp_utc`, `rule_id`, `metric`, `target_path`, `actual`, `limit`, `status`）の詳細。

@@ -72,13 +72,18 @@ def _clip_text(value: Any, max_chars: int | None) -> str:
     return text
 
 
+def _as_mapping(value: Any) -> Mapping[str, Any]:
+    return value if isinstance(value, Mapping) else {}
+
+
 def _project_pr(
     raw: Mapping[str, Any], *, max_body_chars: int | None
 ) -> dict[str, Any]:
-    head = raw.get("head") if isinstance(raw.get("head"), Mapping) else {}
-    base = raw.get("base") if isinstance(raw.get("base"), Mapping) else {}
-    user = raw.get("user") if isinstance(raw.get("user"), Mapping) else {}
-    raw_labels = raw.get("labels") if isinstance(raw.get("labels"), list) else []
+    head = _as_mapping(raw.get("head"))
+    base = _as_mapping(raw.get("base"))
+    user = _as_mapping(raw.get("user"))
+    raw_labels_obj = raw.get("labels")
+    raw_labels: list[Any] = raw_labels_obj if isinstance(raw_labels_obj, list) else []
     labels = [
         str(lbl["name"])
         for lbl in raw_labels
@@ -117,16 +122,16 @@ def list_open_prs(
     if limit is not None and limit < 1:
         raise ValueError("limit must be >= 1.")
 
+    raw_prs: Sequence[Mapping[str, Any]]
     if pr_number is not None:
         num = _validate_pr_number(pr_number)
         single = client.request_json("GET", f"/repos/{valid_repo}/pulls/{num}")
         raw_prs = [single] if isinstance(single, Mapping) else []
     else:
-        raw_prs = client.get_paginated(
+        fetched = client.get_paginated(
             f"/repos/{valid_repo}/pulls", params={"state": "open"}
         )
-        if limit is not None:
-            raw_prs = raw_prs[:limit]
+        raw_prs = fetched[:limit] if limit is not None else fetched
 
     results: list[dict[str, Any]] = []
     for raw in raw_prs:
@@ -269,7 +274,7 @@ def create_pr(
             "draft": draft,
         },
     )
-    head_obj = resp.get("head") if isinstance(resp.get("head"), Mapping) else {}
+    head_obj = _as_mapping(resp.get("head"))
     return {
         "number": int(resp["number"]),
         "html_url": str(resp.get("html_url", "")),

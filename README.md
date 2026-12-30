@@ -59,4 +59,6 @@ issueを上げる際はテンプレートを利用してください。
 
 ### プロジェクトを進めるうえでの参考記事
 
-comming soon
+https://github.com/minetan1229/mivio
+etc.
+

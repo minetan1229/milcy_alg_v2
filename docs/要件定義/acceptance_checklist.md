@@ -38,7 +38,7 @@
 - [ ] `REQ-EXP-006`（[04](./04_experiment_and_print.md#req-exp-006)）: 白 A4 紙片 1 クリップ `mivio` 疎通（`schema_version` Fail Fast）・Python 2 次 OLS 4 区分（`+y_img = -Z_D` 写像・`scale_px_per_m > 0`・`ols_low_dof_warning`・`n>=14` 窓＋`0 <= frame_idx - t0_idx <= 12` 切り出し＆切り出し後 $\Delta t_{\text{ols}}$ 再検証）＆異常 6 パターン隔離合格
 - [ ] `REQ-PRT-001`（[04](./04_experiment_and_print.md#req-prt-001)）: 探索機・定番 6 機体の A4 100% 実寸 PDF 印刷パック（スケール実測 $\le 0.5\text{ mm}$）検品合格
 - [ ] `REQ-PRT-002`（[04](./04_experiment_and_print.md#req-prt-002)）: 一意手順書・検品寸法表同梱確認（ブラウザ 3D ビューアは `could` のため任意）
-- [ ] `REQ-ENV-001`（[05](./05_runtime_and_compute.md#req-env-001)）: Python 3.12＋C++20/CUDA 単一ソース・Eigen 直接依存禁止・CUDA 12.4 以上・`tf32_enabled: false`・FMA 縮約禁止・CPU 互換 CI＆GPU 回帰合格
+- [ ] `REQ-ENV-001`（[05](./05_runtime_and_compute.md#req-env-001)）: Python 3.12＋C++20/CUDA 単一ソース・Eigen 直接依存禁止・CUDA 12.4 以上 13.0 未満（12.x 系）・`tf32_enabled: false`・FMA 縮約禁止・CPU 互換 CI＆GPU 回帰合格
 - [ ] `REQ-ENV-002`（[05](./05_runtime_and_compute.md#req-env-002)）: 単一ソース物理評価バックエンド・CPU 専用重複物理実装 0 件監査合格
 - [ ] `REQ-RES-001`（[05](./05_runtime_and_compute.md#req-res-001)）: 汎用ロール（`interactive` / `dedicated`）・`boot_default_profile` 再起動復帰テスト合格
 - [ ] `REQ-RES-002`（[05](./05_runtime_and_compute.md#req-res-002)）: 絶対安全床 4 項目（GPU 85°C/75°C・OOM 床・SSD 停止床・動的チャンク $B \le 10\text{ s}$ ＆AC 抜去 30 秒停止）模擬テスト合格

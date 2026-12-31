@@ -2,12 +2,12 @@
 
 上位目次: [main.md](./main.md) / 追跡: [traceability_matrix.md](./traceability_matrix.md) / 用語・記号正本: [glossary.md](./glossary.md)
 
-**Category B の位置づけ**: 仕様上の曖昧さではなく、実機計測前に机上で確定すると検証基準そのものが歪むため、意図的に確定を境界 3-a 実測へ先送りした 3 項目である。境界 1〜2 では `provisional` / `smoke_provisional` 仮設定を用いて全機能構築・ローカル試行探索を完結させ、境界 3-a 実測で正式確定して `cal_set_hash` を凍結する（各 `target_req` は [traceability_matrix.md](./traceability_matrix.md) の直接 `depends_on` 逆辺を列挙し、非 DAG の参照共有は `locked_contract` 側に記載する）。
+**Category B の位置づけ**: 仕様上の曖昧さではなく、実機計測前に机上で確定すると検証基準そのものが歪むため、意図的に確定を境界 3-a 実測へ先送りした 3 項目である。境界 1〜2 では `provisional` / `smoke_provisional` 仮設定を用いて全機能構築・ローカル試行探索を完結させ、境界 3-a 実測で正式確定して `cal_set_hash` を凍結する。各 `target_req` は [traceability_matrix.md](./traceability_matrix.md) の `cal_depends_on` 逆引きと 1 対 1 で一致させる。
 
 ### CAL-001
 
 - **target_req**: `REQ-DOM-005`, `REQ-DOM-006`, `REQ-PHY-002`, `REQ-PHY-004`, `REQ-PHY-005`
-- **updated_at**: `2026-12-31T02:10:00Z`
+- **updated_at**: `2026-12-31T03:50:00Z`
 - **what_tbd**: (a) 入力摂動ベクトル $\boldsymbol{\sigma}_{\text{input}}$（初速 $v_0$・経路角 $\gamma_0$・姿勢角 $\theta_0$・スプリングバック平均開き角オフセット＋折り左右非対称性分散 $\sigma_{\text{asym}}$、公称 $\gamma_0, \theta_0$、および確定 5 点初速グリッド＋重み $w_k$）、(b) 出力ノイズフロア $\sigma_{t,\text{floor}}$ `[s]`。
 - **locked_contract**: 速度別 $\text{CVaR}_{10}$ 重み付き平均（RQMC $N=128$, 有限周期 CRN, $\pm 3\sigma$）、出力空間打ち切り則、iPad 第 10 世代側面 4K 60fps 背面カメラ撮影＋Python 側 2 次 OLS（実 PTS 差分基準・`7 <= n <= 13` 採用・`4 <= n <= 6` 除外）契約、境界 1〜2 は仮設定隔離。
 - **why_deferred**: 会場・投射者・紙ロットに強く依存する実測値のため。実機ゼロでのシステム構築を阻害せず、本探索前（境界 3-a）で正確に確定するため。
@@ -16,8 +16,8 @@
 
 ### CAL-002
 
-- **target_req**: `REQ-SCP-005`, `REQ-PHY-005`
-- **updated_at**: `2026-12-31T02:10:00Z`
+- **target_req**: `REQ-SCP-005`, `REQ-PHY-005`, `REQ-RES-004`
+- **updated_at**: `2026-12-31T03:50:00Z`
 - **what_tbd**: MCTS・軽量サロゲート導入判定に併用する「絶対滞空時間の目標値（秒）」。
 - **locked_contract**: 境界 3-a MVP 通過済み・通算資源上限未達（`eval_total_global`・軌道換算 `trajectory_equiv_count`・`gpu_wall_hours` の論理和上限契約は `REQ-SCP-005` / `REQ-RES-004` と同一）を前提とした `25,000` 評価後停滞ルール（同一 `crn_epoch_id` 窓）および `100,000` 評価未達ゲート（境界 1〜2 は未設定/無効）。
 - **why_deferred**: 定番 6 機体の実測天井とベースライン凍結版 Stage 1 シミュレータの基準スコアを測る前に秒数を決めると非現実的な目標になるため。

@@ -19,3 +19,7 @@ line-ending = "lf"
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "--strict-markers --strict-config"
+
+[tool.mypy]
+python_version = "3.12"
+strict = true

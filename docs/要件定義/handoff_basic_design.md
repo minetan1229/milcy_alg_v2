@@ -2,7 +2,7 @@
 
 - `normative`: `false`
 - `status`: `deferred_handover`
-- `updated_at`: `2026-12-30T16:45:00Z`
+- `updated_at`: `2026-12-31T09:30:00Z`
 - 上位目次: [main.md](./main.md)
 
 本書は要件定義書（規範文書）から基本設計詳細を分離退避した非規範メモである。本 PR（要件定義フェーズ）では `docs/基本設計/` に着手せず、基本設計フェーズ開始時に本書の各項目を設計書へ取り込み確定する。
@@ -21,7 +21,7 @@
 - **Top 50 全機 OOS 劣化超過時のフォールバック詳細**（元: `REQ-DOM-006`）: Top 50 枠拡大手順（未使用シード再検証および最終選出前 `seed_final_cert` 確定再評価は規範必須）および $N_{\text{oos}}$ 増加時の具体基準。
 - **片持ち梁スクリーニング $I_{\text{eff}}$ 算定式・許容たわみ比の確定値**（元: `REQ-PHY-002`）: 規範上下界（無接着 $\sum I_i$ 〜 剛体接着）内の具体 $I_{\text{eff}}$ 算定式、射出時座屈ガード具体式、および許容たわみ比 $\delta_{\text{tip}}/L_{\text{wing}}$ の基本設計確定値。
 - **Gate B 厳密化詳細**（元: `REQ-PHY-001`, `REQ-RES-005`）: FP64 対比の滞空時間誤差上限・順位相関下限の具体数値、不変仕様 `physics_invariants.json` と経験閾値 `gate_tuning_provisional.json` のスキーマ詳細、1 評価レイテンシ目標（ベンチマーク実測後設定）。
-- **$\mu + 3\sigma$ 統計窓の具体設計**（元: `REQ-OPS-003`）: ウォームアップ 200 評価後の統計窓（全履歴 vs 直近窓長）。
+- **$\mu + 3\sigma$ 統計窓およびロバスト統計定数の具体設計**（元: `REQ-OPS-003`）: ウォームアップ 200 評価後の統計窓（全履歴 vs 直近窓長）、最小標本数 $n_{\min}$、`MAD_scaled` 正規換算係数（例: $1.4826$）、トリム率、および $\sigma = 0$ / $\sigma_{\text{trim}} = 0$ 時の最小マージン $\epsilon$ の具体値。
 - **AC 抜去時の長時間ジョブ例外**（元: `REQ-RES-002`）: CFD 等の長時間単体ジョブ安全中断・次回再開例外の具体手順。
 - **3 点編集ロック対象ディレクトリの具体パス**（元: `REQ-OPS-007`）: ①物理カーネル境界、②Gate 基準値・参照ポーラー・校正定数・CI 設定、③`holdout_final`・データ隔離ルールに対応する具体ディレクトリ／パス一覧。
 - **秘密マスク正規表現単一リスト**（元: `REQ-OPS-002`, `REQ-OPS-005`, `REQ-SEC-001`）: 共通マスク対象パターン一覧と擬似シークレット単体テスト仕様。
@@ -39,6 +39,7 @@
 - **本番はりぼて静的検査の除外実装**（元: `REQ-SCP-004`, `REQ-OPS-007`）: `Protocol` や `@abstractmethod` 等の正当な抽象定義を誤検知しない AST 検査除外ルール。
 - **CLI 具体終了コード番号割り当て**（元: `REQ-OPS-001`）: 非ゼロ 3 区分（設定/スキーマ Fail Fast・システム/実行エラー・ドメイン/物理棄却）への具体整数値マッピング。
 - **外部同期ツール実装・設計空間構成的表現・QD アーカイブ構造**（元: `REQ-DOM-002`, `REQ-DOM-007`, `REQ-RES-004`）: クラウドチェックポイント外部同期ツール選定、折り紙設計空間の具体的パラメータ化、Quality-Diversity アーカイブ構造。
-- **Reward Hacking ソフト閾値・CRN 更新周期の具体値**（元: `REQ-DOM-006`, `REQ-OPS-003`）: ハード上限 `L/D > 25` 未満のソフト要確認閾値、CRN スクランブルシードの有限更新周期（世代数または評価数）、および瞬時 $L/D$ 判定用の最小対気速度/動圧ガード具体値。
+- **Reward Hacking ソフト閾値・CRN 更新周期・クラウド異常親凍結 TTL の具体値**（元: `REQ-DOM-006`, `REQ-OPS-003`, `REQ-RES-004`）: ハード上限 `L/D > 25` 未満のソフト要確認閾値、CRN スクランブルシードの有限更新周期（世代数または評価数）、瞬時 $L/D$ 判定用の最小対気速度/動圧ガード具体値、およびクラウド実行時に異常親昇格凍結後アイドル／未解消状態から自動 `destroy` へ連動する事前定義 TTL。
 - **停滞判定ローリング窓下限 `W_min`・強制 `destroy` 保守上界式**（元: `REQ-SCP-005`, `REQ-RES-004`）: `clamp(0.25 * n_eval_in_epoch, W_min, 10_000)` の `W_min` 具体値、および強制 `destroy` 復旧時の評価カウンタ未反映分保守上界加算式。
 - **多層封じ込めハーネス具体実装・運用目安**（元: `REQ-OPS-008`）: `blast_radius` 単一設定ファイル（`snake_case` キー・正本パス）の具体初期閾値・例外検証条件、`core.hooksPath` による Windows 11 / Linux 共通 POSIX `sh` hook セットアップ手順、Trusted Check / Untrusted Test 物理分離の GitHub Actions 実装詳細、機械可読出力の最小キー（`layer`, `scenario_id`, `status`, `reason_code`）および `DEFERRED_TO_LAYER2` 表現、毎 PR 軽量スモーク vs フル故障注入の対照表、ローカル pre-commit レイテンシ目標（例: 10 秒以内）と CI 実行時間・コスト棚卸し基準、Rulesets 設定ドリフト確認手順（手動チェックまたは `Administration: read` 権限前提の定期監査）、および境界 1〜3 段階有効化時の物理・研究故障注入カタログ詳細。
+- **テストディレクトリ分類・決定論的記述規約ゲート・退役承認契約の具体仕様**（元: `REQ-OPS-007`, `REQ-OPS-008`）: 許可リスト 3 Tier 6 カテゴリ案（実ファイル発生時に段階有効化；Tier 1 強ロック: `tests/harness/`, `tests/physics/`；Tier 2 通常保護: `tests/tools/`, `tests/core/`［Python 制御コア］, `tests/peripheral/`；Tier 3 時限・原則空: `tests/ephemeral/`［作成時に廃止条件・確認期限・人間承認者メタデータ必須、恒久回帰テスト配置禁止、期限超過時は自動削除せず CI 警告／棚卸し Issue 促し］；ルート直下許可は `tests/conftest.py` および必要時の `tests/__init__.py` のみ；境界 1 以降の C++20/CUDA テストは `ctest -N` 等の別カウンタで監視）、`tools/verify.py` の軽量 AST／ヘッダー検査仕様（`encoding="utf-8"` 明示・BOM なし、Python は shebang/encoding cookie 直後かつ `from __future__ import` 前 docstring・空／再 export のみ `__init__.py` 除外、非 Python 設定／スクリプトは先頭コメント、初回導入時は整備済みディレクトリ＋新規ファイル対象または既存 `.gitignore`/`pyproject.toml` 等の明示除外リストで偽陽性防止）、確定スキーマ／監査ログ必須日時キー（`created_at`, `updated_at`, `submitted_at`, `timestamp_utc` 等）限定の ISO8601 UTC 検査（`tzinfo` 必須・`utcoffset() == 0`・暦日パース、異常系ネガティブテスト入力除外）、および `pytest --collect-only -q` 1 回実行出力の POSIX `/` 正規化による全体＋Tier 別累積件数・`nodeid` 差分比較（`before == 0 && after == 0` の未作成 Tier 許容・Tier 降格を強承認対象扱い）・独立退役 PR の監査メタデータ書式。

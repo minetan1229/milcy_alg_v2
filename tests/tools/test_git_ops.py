@@ -1,3 +1,7 @@
+"""tools.github_pr.git_ops の安全 Git 操作向け単体・境界値テスト。
+認証環境変数注入・Windows GCM バイパス抑止・保護ブランチや強制 push 拒否を検証する。
+"""
+
 from __future__ import annotations
 
 import pytest
@@ -156,3 +160,22 @@ def test_build_authenticated_git_env_rejects_bad_config_count() -> None:
         build_authenticated_git_env("tok", base_env={"GIT_CONFIG_COUNT": "abc"})
     with pytest.raises(GitOpsError, match="non-negative"):
         build_authenticated_git_env("tok", base_env={"GIT_CONFIG_COUNT": "-1"})
+
+
+def test_remote_url_error_masks_token_in_push_and_fetch() -> None:
+    token = "pat_remote_err_secret_123"
+    runner_push = FakeGitRunner(
+        [GitCommandResult(2, "", f"fatal: bad remote with {token}")]
+    )
+    with pytest.raises(GitOpsError) as exc_push:
+        push_branch(token, branch="feat/a", runner=runner_push)
+    assert token not in str(exc_push.value)
+    assert "***" in str(exc_push.value)
+
+    runner_fetch = FakeGitRunner(
+        [GitCommandResult(2, "", f"fatal: bad remote with {token}")]
+    )
+    with pytest.raises(GitOpsError) as exc_fetch:
+        fetch_remote(token, runner=runner_fetch)
+    assert token not in str(exc_fetch.value)
+    assert "***" in str(exc_fetch.value)

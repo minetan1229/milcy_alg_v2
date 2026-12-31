@@ -293,3 +293,38 @@ def test_get_paginated_validates_max_pages() -> None:
         with pytest.raises(ValueError, match="max_pages"):
             client.get_paginated("/p", max_pages=bad_pages)
     assert opener.requests == []
+
+
+def test_http_error_truncates_and_masks_reason_fallback() -> None:
+    token = "secret_reason_token_987654321"
+    long_reason = ("r" * (_MAX_ERROR_BODY_CHARS - 4)) + token + ("q" * 200)
+    err = urllib.error.HTTPError(
+        "https://api.github.com/repos/o/r",
+        503,
+        long_reason,
+        Message(),
+        io.BytesIO(b""),
+    )
+    with pytest.raises(GitHubApiError) as exc_info:
+        GitHubClient(token, opener=FakeOpener([err])).request_json("GET", "/p")
+    text = str(exc_info.value)
+    assert len(text) <= len("GitHub API HTTP 503: ") + _MAX_ERROR_BODY_CHARS
+    assert "secret_r" not in text
+    assert token not in text
+
+
+def test_get_paginated_handles_case_insensitive_link_header() -> None:
+    p1 = FakeResponse(
+        json.dumps([{"id": 1}]).encode(),
+        headers={"LINK": '<https://api.github.com/p?page=2>; rel="next"'},
+    )
+    p2 = FakeResponse(json.dumps([{"id": 2}]).encode())
+    client = GitHubClient("tok", opener=FakeOpener([p1, p2]))
+    assert client.get_paginated("/p") == [{"id": 1}, {"id": 2}]
+
+
+def test_get_paginated_rejects_bool_max_items() -> None:
+    client = GitHubClient("tok", opener=FakeOpener([]))
+    for bad_max_items in (True, False):
+        with pytest.raises(ValueError, match="max_items"):
+            client.get_paginated("/p", max_items=bad_max_items)

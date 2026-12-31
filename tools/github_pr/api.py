@@ -144,7 +144,8 @@ def _format_http_error(exc: urllib.error.HTTPError, token: str) -> GitHubApiErro
         )
         suffix = f" [rate_limit: {hint}]"
 
-    text = f"GitHub API HTTP {exc.code}: {detail or exc.reason}{suffix}"
+    summary = detail or mask_secrets(str(exc.reason), token)[:_MAX_ERROR_BODY_CHARS]
+    text = f"GitHub API HTTP {exc.code}: {summary}{suffix}"
     return GitHubApiError(
         mask_secrets(text, token), status=exc.code, retry_after=retry_after
     )
@@ -253,7 +254,7 @@ class GitHubClient:
         limit = self._max_pages if max_pages is None else max_pages
         if isinstance(limit, bool) or limit < 1:
             raise ValueError("max_pages must be >= 1.")
-        if max_items is not None and max_items < 1:
+        if max_items is not None and (isinstance(max_items, bool) or max_items < 1):
             raise ValueError("max_items must be >= 1.")
         merged_params: dict[str, str | int] = {"per_page": DEFAULT_PER_PAGE}
         if params:
@@ -279,7 +280,9 @@ class GitHubClient:
             if max_items is not None and len(items) >= max_items:
                 return items[:max_items]
             pages += 1
-            next_url = _extract_next_url(
-                resp_headers.get("Link") or resp_headers.get("link")
+            link_header = next(
+                (v for k, v in resp_headers.items() if k.lower() == "link" and v),
+                None,
             )
+            next_url = _extract_next_url(link_header)
         return items

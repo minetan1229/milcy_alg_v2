@@ -23,7 +23,7 @@
 - [ ] `REQ-DOM-003`（[02](./02_aircraft_domain.md#req-dom-003)）: 製作性上限（`5.0 mm`・主要部 8 層・機首 `15.0 mm` 12 層例外・20 ステップ）・6 機体適合・`0.05 s` タイブレーク合格
 - [ ] `REQ-DOM-004`（[02](./02_aircraft_domain.md#req-dom-004)）: 設計空間と物理評価摂動（スプリングバック）の分離監査合格
 - [ ] `REQ-DOM-005`（[02](./02_aircraft_domain.md#req-dom-005)）: FRD/NED/`mivio` 単一座標規約一致テスト（4 象限検証）および境界 3-a 5 点初速グリッド 1 回ロック確認
-- [ ] `REQ-DOM-006`（[02](./02_aircraft_domain.md#req-dom-006)）: 5 速度別 `cvar_10`・RQMC $N=128$・有限周期 CRN・Top 50 $N_{\text{oos}} \ge 512$（$T_{\text{floor}}$ 片側劣化 $\le 3\%$・拡大時未使用シード再検証・最終選出前 `seed_final_cert` 確定再評価）合格
+- [ ] `REQ-DOM-006`（[02](./02_aircraft_domain.md#req-dom-006)）: 5 速度別 `cvar_10`・RQMC $N=128$・有限周期 CRN・Top 50 $N_{\text{oos}} \ge 512$（$T_{\text{floor}}$ 片側劣化 $\le 3\%$・拡大時未使用シード再検証・Top 100 拡大後 0 機時 Fail-Closed 停止・最終選出前 `seed_final_cert` 確定再評価）合格
 - [ ] `REQ-DOM-007`（[02](./02_aircraft_domain.md#req-dom-007)）: CG/AC 目標ペナルティ 0 件および多様性軸仕様確認
 - [ ] `REQ-PHY-001`（[03](./03_physics_and_gates.md#req-phy-001)）: 方式 (b) 二重計上禁止・Gate A・Gate A+（Phugoid $\le 5\%$ 含む）・Gate B（FP64 パリティ含む）100% 合格
 - [ ] `REQ-PHY-002`（[03](./03_physics_and_gates.md#req-phy-002)）: 乾燥空気 $R_d$＋Sutherland・低 Re 参照ポーラー回帰・全迎え角連続性・スプリングバック・2 軸片持ち梁剛性・地面効果感度確認完了

@@ -12,7 +12,7 @@
 ## Must（第 1 論文提出の必須ゲート）
 
 - [ ] `REQ-SCP-001`（[01](./01_scope_and_roadmap.md#req-scp-001)）: 境界 3-a MVP ゲートおよび境界 3-c 独立ホールドアウト論文ゲート（$T_{\text{floor}} = 0.05\text{ s}$ 適用・95% CI・副指標）達成
-- [ ] `REQ-SCP-002`（[01](./01_scope_and_roadmap.md#req-scp-002)）: 探索優勝機 vs スカイキング（Sky King）の `specimen_id` 単位タイ補正付き Mann-Whitney U・HL 95% CI・盲検検出力・副次 LMM 完了
+- [ ] `REQ-SCP-002`（[01](./01_scope_and_roadmap.md#req-scp-002)）: 非プール 2 段階分離（Stage A 非混入・Stage B 独立計測・`tier_a_gold` 限定）での探索優勝機 vs スカイキング（Sky King）の `specimen_id` 単位タイ補正付き両側 Mann-Whitney U（$p < 0.05$ かつ $\Delta_{\text{HL}} > 0$）・HL 95% CI・Blinded SSR・副次 LMM 完了
 - [ ] `REQ-SCP-003`（[01](./01_scope_and_roadmap.md#req-scp-003)）: Phase 0＋3 層境界（垂直スライス段階検収・状態タグ隔離）遵守およびスコープ外機能未混入確認
 - [ ] `REQ-SCP-004`（[01](./01_scope_and_roadmap.md#req-scp-004)）: 単方向依存・単一評価器・フラグ 0 件・校正定数外部化＆Fail Fast・モック禁止・本番はりぼて 0 件監査合格
 - [ ] `REQ-SCP-005`（[01](./01_scope_and_roadmap.md#req-scp-005)）: 分離予算カウンタ（バッチ・軌道換算・GPU 時間論理和）および 3-a MVP 通過後の同一 `crn_epoch_id` 窓解禁ゲート確認
@@ -25,17 +25,17 @@
 - [ ] `REQ-DOM-005`（[02](./02_aircraft_domain.md#req-dom-005)）: FRD/NED/`mivio` 単一座標規約一致テスト（4 象限検証）および境界 3-a 5 点初速グリッド 1 回ロック確認
 - [ ] `REQ-DOM-006`（[02](./02_aircraft_domain.md#req-dom-006)）: 5 速度別 `cvar_10`・RQMC $N=128$・有限周期 CRN・Top 50 $N_{\text{oos}} \ge 512$（$T_{\text{floor}}$ 片側劣化 $\le 3\%$・拡大時未使用シード再検証・最終選出前 `seed_final_cert` 確定再評価）合格
 - [ ] `REQ-DOM-007`（[02](./02_aircraft_domain.md#req-dom-007)）: CG/AC 目標ペナルティ 0 件および多様性軸仕様確認
-- [ ] `REQ-PHY-001`（[03](./03_physics_and_gates.md#req-phy-001)）: 方式 (b) 二重計上禁止・Gate A・Gate A+（Phugoid $\le 5\%$ 含む）・Gate B（FP64 パリティ含む）100% 合格
+- [ ] `REQ-PHY-001`（[03](./03_physics_and_gates.md#req-phy-001)）: 方式 (b) 二重計上禁止・Gate A・Gate A+（Phugoid $\le 5\%$ 含む）・Gate B 2 層分離（Gate B-1 ホットパス常時棄却＋Gate B-2 $\Delta t_{\text{step}}/2$ 乖離・FP64 パリティ）100% 合格
 - [ ] `REQ-PHY-002`（[03](./03_physics_and_gates.md#req-phy-002)）: 乾燥空気 $R_d$＋Sutherland・低 Re 参照ポーラー回帰・全迎え角連続性・スプリングバック・2 軸片持ち梁剛性・地面効果感度確認完了
 - [ ] `REQ-PHY-003`（[03](./03_physics_and_gates.md#req-phy-003)）: Stage 2 拡張メタデータ枠および互換シナリオ読込テスト合格
 - [ ] `REQ-PHY-004`（[03](./03_physics_and_gates.md#req-phy-004)）: Morris→Sobol 感度分析および離散物理項アブレーション・$\sigma_{t,\text{floor}}$ 打ち切り完了
 - [ ] `REQ-PHY-005`（[03](./03_physics_and_gates.md#req-phy-005)）: 2 段階フリーズ・`cal_set_hash` 確定・RQMC $R \ge 8$・Welch-Satterthwaite（`isfinite(ν_eff)` ガード・`max(1, floor(ν_eff))`）再オープン判定ログ検証完了
 - [ ] `REQ-EXP-001`（[04](./04_experiment_and_print.md#req-exp-001)）: 定番 6 機体（3 番＝スカイキング（Sky King）、6 番＝高抗力機）および境界 2 対象 4 機の固定 `design_id` 台帳登録完了
-- [ ] `REQ-EXP-002`（[04](./04_experiment_and_print.md#req-exp-002)）: 境界 2/3 反復試行数・別枠トリム最大 3 投・本計測 8 投上限・相対引退・早期引退データ保持＆補填ログ監査合格
-- [ ] `REQ-EXP-003`（[04](./04_experiment_and_print.md#req-exp-003)）: 境界 3 の 24h 静置・セッション 10 分静置・温湿度記録・同一ブロック割付・`imbalanced_block` 隔離・直線折りトリム制限確認
+- [ ] `REQ-EXP-002`（[04](./04_experiment_and_print.md#req-exp-002)）: 境界 2/3 反復試行数・境界 3-c `eval_stage` 非プール分離・別枠トリム最大 3 投・本計測 8 投上限・相対引退・早期引退データ保持＆補填ログ監査合格
+- [ ] `REQ-EXP-003`（[04](./04_experiment_and_print.md#req-exp-003)）: 境界 3 の 24h 静置・セッション 10 分静置・温湿度記録・同一ブロック割付・Stage A/B ブロック分離・`imbalanced_block`（`tier_c_quarantine`）隔離・直線折りトリム制限確認
 - [ ] `REQ-EXP-004`（[04](./04_experiment_and_print.md#req-exp-004)）: 無効試行欠番ゼロ・`0.2 s` ブラインド `bad_release`・`slate_alias` 一意 1 対 1 写像表＆ハッシュ照合確認
-- [ ] `REQ-EXP-005`（[04](./04_experiment_and_print.md#req-exp-005)）: iPad 2 台＋DC フリッカーレス照明運用（1 台目背面 4K 60fps CFR・AF/AWB/EIS OFF・PTS `±1 ms`・視覚クラップ開始/終了同期・$\le 0.034\text{ s}$ 再ラベリング・2 台目欠損時画角外ブロック隔離）確認
-- [ ] `REQ-EXP-006`（[04](./04_experiment_and_print.md#req-exp-006)）: 白 A4 紙片 1 クリップ `mivio` 疎通（`schema_version` Fail Fast）・Python 2 次 OLS 4 区分（`+y_img = -Z_D` 写像・`scale_px_per_m > 0`・`ols_low_dof_warning`・`n>=14` 窓＋`0 <= frame_idx - t0_idx <= 12` 切り出し＆切り出し後 $\Delta t_{\text{ols}}$ 再検証）＆異常 6 パターン隔離合格
+- [ ] `REQ-EXP-005`（[04](./04_experiment_and_print.md#req-exp-005)）: iPad 2 台＋DC フリッカーレス照明運用（1 台目背面 4K 60fps CFR・AF/AWB/EIS OFF・PTS `±1 ms`・視覚クラップ同期＆線形補正 `tier_b_silver`／隔離 `tier_c_quarantine`・$\le 0.034\text{ s}$ 再ラベリング・2 台目欠損時画角外ブロック隔離）確認
+- [ ] `REQ-EXP-006`（[04](./04_experiment_and_print.md#req-exp-006)）: 白 A4 紙片 1 クリップ `mivio` `"1.1.0"` 疎通（`schema_version`・`coordinate_space` Fail Fast・整数 `pts_ticks` 厳密有理数算出・`sha256` 照合）・Python 2 次 OLS 4 区分（`+y_img = -Z_D` 写像・非正方 SAR 補正・`scale_px_per_m > 0`・`ols_low_dof_warning`・`n>=14` 窓＋`0 <= frame_idx - t0_idx <= 12` 切り出し＆切り出し後 $\Delta t_{\text{ols}}$ 再検証）・`quality_tier` 3 層自動分類＆異常注入隔離合格
 - [ ] `REQ-PRT-001`（[04](./04_experiment_and_print.md#req-prt-001)）: 探索機・定番 6 機体の A4 100% 実寸 PDF 印刷パック（スケール実測 $\le 0.5\text{ mm}$）検品合格
 - [ ] `REQ-PRT-002`（[04](./04_experiment_and_print.md#req-prt-002)）: 一意手順書・検品寸法表同梱確認（ブラウザ 3D ビューアは `could` のため任意）
 - [ ] `REQ-ENV-001`（[05](./05_runtime_and_compute.md#req-env-001)）: Python 3.12＋C++20/CUDA 単一ソース・Eigen 直接依存禁止・CUDA 12.4 以上 13.0 未満（12.x 系）・`tf32_enabled: false`・FMA 縮約禁止・CPU 互換 CI＆GPU 回帰合格

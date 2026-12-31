@@ -20,13 +20,13 @@
 - **ipa_area**: `n/a`
 - **why**: 計算機上のスコア向上だけでは物理的実在性を証明できず、同一機体の疑似反復・事後選択バイアス・中間解析による第一種過誤膨張を防ぐため。
 - **what**: **第 2 貢献（実機実証と未達時ルール）** として、探索優勝機が滞空特化ライバル機（**スカイキング（Sky King）** 固定）を屋内実機テスト（境界 3-c）で統計的に有意に上回ることを実証する。
-  - 統計単位は `specimen_id` に固定し、同一環境・同条件 24h 静置・交互／ランダム順投射で 1 設計あたり `8〜10 機 × 3〜4 有効投射`（計 30 投射前後/設計）を実施する。
-  - 主検定は機体代表値（算術平均）による独立 2 群非パラメトリック両側検定（**タイ補正必須の Mann-Whitney U**、$\alpha = 0.05$、Holm-Bonferroni 補正）とし、優越性実証の成立には **両側 Holm-Bonferroni 補正後 $p < 0.05$ かつ方向性が探索優勝機 $>$ スカイキング（差の向きを「探索優勝機 $-$ スカイキング」とする Hodges-Lehmann 位置ずれ推定量 $\Delta_{\text{HL}} > 0$；$\Delta_{\text{HL}} \le 0$ は優越性未実証）であること** を必須とする（混合効果モデル LMM は小標本 singular fit 対策として副次の感度解析に留める）。
-  - 境界 3-c 開始前に比較ペア（主比較は設計 ID 固定の $m = 1$ 推奨）・ファミリーサイズ $m$・最小実用効果（$+10\%$ または $+0.5\text{ s}$ の大きい方）・Hodges-Lehmann 95% CI 判定ルールを [handoff_experiment_protocol.md](./handoff_experiment_protocol.md) の事前登録凍結節へ確定登録する。
-  - 検出力不足時の機体数追加（適応的 $n$）は **効果量を参照しない盲検のプール分散再推定（Blinded SSR）のみ** に限定し、計測開始前に $\delta^2/4$ バイアスを考慮した分散推定式・中間参照 1 回（例: 計画 $n$ の 50% 時点）・固定 $\alpha$ と目標効果量 $\delta$・個人実施可能な上限 $n_{\max}$ を事前登録したうえで、境界 3-a 実測分散で Power $\ge 0.80$ を確認する。
+  - **非プール 2 段階実機評価（選択バイアス遮断）**: 探索上位から複数候補（例: 2〜3 設計）を実機スクリーニングする場合は、**Stage A（選定スクリーニング・探索的評価）** と **Stage B（独立確証対決・主検定）** を完全分離する。Stage A で選定した単一の探索優勝機 `design_id`（主比較 $m = 1$）を Stage B 開始前に [handoff_experiment_protocol.md](./handoff_experiment_protocol.md) 第 1 節へ事前登録凍結したうえで、Stage B では **新造機体（新規 `specimen_id`・`eval_stage == "stage_b_confirm"`・`quality_tier == "tier_a_gold"`）のみ** で同一環境・同条件 24h 静置・交互／ランダム順投射により 1 設計あたり `8〜10 機 × 3〜4 有効投射`（計 30 投射前後/設計）を独立計測する。**Stage A の計測データを Stage B の主検定へ合算（プール）することを全面禁止** する（単一候補直行 $m = 1$ で Stage A を省略する場合は Stage B のみを事前登録実施する）。
+  - 主検定は Stage B 独立計測の機体代表値（`specimen_id` 単位の算術平均）による独立 2 群非パラメトリック両側検定（**タイ補正必須の Mann-Whitney U**、$\alpha = 0.05$、Holm-Bonferroni 補正）とし、優越性実証の成立には **両側 Holm-Bonferroni 補正後 $p < 0.05$ かつ方向性が探索優勝機 $>$ スカイキング（差の向きを「探索優勝機 $-$ スカイキング」とする Hodges-Lehmann 位置ずれ推定量 $\Delta_{\text{HL}} > 0$；$\Delta_{\text{HL}} \le 0$ は優越性未実証）であること** を必須とする（混合効果モデル LMM は小標本 singular fit 対策として副次の感度解析に留める）。
+  - Stage B 開始前に比較ペア（主比較は設計 ID 固定の $m = 1$ 推奨）・ファミリーサイズ $m$・最小実用効果（$+10\%$ または $+0.5\text{ s}$ の大きい方）・Hodges-Lehmann 95% CI 判定ルールを [handoff_experiment_protocol.md](./handoff_experiment_protocol.md) の事前登録凍結節へ確定登録する。
+  - 検出力不足時の機体数追加（適応的 $n$）は Stage B 内の **効果量を参照しない盲検のプール分散再推定（Blinded SSR）のみ** に限定し、計測開始前に $\delta^2/4$ バイアスを考慮した分散推定式・中間参照 1 回（例: 計画 $n$ の 50% 時点）・固定 $\alpha$ と目標効果量 $\delta$・個人実施可能な上限 $n_{\max}$ を事前登録したうえで、境界 3-a 実測分散で Power $\ge 0.80$ を確認する。
   - 未達時は基準を緩和せず、第 1 貢献＋ネガティブ結果報告、または `REQ-PHY-005` に基づく物理改訂を行う。
-- **how_verify**: Analysis: 事前登録プロトコル（Blinded SSR 細則・$n_{\max}$ 含む）と一致する `specimen_id` 単位検定レポート（タイ補正付き両側 Holm-Bonferroni 補正後 $p < 0.05$ かつ方向性 $\Delta_{\text{HL}} > 0$［探索優勝機 $-$ スカイキング］・Hodges-Lehmann 95% CI・検出力算出・副次 LMM 結果）で合格判定する。
-- **updated_at**: `2026-12-31T12:47:11Z`
+- **how_verify**: Analysis: 事前登録プロトコル（非プール 2 段階分離・Blinded SSR 細則・$n_{\max}$ 含む）と一致する Stage B 単独の `specimen_id` 単位検定レポート（Stage A データ非混入監査・`tier_a_gold` 限定・タイ補正付き両側 Holm-Bonferroni 補正後 $p < 0.05$ かつ方向性 $\Delta_{\text{HL}} > 0$［探索優勝機 $-$ スカイキング］・Hodges-Lehmann 95% CI・検出力算出・副次 LMM 結果）で合格判定する。
+- **updated_at**: `2026-12-31T13:10:00Z`
 
 ### REQ-SCP-003
 

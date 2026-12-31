@@ -15,7 +15,7 @@
 - [ ] `REQ-SCP-002`（[01](./01_scope_and_roadmap.md#req-scp-002)）: 探索優勝機 vs スカイキング（Sky King）の `specimen_id` 単位タイ補正付き Mann-Whitney U・HL 95% CI・盲検検出力・副次 LMM 完了
 - [ ] `REQ-SCP-003`（[01](./01_scope_and_roadmap.md#req-scp-003)）: Phase 0＋3 層境界（垂直スライス段階検収・状態タグ隔離）遵守およびスコープ外機能未混入確認
 - [ ] `REQ-SCP-004`（[01](./01_scope_and_roadmap.md#req-scp-004)）: 単方向依存・単一評価器・フラグ 0 件・校正定数外部化＆Fail Fast・モック禁止・本番はりぼて 0 件監査合格
-- [ ] `REQ-SCP-005`（[01](./01_scope_and_roadmap.md#req-scp-005)）: 分離予算カウンタ（バッチ・軌道換算・GPU 時間論理和）および 3-a MVP 通過後の同一 `crn_epoch_id` 窓解禁ゲート確認
+- [ ] `REQ-SCP-005`（[01](./01_scope_and_roadmap.md#req-scp-005)）: 分離予算カウンタ（バッチ・軌道換算・GPU 時間論理和・`n_eval_in_epoch` 分離）・`P_epoch_evals`/`W_min` 起動時 Fail Fast・3-a MVP 通過後の同一 `crn_epoch_id` 窓解禁ゲート（`n_eval_in_epoch < 2 * W_min` 抑止・`best_epoch` 非持ち越し）確認
 - [ ] `REQ-SCP-006`（[01](./01_scope_and_roadmap.md#req-scp-006)）: 旧 `Milcy-algorithm`（v1）からのクリーンルーム非複製確認・引用出典記録完了
 - [ ] `REQ-SCP-007`（[01](./01_scope_and_roadmap.md#req-scp-007)）: Python＋C++20/CUDA 推移的依存 SPDX・Eigen 直接依存 0 件（推移的 Eigen 検出時のみ `-DEIGEN_MPL2_ONLY` 必須）・`MPL-2.0` 例外台帳・ライセンス通知生成合格
 - [ ] `REQ-DOM-001`（[02](./02_aircraft_domain.md#req-dom-001)）: ISO A4・`80 g/m²` 隔離・Y 目・無切断・おもり `0.0 g`・全個体 0.01 g 質量検品ログ合格
@@ -41,7 +41,7 @@
 - [ ] `REQ-ENV-001`（[05](./05_runtime_and_compute.md#req-env-001)）: Python 3.12＋C++20/CUDA 単一ソース・Eigen 直接依存禁止・CUDA 12.4 以上 13.0 未満（12.x 系）・`tf32_enabled: false`・FMA 縮約禁止・CPU 互換 CI＆GPU 回帰合格
 - [ ] `REQ-ENV-002`（[05](./05_runtime_and_compute.md#req-env-002)）: 単一ソース物理評価バックエンド・CPU 専用重複物理実装 0 件監査合格
 - [ ] `REQ-RES-001`（[05](./05_runtime_and_compute.md#req-res-001)）: 汎用ロール（`interactive` / `dedicated`）・`boot_default_profile` 再起動復帰テスト合格
-- [ ] `REQ-RES-002`（[05](./05_runtime_and_compute.md#req-res-002)）: 絶対安全床 4 項目（GPU 85°C/75°C・OOM 床・SSD 停止床・動的チャンク $B \le 10\text{ s}$ ＆AC 抜去 30 秒停止）模擬テスト合格
+- [ ] `REQ-RES-002`（[05](./05_runtime_and_compute.md#req-res-002)）: 絶対安全床 4 項目（GPU 85°C/75°C・`thermal_paused` ハートビート・熱休止上限・OOM 床・SSD 停止床近接時の診断/動画優先停止・動的チャンク $B \le 10\text{ s}$ ＆AC 抜去 30 秒停止）模擬テスト合格
 - [ ] `REQ-RES-003`（[05](./05_runtime_and_compute.md#req-res-003)）: 1 台完結・単一ライター・チェックポイント 3 点一致検証＆`provisional` クラウド投入拒否テスト合格
 - [ ] `REQ-RES-005`（[05](./05_runtime_and_compute.md#req-res-005)）: 基準軌道誤差（同一ビルド bit-exact/`<= 4 ULP`・FP32/FP64）・シード空間分離・`cvar_10` 許容差・paired/unpaired TOST 検証合格
 - [ ] `REQ-RES-006`（[05](./05_runtime_and_compute.md#req-res-006)）: RTO 計測合格（クラッシュ再開 $\le 5\text{ 分}$・別端末軽量コピー再開 $\le 30\text{ 分}$）
@@ -51,8 +51,8 @@
 - [ ] `REQ-DAT-005`（[06](./06_data_operations_security.md#req-dat-005)）: PC 外 2 世代バックアップ・RPO 3 階層・iPad 退避・写像表複製・週次ハッシュ照合・月次復元テスト記録確認
 - [ ] `REQ-OPS-001`（[06](./06_data_operations_security.md#req-ops-001)）: ユーザー操作 9 種 CLI 結合テスト・ドライラン非汚染・終了コード 3 区分テスト合格
 - [ ] `REQ-OPS-002`（[06](./06_data_operations_security.md#req-ops-002)）: 同時実行制御・危険操作 5 種ガード＆`agent:*` 実行拒否・監査ログ 6 項目（`actor` 識別含む）出力・秘密マスクテスト合格
-- [ ] `REQ-OPS-003`（[06](./06_data_operations_security.md#req-ops-003)）: 異常 3 レーン・`L/D > 25` ハード自動棄却・`max(robust_upper, 1.25×実機最高値)`・`MAD == 0` フォールバック・直近 200 評価 $\sigma = 0$（`degenerate_constant_output`）自動停止・ローカル停止＆クラウド異常親凍結→TTL 超過 `destroy` 合格
-- [ ] `REQ-OPS-004`（[06](./06_data_operations_security.md#req-ops-004)）: RPO 3 階層復旧・エラー種別分離・2 段階全滅ガード（非重複 200 評価 2 連続窓 `>= 191/200`）・窓リセット再開テスト合格
+- [ ] `REQ-OPS-003`（[06](./06_data_operations_security.md#req-ops-003)）: 異常 3 レーン・`L/D > 25` ハード自動棄却・`max(robust_upper, 1.25×実機最高値)`・`MAD == 0` フォールバック・直近 200 非棄却有効評価（`>= 2 design_id`・実機記録件数非依存）の `degenerate_constant_output` 自動停止（クラウド時フォールバック禁止＆最小診断 PUT 後 `destroy`・復元 Fail-Closed）・ローカル停止＆クラウド異常親凍結→`cloud_pause_destroy_ttl_minutes` 超過 `destroy` 合格
+- [ ] `REQ-OPS-004`（[06](./06_data_operations_security.md#req-ops-004)）: RPO 3 階層復旧・エラー種別分離・`err_window`／タンブリング窓永続化＆復元不整合時 Fail-Closed・2 段階全滅ガード（非重複 200 評価 2 連続窓 `>= 191/200`）・窓リセット再開＆クラウド一時停止 `cloud_pause_destroy_ttl_minutes` 連動テスト合格
 - [ ] `REQ-SEC-001`（[06](./06_data_operations_security.md#req-sec-001)）: ISO8601 UTC・論理クロック順序保証・クラウド暗号化通信・資格情報分離テスト合格
 - [ ] `REQ-OPS-006`（[06](./06_data_operations_security.md#req-ops-006)）: `README.md` / `CONTRIBUTING.md`（リンク修正・LF 統一） / `.gitignore` / テンプレート / `.agents/projects.md` 整合監査合格
 - [ ] `REQ-OPS-007`（[06](./06_data_operations_security.md#req-ops-007)）: Phase 0 `tools/` 横断検証・`handoff_*.md`＋登録済み `CAL-*` TBD 許可・3 点ロック＆`RS-1`/`CI-1`/`RS-2` 段階有効化・LF 統一・AI サーキットブレーカー・CI グリーン確認
@@ -63,7 +63,7 @@
 
 ## Conditional Must / Should（条件発火または任意拡張ゲート；単独 `could` 要件は 0 件）
 
-- [ ] `REQ-RES-004`（`conditional_must` / [05](./05_runtime_and_compute.md#req-res-004)）: 境界 3-b 任意クラウドバースト時に Unlock 4/4（最短 TTL 自動 `destroy` 実動作スモークテスト含む）・一次防波堤（プリペイド/ハード上限/デッドマン TTL）＋二次安全弁（ソフトドレイン／ハード即時 `destroy`）・巻き戻り防止・統一停止式（`!isfinite` 即時停止含む）検証合格（単機完走時は正当スキップ記録）
+- [ ] `REQ-RES-004`（`conditional_must` / [05](./05_runtime_and_compute.md#req-res-004)）: 境界 3-b 任意クラウドバースト時に Unlock 4/4（最短 TTL スモーク含む）・3 層防御（第 1 層プリペイド/ハード上限/スライディングリース＆絶対デッドマン TTL・第 2 層 `grace_usd` 等 $T_{\min}$ Fail Fast／`>=` ソフトドレイン／ハード即時 `destroy`／全一時停止経路 `cloud_pause_destroy_ttl_minutes` 連動／有界 $T_{\text{flush}}$・第 3 層 Young/Daly 外部同期＆バックプレッシャ／保守上界加算による巻き戻り防止）・統一停止式（`!isfinite` 即時停止）＆再開プリフライト検証合格（単機完走時は正当スキップ記録）
 - [ ] `REQ-SCP-008`（`should` / [01](./01_scope_and_roadmap.md#req-scp-008)）: 論文公開パッケージ生成・秘密スクラブ・再現スクリプト通し実行合格
 - [ ] `REQ-DAT-002`（`should` / [06](./06_data_operations_security.md#req-dat-002)）: 想定上限ダミーデータでのオフラインカタログ p95 `2.0 秒` 以内照会テスト合格
-- [ ] `REQ-OPS-005`（`should`［クラウドバースト時は `conditional_must`］ / [06](./06_data_operations_security.md#req-ops-005)）: 外部 Webhook 通知・非ブロッキング・429 バックオフ・秘密分離・日次サマリテスト合格
+- [ ] `REQ-OPS-005`（`should`［クラウドバースト時は `conditional_must`］ / [06](./06_data_operations_security.md#req-ops-005)）: 外部 Webhook 通知・非ブロッキング・429 バックオフ・秘密分離・一時停止→TTL 超過 `destroy` 非抑止・日次サマリテスト合格

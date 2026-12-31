@@ -6,12 +6,12 @@
 
 ### CAL-001
 
-- **target_req**: `REQ-DOM-005`, `REQ-DOM-006`, `REQ-PHY-002`, `REQ-PHY-004`, `REQ-PHY-005`
-- **updated_at**: `2026-12-31T03:50:00Z`
+- **target_req**: `REQ-SCP-001`, `REQ-DOM-005`, `REQ-DOM-006`, `REQ-PHY-002`, `REQ-PHY-004`, `REQ-PHY-005`
+- **updated_at**: `2026-12-31T13:00:00Z`
 - **what_tbd**: (a) 入力摂動ベクトル $\boldsymbol{\sigma}_{\text{input}}$（初速 $v_0$・経路角 $\gamma_0$・姿勢角 $\theta_0$・スプリングバック平均開き角オフセット＋折り左右非対称性分散 $\sigma_{\text{asym}}$、公称 $\gamma_0, \theta_0$、および確定 5 点初速グリッド＋重み $w_k$）、(b) 出力ノイズフロア $\sigma_{t,\text{floor}}$ `[s]`。
 - **locked_contract**: 速度別 $\text{CVaR}_{10}$ 重み付き平均（RQMC $N=128$, 有限周期 CRN, $\pm 3\sigma$）、出力空間打ち切り則、iPad 第 10 世代側面 4K 60fps 背面カメラ撮影＋Python 側 2 次 OLS（実 PTS 差分基準・`7 <= n <= 13` 採用・`4 <= n <= 6` 除外）契約、境界 1〜2 は仮設定隔離。
 - **why_deferred**: 会場・投射者・紙ロットに強く依存する実測値のため。実機ゼロでのシステム構築を阻害せず、本探索前（境界 3-a）で正確に確定するため。
-- **calibration_method**: 境界 3-a で定番 6 機体の厳密本計測（24h 室内静置・各 8〜10 機×3〜4 有効投射）を iPad 第 10 世代側面 4K 60fps CFR で撮影し、(1) `mivio` 滞空時間ログから $\sigma_{t,\text{floor}}$、(2) `mivio` 生座標＋PTS から Python 側 2 次 OLS で $v_0, \gamma_0, \theta_0$ 分布および確定 5 点初速グリッド・重み $w_k$、(3) トリム後検品寸法表（`REQ-PRT-002`）からスプリングバック平均角＋非対称分散を算出確定する（境界 2 の `smoke_only` 実測値は混入禁止）。
+- **calibration_method**: 境界 3-a で定番 6 機体の厳密本計測（24h 室内静置・各 8〜10 機×3〜4 有効投射）を iPad 第 10 世代側面 4K 60fps CFR で撮影し、(1) `mivio` 滞空時間ログから $\sigma_{t,\text{floor}}$、(2) `mivio` 生座標＋PTS から Python 側 2 次 OLS で $v_0, \gamma_0, \theta_0$ 分布および確定 5 点初速グリッド・重み $w_k$、(3) トリム後検品寸法表（`REQ-PRT-002`）からスプリングバック平均角＋非対称分散を算出確定する（境界 2 の `smoke_only` 実測値は混入禁止；逆推定パラメータは `REQ-PHY-005` に従い切片込み総自由パラメータ $k_{\text{fit}} \le 2$ および 6-fold リークなし LOAO 検証・条件数検査を必須とする）。
 - **freeze_timing**: 境界 3-a 完了・物理ベースライン凍結時（`cal_set_hash` 確定）
 
 ### CAL-002

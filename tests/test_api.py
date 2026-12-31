@@ -317,3 +317,10 @@ def test_get_paginated_handles_case_insensitive_link_header() -> None:
     p2 = FakeResponse(json.dumps([{"id": 2}]).encode())
     client = GitHubClient("tok", opener=FakeOpener([p1, p2]))
     assert client.get_paginated("/p") == [{"id": 1}, {"id": 2}]
+
+
+def test_get_paginated_rejects_bool_max_items() -> None:
+    client = GitHubClient("tok", opener=FakeOpener([]))
+    for bad_max_items in (True, False):
+        with pytest.raises(ValueError, match="max_items"):
+            client.get_paginated("/p", max_items=bad_max_items)

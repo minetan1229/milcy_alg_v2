@@ -25,8 +25,8 @@
   - 境界 3-c 開始前に比較ペア（主比較は設計 ID 固定の $m = 1$ 推奨）・ファミリーサイズ $m$・最小実用効果（$+10\%$ または $+0.5\text{ s}$ の大きい方）・Hodges-Lehmann 95% CI 判定ルールを [handoff_experiment_protocol.md](./handoff_experiment_protocol.md) の事前登録凍結節へ確定登録する。
   - 検出力不足時の機体数追加（適応的 $n$）は **効果量を参照しない盲検のプール分散再推定（Blinded SSR）のみ** に限定し、計測開始前に $\delta^2/4$ バイアスを考慮した分散推定式・中間参照 1 回（例: 計画 $n$ の 50% 時点）・固定 $\alpha$ と目標効果量 $\delta$・個人実施可能な上限 $n_{\max}$ を事前登録したうえで、境界 3-a 実測分散で Power $\ge 0.80$ を確認する。
   - 未達時は基準を緩和せず、第 1 貢献＋ネガティブ結果報告、または `REQ-PHY-005` に基づく物理改訂を行う。
-- **how_verify**: Analysis: 事前登録プロトコル（Blinded SSR 細則・$n_{\max}$ 含む）と一致する `specimen_id` 単位検定レポート（タイ補正付き $p$ 値・Hodges-Lehmann 95% CI・検出力算出・副次 LMM 結果）で合格判定する。
-- **updated_at**: `2026-12-29T08:00:00Z`
+- **how_verify**: Analysis: 事前登録プロトコル（Blinded SSR 細則・$n_{\max}$ 含む）と一致する `specimen_id` 単位検定レポート（タイ補正付き両側 Holm-Bonferroni 補正後 $p < 0.05$ かつ方向性 $\Delta_{\text{HL}} > 0$［探索優勝機 $-$ スカイキング］・Hodges-Lehmann 95% CI・検出力算出・副次 LMM 結果）で合格判定する。
+- **updated_at**: `2026-12-31T12:47:11Z`
 
 ### REQ-SCP-003
 

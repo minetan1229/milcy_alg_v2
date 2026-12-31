@@ -78,8 +78,8 @@
   - **(a) 同機種・同精度・同一シード**: 同一ビルド条件の単一ステップ／非カオス基準軌道回帰はビット完全一致（または `<= 4 ULP`；`ulp(m)` は対象精度の IEEE 754 ULP として $m = \max(|a|, |b|)$ で定義し、FP64 は `math.ulp(m)`、FP32 は binary32 の `ulp_f32(m)` を正本とする（有限非最大域 $m < \text{max\_float}$ で上位隣接間隔 `nextafter(m, +inf) - m`［$m = \pm 0.0$ は最小正非正規化数：FP32 $2^{-149}$・FP64 $2^{-1074}$］、最大有限値 $m = \text{max\_float}$ では下位隣接間隔 `m - nextafter(m, 0)`［`np.spacing(FLT_MAX)` / `np.spacing(DBL_MAX)` の `inf` 返却を回避］；$a, b$ 非有限時は即 FAIL））を基本とし、明示的なコンパイラ・アルゴリズム変更時のみ単一ステップ／非カオス基準軌道で FP32 相対誤差 $\le 10^{-4}$（FP64 $\le 10^{-6}$）かつ全軌道滞空時間の $\text{CVaR}_{10}$ 差 $\le \max(0.02\text{ s}, 0.01 \lvert\text{ref}\rvert)$ を許容する。
   - **(b) 異機種 GPU（例：ローカル vs クラウド）・同一乱数系列（CRN）**: 低・中・高滞空レジームおよび失速近傍エリート候補の 4 層を網羅する層別抽出（各層最小 $n_h \ge 16$・全体最小 $n \ge 64$ 設計）の機体設計を標本単位とし、各設計の許容幅 $\Delta_i = \max(0.05\text{ s}, 0.02 \lvert\text{ref}_i\rvert)$ で正規化した無次元差 $r_i = d_i / \Delta_i$ に対する同等性区間 $[-1, +1]$ の対応のある（paired）TOST（物理的同等性ゲート：各片側 $\alpha = 0.05$［90% 両側 CI］、$\sigma_r$ 検出力 80% 確認；完全一致等で差分分散ゼロ時は $|\bar{r}| < 1$ で合格判定）に加え、数値一致監視（最大絶対差・レジーム別バイアス・順位相関 Spearman $\rho$ / Kendall $\tau$）を物理的同等性判定と分離して並列監視する。
   - **(c) 別シード独立比較**: $\text{CVaR}_{10}$ 許容差または対応なし TOST。Wasserstein 距離は物理単位の参考記録（非ゲート）として併記する。
-- **how_verify**: Test: 基準軌道誤差テスト（同一ビルド bit-exact/`<= 4 ULP`［対象精度ごとの `ulp(max(|a|,|b|))`（FP64: `math.ulp`、FP32: binary32 `ulp_f32`）基準］・FP32/FP64）、シード空間分離テスト、$\text{CVaR}_{10}$ 許容差テスト、および paired/unpaired TOST レポートで確認する。
-- **updated_at**: `2026-12-31T02:10:00Z`
+- **how_verify**: Test: 基準軌道誤差テスト（同一ビルド bit-exact/`<= 4 ULP`［対象精度ごとの `ulp(max(|a|,|b|))`（FP64: `math.ulp`、FP32: binary32 `ulp_f32`）基準］・FP32/FP64）、シード空間分離テスト、$\text{CVaR}_{10}$ 許容差テスト、および paired TOST レポート（4 層層別抽出［各層 $n_h \ge 16$・全体 $n \ge 64$］・無次元差 $r_i = d_i / \Delta_i$ の同等性区間 $[-1, +1]$ 90% 両側 CI・差分分散ゼロ時 $|\bar{r}| < 1$ 合格判定・数値一致並列監視）および unpaired TOST レポートで確認する。
+- **updated_at**: `2026-12-31T12:49:00Z`
 
 ### REQ-RES-006
 

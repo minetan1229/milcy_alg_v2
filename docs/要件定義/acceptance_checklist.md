@@ -6,7 +6,7 @@
 
 ## Phase 0 移行チェックリスト（52 ID 外の 1 回限りセットアップゲート）
 
-- [ ] 人間承認による現行 `AGENTS.md` の 1 回修復（存在しない `.agents/projects.md` 参照の整合・未記入実行コマンドプレースホルダの確定）
+- [ ] 人間承認による `AGENTS.md` の CRLF→LF 統一（`.agents/projects.md` 新設および `AGENTS.md` の参照・コマンド整合は整備済み）
 - [ ] 単一検証エントリポイント（`tools/`）、3 点編集ロック（空疎通）、物理単方向依存検査（違反サンプル FAIL 確認）、はりぼて禁止検査、および軽量ネガティブテスト骨格の稼働確認
 
 ## Must（第 1 論文提出の必須ゲート）
@@ -34,7 +34,7 @@
 - [ ] `REQ-EXP-002`（[04](./04_experiment_and_print.md#req-exp-002)）: 境界 2/3 反復試行数・別枠トリム最大 3 投・本計測 8 投上限・相対引退・早期引退データ保持＆補填ログ監査合格
 - [ ] `REQ-EXP-003`（[04](./04_experiment_and_print.md#req-exp-003)）: 境界 3 の 24h 静置・セッション 10 分静置・温湿度記録・同一ブロック割付・`imbalanced_block` 隔離・直線折りトリム制限確認
 - [ ] `REQ-EXP-004`（[04](./04_experiment_and_print.md#req-exp-004)）: 無効試行欠番ゼロ・`0.2 s` ブラインド `bad_release`・`slate_alias` 一意 1 対 1 写像表＆ハッシュ照合確認
-- [ ] `REQ-EXP-005`（[04](./04_experiment_and_print.md#req-exp-005)）: iPad 2 台＋DC フリッカーレス照明運用（1 台目背面 4K 60fps CFR・AF/AWB/EIS OFF・PTS `±1 ms`・視覚クラップ開始/終了同期・$\le 0.034\text{ s}$ 再ラベリング・2 台目欠損時画角外ブロック隔離）確認
+- [ ] `REQ-EXP-005`（[04](./04_experiment_and_print.md#req-exp-005)）: iPad 2 台＋DC フリッカーレス照明運用（1 台目背面 60fps 以上 CFR［標準 4K 60fps、切替時は 1080p 120fps / 外部 CFR カメラ可］・AF/AWB/EIS OFF・PTS 許容幅［暫定 `±1 ms`、境界 1 確定］・視覚クラップ開始/終了同期・$\le 0.034\text{ s}$ 再ラベリング・2 台目欠損時画角外ブロック隔離）確認
 - [ ] `REQ-EXP-006`（[04](./04_experiment_and_print.md#req-exp-006)）: 白 A4 紙片 1 クリップ `mivio` 疎通（`schema_version` Fail Fast）・Python 2 次 OLS 4 区分（`+y_img = -Z_D` 写像・`scale_px_per_m > 0`・`ols_low_dof_warning`・`n>=14` 窓＋`0 <= frame_idx - t0_idx <= 12` 切り出し＆切り出し後 $\Delta t_{\text{ols}}$ 再検証）＆異常 6 パターン隔離合格
 - [ ] `REQ-PRT-001`（[04](./04_experiment_and_print.md#req-prt-001)）: 探索機・定番 6 機体の A4 100% 実寸 PDF 印刷パック（スケール実測 $\le 0.5\text{ mm}$）検品合格
 - [ ] `REQ-PRT-002`（[04](./04_experiment_and_print.md#req-prt-002)）: 一意手順書・検品寸法表同梱確認（ブラウザ 3D ビューアは `could` のため任意）
@@ -54,7 +54,7 @@
 - [ ] `REQ-OPS-003`（[06](./06_data_operations_security.md#req-ops-003)）: 異常 3 レーン・`L/D > 25` ハード自動棄却・`max(robust_upper, 1.25×実機最高値)`・`MAD == 0` フォールバック・直近 200 評価 $\sigma = 0$（`degenerate_constant_output`）自動停止・ローカル停止＆クラウド異常親凍結→TTL 超過 `destroy` 合格
 - [ ] `REQ-OPS-004`（[06](./06_data_operations_security.md#req-ops-004)）: RPO 3 階層復旧・エラー種別分離・2 段階全滅ガード（非重複 200 評価 2 連続窓 `>= 191/200`）・窓リセット再開テスト合格
 - [ ] `REQ-SEC-001`（[06](./06_data_operations_security.md#req-sec-001)）: ISO8601 UTC・論理クロック順序保証・クラウド暗号化通信・資格情報分離テスト合格
-- [ ] `REQ-OPS-006`（[06](./06_data_operations_security.md#req-ops-006)）: `README.md` / `CONTRIBUTING.md`（リンク修正・LF 統一） / `.gitignore` / テンプレート / `.agents/projects.md` 整合監査合格
+- [ ] `REQ-OPS-006`（[06](./06_data_operations_security.md#req-ops-006)）: `README.md` / `CONTRIBUTING.md`（整備済み・LF 統一維持） / `.gitignore` / テンプレート / `.agents/projects.md` 整合監査合格
 - [ ] `REQ-OPS-007`（[06](./06_data_operations_security.md#req-ops-007)）: Phase 0 `tools/` 横断検証・`handoff_*.md`＋登録済み `CAL-*` TBD 許可・3 点ロック＆`RS-1`/`CI-1`/`RS-2` 段階有効化・LF 統一・AI サーキットブレーカー・CI グリーン確認
 - [ ] `CAL-001`（[CAL](./calibration_parameters.md#cal-001)）: 境界 3-a 実測による入力摂動・5 点初速グリッド・$\sigma_{t,\text{floor}}$ 確定および `cal_set_hash` 凍結完了
 - [ ] `CAL-002`（[CAL](./calibration_parameters.md#cal-002)）: 境界 3-a 実測および基準ランによる絶対滞空時間目標値の確定記録完了

@@ -63,7 +63,7 @@
 - **what**: **高度探索手法の段階導入ゲートと 2 系統予算カウンタ** を設定する。MCTS および軽量サロゲートは初期スコープから除外する。
   - 評価粒度は **(i) 候補バッチ評価カウンタ `eval_total_global` / `eval_total_cloud`**（1 候補機体のバッチ物理評価カーネル呼出 1 回；未使用シード再検証・CRN 更新再評価・Gate B/NaN/Inf/異常棄却を含む）、**(ii) 軌道換算カウンタ `trajectory_equiv_count`**（実際に積分した速度×RQMC 軌道数累計）、**(iii) GPU 実稼働時間 `gpu_wall_hours`** の 3 指標を分離記録し、資源上限判定は正規化上限の論理和（いずれか到達で上限）として `REQ-RES-004`・`CAL-002` と 1 対 1 整合させる。
   - **(a) 通算資源上限カウンタ**（`eval_total_global`・`eval_total_cloud`［`eval_total_global` に包含］・`trajectory_equiv_count`・`gpu_wall_hours`：境界 1〜3 通算・リセット不可）と **(b) 同一 `(physics_version, cal_set_hash)` 内停滞判定カウンタ**（`eval_since_cal_reset`：全試行カウント、物理/校正更新時リセット）を分離して可搬データルートへ永続化する。
-  - 高度手法の導入検討解禁条件は、**現 `(physics_version, cal_set_hash)` が境界 3-a の物理適合（MVP）を通過済み、かつ通算資源上限未達であり、`(eval_since_cal_reset >= 100,000 AND CAL-002 未達) OR (eval_since_cal_reset >= 25,000 AND 同一 crn_epoch_id 内のローリング窓［窓幅 `clamp(0.25 * n_eval_in_epoch, W_min, 10_000)`、`W_min` 具体値は [handoff_basic_design.md](./handoff_basic_design.md) へ委譲、エポック切替時リセット］での主目的改善幅 < max(0.01 × 現最良主目的, σ_t,floor))` を満たした場合のみ** とする（同一単位 `[s]` で比較）。
+  - 高度手法の導入検討解禁条件は、**現 `(physics_version, cal_set_hash)` が境界 3-a の物理適合（MVP）を通過済み、かつ通算資源上限未達であり、`(eval_since_cal_reset >= 100,000 AND CAL-002 未達) OR (eval_since_cal_reset >= 25,000 AND 同一 crn_epoch_id 内のローリング窓［窓幅 `clamp(0.25 * n_eval_in_epoch, W_min, 10_000)`、`W_min` 具体値は [handoff_basic_design.md](./handoff_basic_design.md) へ委譲、エポック切替時リセット］での主目的改善幅 < max(0.01 × 現最良主目的, σ_t,floor))` を満たした場合のみ** とする（同一単位 `[s]` で比較；`100,000` / `25,000` は暫定値・根拠未確定とし、境界 3-a ベンチマーク実測による `eval_cap_global` 確定時に整合再確定）。
 - **how_verify**: Analysis: 永続化された分離評価カウンタ・同一 `crn_epoch_id` ローリング窓収束曲線・`CAL-002` 照合ログで論理式充足と同一単位比較を確認する。
 - **updated_at**: `2026-12-29T14:00:00Z`
 

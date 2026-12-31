@@ -167,23 +167,30 @@ def build_authenticated_git_env(
 
 
 def _get_remote_url(
-    remote: str, *, runner: GitRunner, timeout: float = DEFAULT_GIT_TIMEOUT_SECONDS
+    remote: str,
+    *,
+    runner: GitRunner,
+    timeout: float = DEFAULT_GIT_TIMEOUT_SECONDS,
+    token: str = "",
 ) -> str:
     _validate_remote_name(remote)
     env = dict(os.environ)
     env["GIT_TERMINAL_PROMPT"] = "0"
     result = runner(["remote", "get-url", "--", remote], env=env, timeout=timeout)
     if result.returncode != 0:
-        raise GitOpsError(
-            f"Failed to read remote '{remote}' URL: {_truncate_and_mask(result.stderr)}"
-        )
+        masked = _truncate_and_mask(result.stderr, token)
+        raise GitOpsError(f"Failed to read remote '{remote}' URL: {masked}")
     return result.stdout.strip()
 
 
 def _require_https_github_remote(
-    remote: str, *, runner: GitRunner, timeout: float = DEFAULT_GIT_TIMEOUT_SECONDS
+    remote: str,
+    *,
+    runner: GitRunner,
+    timeout: float = DEFAULT_GIT_TIMEOUT_SECONDS,
+    token: str = "",
 ) -> None:
-    remote_url = _get_remote_url(remote, runner=runner, timeout=timeout)
+    remote_url = _get_remote_url(remote, runner=runner, timeout=timeout, token=token)
     parsed = urllib.parse.urlsplit(remote_url)
     if (
         parsed.scheme.lower() != "https"
@@ -234,7 +241,9 @@ def push_branch(
     _validate_timeout(timeout)
     active_runner = _default_runner if runner is None else runner
     _validate_remote_name(remote)
-    _require_https_github_remote(remote, runner=active_runner, timeout=timeout)
+    _require_https_github_remote(
+        remote, runner=active_runner, timeout=timeout, token=token
+    )
     target = (
         get_current_branch(runner=active_runner, timeout=timeout)
         if branch is None
@@ -267,7 +276,9 @@ def fetch_remote(
     _validate_timeout(timeout)
     active_runner = _default_runner if runner is None else runner
     _validate_remote_name(remote)
-    _require_https_github_remote(remote, runner=active_runner, timeout=timeout)
+    _require_https_github_remote(
+        remote, runner=active_runner, timeout=timeout, token=token
+    )
 
     args = ["fetch", "--", remote]
     if refspec is not None:

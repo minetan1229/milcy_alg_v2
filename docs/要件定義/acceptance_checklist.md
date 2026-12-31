@@ -1,13 +1,13 @@
-# Stage 1 完了受入チェックリスト（全 49 要件＋3 CAL 100% 網羅）
+# Stage 1 完了受入チェックリスト（全 50 要件＋3 CAL 100% 網羅）
 
 上位目次: [main.md](./main.md) / 追跡: [traceability_matrix.md](./traceability_matrix.md) / 校正項目: [calibration_parameters.md](./calibration_parameters.md)
 
 各チェック項目の詳細仕様・合格基準は対応する規範要件ファイル（`01`〜`06`）および [calibration_parameters.md](./calibration_parameters.md) を単一正本（DRY）とする。
 
-## Phase 0 移行チェックリスト（52 ID 外の 1 回限りセットアップゲート）
+## Phase 0 移行チェックリスト（53 ID 外の 1 回限りセットアップゲート）
 
 - [ ] 人間承認による現行 `AGENTS.md` の 1 回修復（存在しない `.agents/projects.md` 参照の整合・未記入実行コマンドプレースホルダの確定）
-- [ ] 単一検証エントリポイント（`tools/`）、3 点編集ロック（空疎通）、物理単方向依存検査（違反サンプル FAIL 確認）、はりぼて禁止検査、および軽量ネガティブテスト骨格の稼働確認
+- [ ] 単一検証エントリポイント（`tools/`）、3 点編集ロック（空疎通）、物理単方向依存検査（違反サンプル FAIL 確認）、はりぼて禁止検査、軽量ネガティブテスト骨格、および `REQ-OPS-008` 多層封じ込めハーネス（Trusted Base 改ざん検知・Phase 0 必須故障シナリオ 6 系統＋正常系偽陽性 0 件）の本流着手前稼働確認
 
 ## Must（第 1 論文提出の必須ゲート）
 
@@ -56,6 +56,7 @@
 - [ ] `REQ-SEC-001`（[06](./06_data_operations_security.md#req-sec-001)）: ISO8601 UTC・論理クロック順序保証・クラウド暗号化通信・資格情報分離テスト合格
 - [ ] `REQ-OPS-006`（[06](./06_data_operations_security.md#req-ops-006)）: `README.md` / `CONTRIBUTING.md`（リンク修正・LF 統一） / `.gitignore` / テンプレート / `.agents/projects.md` 整合監査合格
 - [ ] `REQ-OPS-007`（[06](./06_data_operations_security.md#req-ops-007)）: Phase 0 `tools/` 横断検証・`handoff_*.md`＋登録済み `CAL-*` TBD 許可・3 点ロック＆`RS-1`/`CI-1`/`RS-2` 段階有効化・LF 統一・AI サーキットブレーカー・CI グリーン確認
+- [ ] `REQ-OPS-008`（[06](./06_data_operations_security.md#req-ops-008)）: Phase 0 多層封じ込めハーネス（主体非依存 Layer 1〜4・Trusted Base 自己改ざん耐性・隔離故障注入 6 系統＋正常系偽陽性 0 件・本流着手前マージ禁止ゲート）稼働合格
 - [ ] `CAL-001`（[CAL](./calibration_parameters.md#cal-001)）: 境界 3-a 実測による入力摂動・5 点初速グリッド・$\sigma_{t,\text{floor}}$ 確定および `cal_set_hash` 凍結完了
 - [ ] `CAL-002`（[CAL](./calibration_parameters.md#cal-002)）: 境界 3-a 実測および基準ランによる絶対滞空時間目標値の確定記録完了
 - [ ] `CAL-003`（[CAL](./calibration_parameters.md#cal-003)）: 境界 3-a / 3-c 実測 $\text{SE}_{\text{real}}$ および RQMC $R \ge 8$ の $\text{SE}_{\text{sim}}$ 自動算出・生ログ紐づけ完了

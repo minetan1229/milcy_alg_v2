@@ -54,9 +54,9 @@
   - **(1) 単一ライター原則**: 同一 `run_id` への同時書き込みを禁止し、チェックポイント受け渡しによる非同時引き継ぎのみとする。
   - **(2) 論理 ID シード決定論性**: ホスト・GPU・実行順に依存しない論理 ID シード（シード値記録必須）。
   - **(3) 追記専用チャンク形式**: `chunk_id` / `parent_run_id` / `schema_version` / `physics_version` / `cal_set_hash` / `phase_tag`（`provisional` / `smoke_checked` / `calibrated`） / `sha256` 冪等キーを必須付与する。
-  - **(4) 3 点一致検証ゲート**: 再開時は起動前にローカル dry-run で **`schema_version`・`physics_version`・`cal_set_hash`** の 3 点一致を検証し、不一致時または `calibrated` 以外のクラウド投入は即時拒否する。
+  - **(4) 3 点一致検証ゲート（実行中ランの引き継ぎ再開対象）**: 実行中ランのチェックポイント引き継ぎ再開時は、起動前にローカル dry-run で **`schema_version`・`physics_version`・`cal_set_hash`** の 3 点一致を検証し、不一致時または `calibrated` 以外のクラウド投入は即時拒否する（過去の永久追記専用ログに対する `schema_version` 改訂時の非破壊読込境界は `REQ-DAT-004` に従う）。
 - **how_verify**: Test: 1 台単独通し実行、チェックポイント引き継ぎ再開テスト、および 3 点不一致／`provisional` 投入の即時拒否テストで確認する。
-- **updated_at**: `2026-12-27T17:30:00Z`
+- **updated_at**: `2026-12-31T13:15:00Z`
 
 ### REQ-RES-004
 

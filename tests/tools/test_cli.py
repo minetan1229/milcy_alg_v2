@@ -1,3 +1,7 @@
+"""tools/pr_ops.py CLI エントリポイントの動作および境界値テスト。
+直接起動・例外時の秘密マスク・標準入力読込・部分成功時の出力契約を検証する。
+"""
+
 from __future__ import annotations
 
 import io

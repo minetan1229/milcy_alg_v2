@@ -56,7 +56,11 @@ def test_cli_body_file_stdin_and_file(
 
     def _fake_comment(client: Any, repo: str, pr: int, body: str) -> dict[str, Any]:
         captured_bodies.append(body)
-        return {"id": 1, "html_url": "https://github.com/o/r/pull/1", "created_at": "Z"}
+        return {
+            "id": 1,
+            "html_url": "https://github.com/o/r/pull/1",
+            "created_at": "2026-12-30T00:00:00Z",
+        }
 
     monkeypatch.setattr(pr_ops, "comment_pr", _fake_comment)
     monkeypatch.setattr(sys, "stdin", io.StringIO("from stdin"))
@@ -125,7 +129,7 @@ def test_cli_close_partial_success_and_invalid_timeout(
         return {
             "id": 77,
             "html_url": "https://github.com/o/r/pull/3#c77",
-            "created_at": "Z",
+            "created_at": "2026-12-30T00:00:00Z",
         }
 
     def _fail_close(*args: Any, **kwargs: Any) -> dict[str, Any]:

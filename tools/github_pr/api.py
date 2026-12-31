@@ -253,7 +253,7 @@ class GitHubClient:
         limit = self._max_pages if max_pages is None else max_pages
         if isinstance(limit, bool) or limit < 1:
             raise ValueError("max_pages must be >= 1.")
-        if max_items is not None and max_items < 1:
+        if max_items is not None and (isinstance(max_items, bool) or max_items < 1):
             raise ValueError("max_items must be >= 1.")
         merged_params: dict[str, str | int] = {"per_page": DEFAULT_PER_PAGE}
         if params:

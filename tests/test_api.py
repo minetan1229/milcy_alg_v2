@@ -289,3 +289,10 @@ def test_get_paginated_validates_max_pages() -> None:
         with pytest.raises(ValueError, match="max_pages"):
             client.get_paginated("/p", max_pages=bad_pages)
     assert opener.requests == []
+
+
+def test_get_paginated_rejects_bool_max_items() -> None:
+    client = GitHubClient("tok", opener=FakeOpener([]))
+    for bad_max_items in (True, False):
+        with pytest.raises(ValueError, match="max_items"):
+            client.get_paginated("/p", max_items=bad_max_items)

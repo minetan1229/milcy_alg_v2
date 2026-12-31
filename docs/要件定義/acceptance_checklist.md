@@ -47,7 +47,7 @@
 - [ ] `REQ-RES-006`（[05](./05_runtime_and_compute.md#req-res-006)）: RTO 計測合格（クラッシュ再開 $\le 5\text{ 分}$・別端末軽量コピー再開 $\le 30\text{ 分}$）
 - [ ] `REQ-DAT-001`（[06](./06_data_operations_security.md#req-dat-001)）: 可搬データルート・4 領域隔離・全パス要素リンク非追従拒否・二層マニフェスト・相対パス 120 文字以内・別 OS 再開合格
 - [ ] `REQ-DAT-003`（[06](./06_data_operations_security.md#req-dat-003)）: 不変 ID 階層・12+1 Crockford Base32＋Damm 準群（order 32）単一誤記 100%・隣接入替 100%・正規化順・衝突 0 件テスト合格
-- [ ] `REQ-DAT-004`（[06](./06_data_operations_security.md#req-dat-004)）: 永久追記専用（`slate_alias` 写像表・`holdout_final` 含む）保護テストおよび退避検証済み動画安全削除テスト合格
+- [ ] `REQ-DAT-004`（[06](./06_data_operations_security.md#req-dat-004)）: 永久追記専用（`slate_alias` 写像表・`holdout_final` 既登録保護および改訂後新世代追記を含む）保護テストおよび退避検証済み動画安全削除テスト合格
 - [ ] `REQ-DAT-005`（[06](./06_data_operations_security.md#req-dat-005)）: PC 外 2 世代バックアップ・RPO 3 階層・iPad 退避・写像表複製・週次ハッシュ照合・月次復元テスト記録確認
 - [ ] `REQ-OPS-001`（[06](./06_data_operations_security.md#req-ops-001)）: ユーザー操作 9 種 CLI 結合テスト・ドライラン非汚染・終了コード 3 区分テスト合格
 - [ ] `REQ-OPS-002`（[06](./06_data_operations_security.md#req-ops-002)）: 同時実行制御・危険操作 5 種ガード＆`agent:*` 実行拒否・監査ログ 6 項目（`actor` 識別含む）出力・秘密マスクテスト合格

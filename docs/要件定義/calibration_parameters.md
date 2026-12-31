@@ -17,9 +17,9 @@
 ### CAL-002
 
 - **target_req**: `REQ-SCP-005`, `REQ-PHY-005`
-- **updated_at**: `2026-12-31T02:10:00Z`
+- **updated_at**: `2026-12-31T09:20:00Z`
 - **what_tbd**: MCTS・軽量サロゲート導入判定に併用する「絶対滞空時間の目標値（秒）」。
-- **locked_contract**: 境界 3-a MVP 通過済み・通算資源上限未達（`eval_total_global`・軌道換算 `trajectory_equiv_count`・`gpu_wall_hours` の論理和上限契約は `REQ-SCP-005` / `REQ-RES-004` と同一）を前提とした `25,000` 評価後停滞ルール（同一 `crn_epoch_id` 窓）および `100,000` 評価未達ゲート（境界 1〜2 は未設定/無効）。
+- **locked_contract**: 境界 3-a MVP 通過済み・通算資源上限未達（`eval_total_global`・`eval_total_cloud`［クラウド実行時のみ適用、`eval_total_global` に包含］・軌道換算 `trajectory_equiv_count`・`gpu_wall_hours` の論理和上限契約は `REQ-SCP-005` / `REQ-RES-004` と同一）を前提とした `25,000` 評価後停滞ルール（同一 `crn_epoch_id` 窓）および `100,000` 評価未達ゲート（境界 1〜2 は未設定/無効）。
 - **why_deferred**: 定番 6 機体の実測天井とベースライン凍結版 Stage 1 シミュレータの基準スコアを測る前に秒数を決めると非現実的な目標になるため。
 - **calibration_method**: 境界 3-a の定番 6 機体実測（特にスカイキング（Sky King））およびベースライン凍結版の初期基準ラン結果から現実的な目標秒数を確定記録する。
 - **freeze_timing**: 境界 3-a 完了・境界 3-b 本探索開始前

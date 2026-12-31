@@ -5,7 +5,7 @@
 ### REQ-SCP-001
 
 - **ipa_area**: `n/a`
-- **why**: 旧 `Milcy-algorithm` では Sim-to-Real 距離誤差の 96.5% をピッチングモーメント誤差と付加質量省略が占め、最適化がシミュレータの欠陥を突いたため。また短滞空機での MAPE 過敏化・小標本 $\rho$ の偶然変動・滞空時間単体でのエラーキャンセルを防ぐため。
+- **why**: 旧 `Milcy-algorithm` の不確かさ試算（代表機体 1 機・10 m/s 滑空距離基準、旧リポジトリ `docs/SIM_TO_REAL_UNCERTAINTY_BUDGET.md`）では、シミュレータ側 3 要因（VLM-to-CFD 残差 $C_{m0}$ 77.9%・$C_L/C_D$ 15.9%、付加質量省略 2.7%；内訳は $\sum\Delta D^2$ 基準の小数第 1 位丸め）が RSS 分散寄与の計 96.6%（丸め前合計）を占め、最適化がシミュレータ誤差を突くリスクが顕在化したため。また短滞空機での MAPE 過敏化・小標本 $\rho$ の偶然変動・滞空時間単体でのエラーキャンセルを防ぐため。
 - **what**: **第 1 貢献（主軸・物理基盤確立）** として、A4 無切断・手折り紙飛行機の実機滞空時間を定量予測する最小厳密物理基盤を確立する。
   - 集計単位は「機体×公称投射条件の代表滞空時間（`specimen_id` 算術平均）」に一意化する。
   - 境界 3-a の MVP ゲート（定番 6 機体）は Spearman $\rho \ge 0.80$・MAE $\le 0.45\text{ s}$・対称誤差 $\text{sMAPE}_{100} = \frac{100}{n}\sum \frac{\lvert\hat{T}_i - T_i\rvert}{\max((\lvert\hat{T}_i\rvert + \lvert T_i\rvert)/2,\, T_{\text{floor}})} \le 25\%$ を満たすこと。全誤差指標の算出前に $n \ge 1$・$T_{\text{floor}} > 0$・全要素 `isfinite(T̂_i) && isfinite(T_i) && T_i >= 0 && T̂_i >= 0` を必須とし、違反時は即不合格とする。Spearman $\rho$ は平均順位ベクトル間の Pearson 相関係数（同順位で誤る簡便式禁止）で算出し、`var <= eps`（定数配列含む）または `!isfinite(ρ)` は不合格とする。

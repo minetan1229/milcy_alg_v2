@@ -145,7 +145,7 @@ class GitHubClient:
     ) -> None:
         if not math.isfinite(timeout) or timeout <= 0:
             raise ValueError("timeout must be a finite number > 0.")
-        if max_pages < 1:
+        if isinstance(max_pages, bool) or max_pages < 1:
             raise ValueError("max_pages must be >= 1.")
         self._token = token
         self._api_base = api_base.rstrip("/")
@@ -232,6 +232,8 @@ class GitHubClient:
     ) -> list[dict[str, Any]]:
         """Fetch paginated list items with origin, cycle, page, and item guards."""
         limit = self._max_pages if max_pages is None else max_pages
+        if isinstance(limit, bool) or limit < 1:
+            raise ValueError("max_pages must be >= 1.")
         if max_items is not None and max_items < 1:
             raise ValueError("max_items must be >= 1.")
         merged_params: dict[str, str | int] = {"per_page": DEFAULT_PER_PAGE}

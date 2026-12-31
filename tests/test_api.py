@@ -179,3 +179,14 @@ def test_get_paginated_max_items_stops_early_and_validates_timeout() -> None:
     for bad_timeout in (0.0, -5.0, float("nan"), float("inf")):
         with pytest.raises(ValueError, match="timeout"):
             GitHubClient("tok", timeout=bad_timeout, opener=FakeOpener([]))
+
+
+def test_get_paginated_validates_max_pages() -> None:
+    opener = FakeOpener([])
+    client = GitHubClient("tok", opener=opener)
+    for bad_pages in (0, -1, False, True):
+        with pytest.raises(ValueError, match="max_pages"):
+            GitHubClient("tok", max_pages=bad_pages, opener=opener)
+        with pytest.raises(ValueError, match="max_pages"):
+            client.get_paginated("/p", max_pages=bad_pages)
+    assert opener.requests == []

@@ -27,12 +27,12 @@
 
 - **ipa_area**: `availability`
 - **why**: OS や特定端末に縛られず、日常作業併用と計算専用稼働を任意端末で安全に切り替えられるようにするため。
-- **what**: **OS 非依存の汎用ロールプロファイル** として、特定 OS・端末への固定紐付けを廃止し、すべての端末で共通コード（`psutil`＋`pynvml`/`nvidia-smi` 抽象）により 2 プロファイルを任意選択できること。
+- **what**: **OS 非依存の汎用ロールプロファイル** として、特定 OS・端末への固定紐付けを廃止し、すべての端末で OS 非依存の共通インターフェース（実装例：`psutil`＋`pynvml`/`nvidia-smi` 等［informative］）により CPU/RAM/VRAM/SSD 監視および優先度制御を行い、2 プロファイルを任意選択できること。
   - **(1) `interactive`（日常作業併用・既定）**: OS 低優先度（Win: Below Normal / POSIX: `nice`）＋並列ワーカー上限＋自プロセス RAM/VRAM 最大確保量上限＋空き SSD 警告 `max(30 GB, 総容量 5%)`。
   - **(2) `dedicated`（計算専用）**: 通常優先度＋熱試験確定のワーカー上限＋空き SSD 警告 `max(80 GB, 総容量 5%)`。
   - 稼働中切替は現在チャンク完了後のグレースフル適用とし、再起動・クラッシュ復帰時は端末固有設定の `boot_default_profile`（既定 `interactive`、ヘッドレス専用機のみ明示 opt-in で `dedicated`）へ復帰する。
 - **how_verify**: Test: Windows / Linux 双方で両プロファイルの負荷試験（2 時間以上）・稼働中切替・`boot_default_profile` 再起動復帰テストで確認する。
-- **updated_at**: `2026-12-27T17:30:00Z`
+- **updated_at**: `2026-12-31T13:15:00Z`
 
 ### REQ-RES-002
 

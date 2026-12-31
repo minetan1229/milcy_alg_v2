@@ -289,3 +289,21 @@ def test_get_paginated_validates_max_pages() -> None:
         with pytest.raises(ValueError, match="max_pages"):
             client.get_paginated("/p", max_pages=bad_pages)
     assert opener.requests == []
+
+
+def test_http_error_truncates_and_masks_reason_fallback() -> None:
+    token = "secret_reason_token_987654321"
+    long_reason = ("r" * (_MAX_ERROR_BODY_CHARS - 4)) + token + ("q" * 200)
+    err = urllib.error.HTTPError(
+        "https://api.github.com/repos/o/r",
+        503,
+        long_reason,
+        Message(),
+        io.BytesIO(b""),
+    )
+    with pytest.raises(GitHubApiError) as exc_info:
+        GitHubClient(token, opener=FakeOpener([err])).request_json("GET", "/p")
+    text = str(exc_info.value)
+    assert len(text) <= len("GitHub API HTTP 503: ") + _MAX_ERROR_BODY_CHARS
+    assert "secret_r" not in text
+    assert token not in text

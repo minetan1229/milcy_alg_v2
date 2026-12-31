@@ -55,6 +55,6 @@ python3 tools/pr_ops.py review --pr 7 --event COMMENT --body-file review.md
 ```bash
 ruff check tools tests
 ruff format --check tools tests
-mypy --strict tools
+mypy --strict tools tests
 python3 -m pytest -v
 ```

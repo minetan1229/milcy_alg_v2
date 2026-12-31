@@ -1,7 +1,7 @@
 # 計測開始前 事前登録凍結プロトコル（凍結後に強ロック昇格）
 
-- `normative`: `true`（境界 2・境界 3-a・境界 3-c の各計測開始前における事前登録確定までは `status: pre_freeze` として TBD 記載を許容し、事前登録完了をもって強ロック対象へ昇格する）
-- `status`: `pre_freeze`
+- `normative`: `true`（凍結状態・TBD 許可可否は本書内メタデータの自己申告ではなく Trusted Base 側単一設定［SSOT JSON の凍結状態フラグ］で管理し、各境界の事前登録完了をもって強ロック対象へ昇格する）
+- `status`: `pre_freeze`（参照表示のみ・CI 判定には使用しない）
 - `updated_at`: `2026-12-31T12:45:00Z`
 - 上位目次: [main.md](./main.md) / 現場運用参考手順: [handoff_experiment_protocol.md](./handoff_experiment_protocol.md)
 

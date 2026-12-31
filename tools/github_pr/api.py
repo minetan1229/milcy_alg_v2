@@ -280,7 +280,9 @@ class GitHubClient:
             if max_items is not None and len(items) >= max_items:
                 return items[:max_items]
             pages += 1
-            next_url = _extract_next_url(
-                resp_headers.get("Link") or resp_headers.get("link")
+            link_header = next(
+                (v for k, v in resp_headers.items() if k.lower() == "link" and v),
+                None,
             )
+            next_url = _extract_next_url(link_header)
         return items

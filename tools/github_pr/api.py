@@ -20,6 +20,7 @@ DEFAULT_PER_PAGE = 100
 USER_AGENT = "milcy-alg-v2-pr-ops/1.0"
 _NEXT_LINK_RE = re.compile(r'<([^>]+)>\s*;\s*rel="next"')
 _MAX_ERROR_BODY_CHARS = 400
+_MAX_ERROR_READ_BYTES = 65536
 
 
 class GitHubApiError(RuntimeError):
@@ -92,23 +93,41 @@ def _extract_next_url(link_header: str | None) -> str | None:
 
 
 def _format_http_error(exc: urllib.error.HTTPError, token: str) -> GitHubApiError:
-    raw_body = ""
+    raw_bytes = b""
     try:
-        raw_body = exc.read().decode("utf-8", errors="replace")
+        raw_bytes = exc.read(_MAX_ERROR_READ_BYTES + 1)
     except OSError:
-        raw_body = ""
+        raw_bytes = b""
+    finally:
+        exc.close()
+    oversized = len(raw_bytes) > _MAX_ERROR_READ_BYTES
+    raw_body = (
+        raw_bytes[:_MAX_ERROR_READ_BYTES].decode("utf-8", errors="replace")
+        if raw_bytes
+        else ""
+    )
     detail = ""
     if raw_body:
-        try:
-            parsed = json.loads(raw_body)
-            if isinstance(parsed, dict):
-                msg = str(parsed.get("message", "")).strip()
-                errors = parsed.get("errors")
-                detail = f"{msg} ({errors})" if errors else msg
-            else:
-                detail = raw_body[:_MAX_ERROR_BODY_CHARS]
-        except json.JSONDecodeError:
-            detail = raw_body[:_MAX_ERROR_BODY_CHARS]
+        if oversized:
+            detail = raw_body
+        else:
+            try:
+                parsed = json.loads(raw_body)
+                if isinstance(parsed, dict):
+                    msg = str(parsed.get("message", "")).strip()
+                    errors = parsed.get("errors")
+                    if msg and errors:
+                        detail = f"{msg} ({errors})"
+                    elif errors:
+                        detail = f"({errors})"
+                    else:
+                        detail = msg
+                else:
+                    detail = raw_body
+            except json.JSONDecodeError:
+                detail = raw_body
+    if detail:
+        detail = mask_secrets(detail, token)[:_MAX_ERROR_BODY_CHARS]
 
     headers: dict[str, str] = (
         {k.lower(): v for k, v in exc.headers.items()}
@@ -145,7 +164,7 @@ class GitHubClient:
     ) -> None:
         if not math.isfinite(timeout) or timeout <= 0:
             raise ValueError("timeout must be a finite number > 0.")
-        if max_pages < 1:
+        if isinstance(max_pages, bool) or max_pages < 1:
             raise ValueError("max_pages must be >= 1.")
         self._token = token
         self._api_base = api_base.rstrip("/")
@@ -232,6 +251,8 @@ class GitHubClient:
     ) -> list[dict[str, Any]]:
         """Fetch paginated list items with origin, cycle, page, and item guards."""
         limit = self._max_pages if max_pages is None else max_pages
+        if isinstance(limit, bool) or limit < 1:
+            raise ValueError("max_pages must be >= 1.")
         if max_items is not None and max_items < 1:
             raise ValueError("max_items must be >= 1.")
         merged_params: dict[str, str | int] = {"per_page": DEFAULT_PER_PAGE}

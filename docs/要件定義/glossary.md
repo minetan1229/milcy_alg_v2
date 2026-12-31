@@ -34,12 +34,12 @@
 | $\gamma, \gamma_{\text{desc}}, \theta, \alpha$ | 飛行経路仰角・降下角・ピッチ姿勢角・迎角 | $\gamma$ は上向き正、降下時 $\gamma_{\text{desc}} = -\gamma > 0$、無風・2D 縦運動前提で $\alpha = \theta - \gamma$（有風時は対気経路角 $\gamma_{\text{air}}$） |
 | $q_{\text{dyn}}, q_{\text{dyn,max}}$ vs $q$ | 動圧（最大動圧） vs ピッチ角速度 | $q_{\text{dyn}} = \frac{1}{2}\rho V^2$ `[Pa]` vs $q$ `[rad/s]` |
 | $T_i, \hat{T}_i, T_{\text{obs}}, T_{\text{floor}}$ | 実測/予測滞空時間・分母ゼロ割ガード定数 | `[s]`；$T_{\text{floor}} = 0.05\text{ s}$（`REQ-SCP-001`・`REQ-DOM-006`・`REQ-EXP-002` 分母共通） |
-| $T_{\text{ph}}$ vs $T_{\text{air}}$ | Phugoid 周期 vs 気温 | $T_{\text{ph}}$ `[s]` vs $T_{\text{air}}$ `[K]` または `[°C]` |
+| $T_{\text{ph}}$ vs $T_{\text{air,K}}, T_{\text{air,C}}$ | Phugoid 周期 vs 気温（絶対/摂氏） | $T_{\text{ph}}$ `[s]` vs $T_{\text{air,K}}$ `[K]`・$T_{\text{air,C}}$ `[°C]`（$T_{\text{air,K}} = T_{\text{air,C}} + 273.15$） |
 | $\Delta t_{\text{step}}$ vs $\Delta t_{\text{ols}}$ vs $\Delta T_{\max}$ | 積分刻み vs OLS 計測窓幅 vs 滞空時間差最大値 | `[s]` |
 | $\nu_{\text{air}}$ vs $\boldsymbol{\nu}$ vs $\nu_{\text{eff}}, \nu_{\text{sim}}$ | 空気動粘度 vs 6D 速度ベクトル vs 近似自由度・RQMC 自由度 | $\nu_{\text{air}}$ `[m²/s]` vs $\boldsymbol{\nu} = [\mathbf{v}^T, \boldsymbol{\omega}^T]^T$ vs $\nu_{\text{eff}}$, $\nu_{\text{sim}} = R - 1$ |
 | $L$ vs $L_{\text{wing}}$ | 揚力 vs 片持ち梁代表長 | $L$ `[N]` vs $L_{\text{wing}}$ `[m]` |
 | $h/b$ vs $b_{\text{strip}}, h_{\text{paper}}$ | 地面効果比（対地高さ/翼幅） vs 梁試験片幅・紙厚 | $h/b$ 無次元 vs $b_{\text{strip}}, h_{\text{paper}}$ `[m]` |
-| $\delta_{\text{tip}}$ vs $\delta_L, \delta_R$ | 片持ち梁先端たわみ vs 左右開き角 | $\delta_{\text{tip}}$ `[m]` vs $\delta_L, \delta_R$ `[rad]` |
+| $\delta_{\text{tip}}$ vs $\Gamma_L, \Gamma_R$ vs $\delta_{e,L}, \delta_{e,R}$ | 片持ち梁先端たわみ vs 左右上反角（開き角） vs 左右エレボン舵角 | $\delta_{\text{tip}}$ `[m]` vs $\Gamma_L, \Gamma_R$ `[rad]` vs $\delta_{e,L}, \delta_{e,R}$ `[rad]` |
 | $\mathbf{v}_{\text{rel}}$ | 相対対気速度ベクトル | `[m/s]`（抗力仕事 $\mathbf{v}_{\text{rel}}^T\mathbf{F}_{\text{drag}} \le 0$） |
 | $p_{\text{obs}}, p_{\text{design}}$ | 観測収束次数 vs 積分器設計次数 | $p_{\text{obs}} = \log_2(e(\Delta t)/e(\Delta t/2))$（$L_\infty$ 相対誤差 $e(\Delta t) = \|x(\Delta t)-x_{\text{ref}}\|_\infty/\max(\|x_{\text{ref}}\|_\infty, 1)$、$\log_2$ 前に `isfinite`・非負を必須検査し $\min(e(\Delta t), e(\Delta t/2)) > 10^{-12}$ 域で評価） |
 

@@ -1,10 +1,10 @@
-# Stage 1 完了受入チェックリスト（全 50 要件＋3 CAL 100% 網羅）
+# Stage 1 完了受入チェックリスト（全 51 要件＋3 CAL 100% 網羅）
 
 上位目次: [main.md](./main.md) / 追跡: [traceability_matrix.md](./traceability_matrix.md) / 校正項目: [calibration_parameters.md](./calibration_parameters.md)
 
 各チェック項目の詳細仕様・合格基準は対応する規範要件ファイル（`01`〜`06`）および [calibration_parameters.md](./calibration_parameters.md) を単一正本（DRY）とする。
 
-## Phase 0 移行チェックリスト（53 ID 外の 1 回限りセットアップゲート）
+## Phase 0 移行チェックリスト（54 ID 外の 1 回限りセットアップゲート）
 
 - [ ] 人間承認による現行 `AGENTS.md` の 1 回修復（存在しない `.agents/projects.md` 参照の整合・未記入実行コマンドプレースホルダの確定）
 - [ ] 単一検証エントリポイント（`tools/`）、3 点編集ロック（空疎通）、物理単方向依存検査（違反サンプル FAIL 確認）、はりぼて禁止検査、軽量ネガティブテスト骨格、および `REQ-OPS-008` 多層封じ込めハーネス（Trusted Base 改ざん検知・Phase 0 必須故障シナリオ 6 系統＋正常系偽陽性 0 件）の本流着手前稼働確認
@@ -54,6 +54,7 @@
 - [ ] `REQ-OPS-003`（[06](./06_data_operations_security.md#req-ops-003)）: 異常 3 レーン・`L/D > 25` ハード自動棄却・`max(robust_upper, 1.25×実機最高値)`・`MAD == 0` フォールバック・直近 200 評価 $\sigma = 0$（`degenerate_constant_output`）自動停止・ローカル停止＆クラウド異常親凍結→TTL 超過 `destroy` 合格
 - [ ] `REQ-OPS-004`（[06](./06_data_operations_security.md#req-ops-004)）: RPO 3 階層復旧・エラー種別分離・2 段階全滅ガード（非重複 200 評価 2 連続窓 `>= 191/200`）・窓リセット再開テスト合格
 - [ ] `REQ-SEC-001`（[06](./06_data_operations_security.md#req-sec-001)）: ISO8601 UTC・論理クロック順序保証・クラウド暗号化通信・資格情報分離テスト合格
+- [ ] `REQ-SEC-002`（[06](./06_data_operations_security.md#req-sec-002)）: Dependabot alerts/security updates・段階有効化・Action 40 桁 SHA ピン留め・`cooldown`・3 点ロック整合・自動マージ禁止・`uv.lock` 整合＆`nvidia-*-cu*` 非混入・境界別 3 区分＆物理凍結例外再検証合格
 - [ ] `REQ-OPS-006`（[06](./06_data_operations_security.md#req-ops-006)）: `README.md` / `CONTRIBUTING.md`（リンク修正・LF 統一） / `.gitignore` / テンプレート / `.agents/projects.md` 整合監査合格
 - [ ] `REQ-OPS-007`（[06](./06_data_operations_security.md#req-ops-007)）: Phase 0 `tools/` 横断検証・`handoff_*.md`＋登録済み `CAL-*` TBD 許可・3 点ロック＆`RS-1`/`CI-1`/`RS-2` 段階有効化・LF 統一・AI サーキットブレーカー・CI グリーン確認
 - [ ] `REQ-OPS-008`（[06](./06_data_operations_security.md#req-ops-008)）: Phase 0 多層封じ込めハーネス（主体非依存 Layer 1〜4・Trusted Base 自己改ざん耐性・隔離故障注入 6 系統＋正常系偽陽性 0 件・本流着手前マージ禁止ゲート）稼働合格

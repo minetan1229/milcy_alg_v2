@@ -2,7 +2,7 @@
 
 - `normative`: `false`
 - `status`: `deferred_handover`
-- `updated_at`: `2026-12-31T03:00:00Z`
+- `updated_at`: `2026-12-31T09:30:00Z`
 - 上位目次: [main.md](./main.md)
 
 本書は要件定義書（規範文書）から基本設計詳細を分離退避した非規範メモである。本 PR（要件定義フェーズ）では `docs/基本設計/` に着手せず、基本設計フェーズ開始時に本書の各項目を設計書へ取り込み確定する。
@@ -23,7 +23,7 @@
 - **Gate B 厳密化詳細**（元: `REQ-PHY-001`, `REQ-RES-005`）: FP64 対比の滞空時間誤差上限・順位相関下限の具体数値、不変仕様 `physics_invariants.json` と経験閾値 `gate_tuning_provisional.json` のスキーマ詳細、1 評価レイテンシ目標（ベンチマーク実測後設定）。
 - **$\mu + 3\sigma$ 統計窓およびロバスト統計定数の具体設計**（元: `REQ-OPS-003`）: ウォームアップ 200 評価後の統計窓（全履歴 vs 直近窓長）、最小標本数 $n_{\min}$、`MAD_scaled` 正規換算係数（例: $1.4826$）、トリム率、および $\sigma = 0$ / $\sigma_{\text{trim}} = 0$ 時の最小マージン $\epsilon$ の具体値。
 - **AC 抜去時の長時間ジョブ例外**（元: `REQ-RES-002`）: CFD 等の長時間単体ジョブ安全中断・次回再開例外の具体手順。
-- **3 点編集ロック対象ディレクトリの具体パス**（元: `REQ-OPS-007`）: ①物理カーネル境界、②Gate 基準値・参照ポーラー・校正定数・CI 設定、③`holdout_final`・データ隔離ルールに対応する具体ディレクトリ／パス一覧。
+- **3 点編集ロック対象ディレクトリの具体パス**（元: `REQ-OPS-007`）: ①物理カーネル境界、②Gate 基準値・参照ポーラー・校正定数・CI 設定（`.github/workflows/**`・`.github/dependabot.yml`）・`uv.lock`、③`holdout_final`・データ隔離ルールに対応する具体ディレクトリ／パス一覧。
 - **秘密マスク正規表現単一リスト**（元: `REQ-OPS-002`, `REQ-OPS-005`, `REQ-SEC-001`）: 共通マスク対象パターン一覧と擬似シークレット単体テスト仕様。
 - **PC 外バックアップ冗長構成詳細**（元: `REQ-DAT-005`）: 空間冗長（別媒体 2 箇所）×時間冗長（保持世代数）の具体構成。
 
@@ -42,3 +42,4 @@
 - **Reward Hacking ソフト閾値・CRN 更新周期・クラウド異常親凍結 TTL の具体値**（元: `REQ-DOM-006`, `REQ-OPS-003`, `REQ-RES-004`）: ハード上限 `L/D > 25` 未満のソフト要確認閾値、CRN スクランブルシードの有限更新周期（世代数または評価数）、瞬時 $L/D$ 判定用の最小対気速度/動圧ガード具体値、およびクラウド実行時に異常親昇格凍結後アイドル／未解消状態から自動 `destroy` へ連動する事前定義 TTL。
 - **停滞判定ローリング窓下限 `W_min`・強制 `destroy` 保守上界式**（元: `REQ-SCP-005`, `REQ-RES-004`）: `clamp(0.25 * n_eval_in_epoch, W_min, 10_000)` の `W_min` 具体値、および強制 `destroy` 復旧時の評価カウンタ未反映分保守上界加算式。
 - **多層封じ込めハーネス具体実装・運用目安**（元: `REQ-OPS-008`）: `blast_radius` 単一設定ファイル（`snake_case` キー・正本パス）の具体初期閾値・例外検証条件、`core.hooksPath` による Windows 11 / Linux 共通 POSIX `sh` hook セットアップ手順、Trusted Check / Untrusted Test 物理分離の GitHub Actions 実装詳細、機械可読出力の最小キー（`layer`, `scenario_id`, `status`, `reason_code`）および `DEFERRED_TO_LAYER2` 表現、毎 PR 軽量スモーク vs フル故障注入の対照表、ローカル pre-commit レイテンシ目標（例: 10 秒以内）と CI 実行時間・コスト棚卸し基準、Rulesets 設定ドリフト確認手順（手動チェックまたは `Administration: read` 権限前提の定期監査）、および境界 1〜3 段階有効化時の物理・研究故障注入カタログ詳細。
+- **Dependabot 具体設定・運用手順**（元: `REQ-SEC-002`）: `.github/dependabot.yml` の段階導入構成（`CI-1` で `github-actions`、`uv.lock` 導入時に `uv`）、推奨 `cooldown`（例: `default-days: 7`、`CI-1` 実装時に GitHub 側構文バリデーションを実機確認；`pyproject.toml` にグローバル `[tool.uv] exclude-newer` を常設するとセキュリティ更新 PR が `dependency_file_not_resolvable` で失敗するため非常設とし Dependabot `cooldown` へ一元化［併用時は緊急修正時の一時 `exclude-newer-package` 手動例外手順を必須化］）、通常バージョン更新スケジュール目安（個人開発・3 点ロック承認負荷・Actions 無料枠保全の観点から `monthly` 推奨、セキュリティ更新は即時）、`groups` 設計（`github-actions` 一括グループおよび `ruff`/`mypy`/`pytest` 等 dev ツール minor/patch グループと、数値・ランタイム依存の厳密分離；セキュリティ・メジャー更新は個別 PR）、エコシステム単位 `open-pull-requests-limit` 目安（`github-actions`: `2〜3`、`uv`: `3〜5`；セキュリティ更新は別枠）、サブディレクトリ `requirements*.txt` 混在時の `exclude-paths` 設定、将来 `uv` workspace 採用時の再評価条件（Renovate 等比較）、自動検査実装詳細（`uv lock --check --offline` および `uv.lock` 導入後の `uv run --locked`、`tomllib` による `[[package]].name` の `nvidia-*-cu*` 検出、外部 `uses:` の `@[0-9a-f]{40}`/`@sha256:` 正常・異常系 fixture、Linux CI 単独では検知できない Windows 11 固有 wheel 解決のローカル補完確認）、Dependabot PR 正規承認手順（既定: Environment `Required reviewers`［`Prevent self-review = OFF`・secrets 非依存］；代替の Tag Ruleset 承認署名タグ経路では `Trusted Check` にて実行時点の `origin/master`・`refs/tags/*` を明示 `git fetch`）、依存 3 区分（A/B/C）具体パッケージ分類表、凍結期間中緊急更新のローカル GPU Gate B 実行ログ（対象 SHA・`REQ-RES-005` 環境メタデータ付）PR コメント添付書式、および C++ 変更なし PR での軽量静的検査優先方針（必須チェック名 `verify-ci` 不変）。

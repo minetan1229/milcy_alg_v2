@@ -70,3 +70,10 @@
 - **単機 GPU 排他スロットと実行順**: `REQ-PHY-001`（Gate B）, `REQ-RES-005`, `REQ-RES-001`（2 時間負荷）, `REQ-RES-002`（動的チャンク $B \le 10\text{ s}$・熱保護）, `REQ-RES-004`（ローカル参考ベンチ）, `REQ-OPS-003`, `REQ-DOM-006` は単一 GPU 排他ロック配下（`dedicated` 固定＋熱クールダウン）で実行する。境界 1 結合段の実行順は **① ローカル `provisional` 参考スループット計測 → ② `REQ-RES-002`（動的チャンク確定）→ ③ `REQ-OPS-003`（誤発火校正）→ ④ `REQ-DOM-006`（試行探索・スクランブル間分散実測・FP64 OOS 結合）** とし、境界 3-a ベースライン凍結直後に `calibrated` 条件で再ベンチマークして `Unlock 4/4` ③ の 6 上限を確定する。
 - **Sync-B3a（`boundary_3a` 科学 3 ステップ）**: `Step 1: CAL-001 / CAL-003(SE_real)` → `Sync-B3a (CAL-001 -> REQ-PHY-004)` → `Step 2: REQ-PHY-004 / CAL-003(SE_sim)` → `Step 3: REQ-SCP-001 MVP -> REQ-PHY-005 Phase (2) 凍結 -> CAL-002 & calibrated 再ベンチ` を厳守する。
 - **境界 3-b クラウド解禁順**: `REQ-OPS-005` クラウド緊急アラート疎通 → `REQ-RES-004` 最短 TTL 自動 `destroy` スモークテスト（実発報確認含む）→ 本探索解禁。
+### 4.3 トラック横断 物理・数理・最適化ガードレール（基本設計申し送り）
+
+- **方式 (b) 非保存仕事 $P_{\text{nc}}$ の符号相殺防止（Track P）**: 積分の符号相殺を防ぐため $\int |P_{\text{nc}}|\,dt / E_0$ の併用と上限定義を `physics_invariants.json` に含める。
+- **Gate B 時間刻み安定性と室温差（Track P）**: $\Delta t_{\text{step}} = 0.01\text{ s}$ の安定性検証および室温差（$25^\circ\text{C} \to 15^\circ\text{C}$ で $\rho$ 約 `+3.5%`・$\nu_{\text{air}}$ 約 `-5.9%`）を実測条件へ反映する。
+- **境界 1 `provisional` 試行の誤凍結禁止（Track P）**: `REQ-PHY-004` の境界 1 任意確認は非ブロッカーかつ本凍結禁止とする。
+- **探索スループットと `CVaR_10` 末尾分散（Track O）**: `N=128 × 5 速度 = 640 軌道/評価`（10 万評価＝6,400 万軌道）に対する境界 1 単機スループット実測と粗スクリーニング設計、`CVaR_10`（最悪 12.8 点平均）＋Winner's Curse による OOS 3% 偽棄却・エリート上限 $K$ 予算、および異機種 GPU TOST（$n \ge 64$）用データセットの `REQ-PHY-004` 流用固定を基本設計で詰める。
+- **境界 1 開発者向け最小デバッグ可視化・スキーマ進化（Track P/D）**: `REQ-PRT-002` のブラウザ 3D ビューア（`could`）とは別に、境界 1 で最小デバッグ出力（OBJ/SVG/軌道 CSV）と境界 1→2→3-a スキーマ進化時の旧データ扱いを基本設計で定義する。

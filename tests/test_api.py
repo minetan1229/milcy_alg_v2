@@ -8,7 +8,13 @@ from email.message import Message
 
 import pytest
 
-from tools.github_pr.api import GitHubApiError, GitHubClient, _SameOriginRedirectHandler
+from tools.github_pr.api import (
+    _MAX_ERROR_BODY_CHARS,
+    _MAX_ERROR_READ_BYTES,
+    GitHubApiError,
+    GitHubClient,
+    _SameOriginRedirectHandler,
+)
 
 
 class FakeResponse:
@@ -179,3 +185,63 @@ def test_get_paginated_max_items_stops_early_and_validates_timeout() -> None:
     for bad_timeout in (0.0, -5.0, float("nan"), float("inf")):
         with pytest.raises(ValueError, match="timeout"):
             GitHubClient("tok", timeout=bad_timeout, opener=FakeOpener([]))
+
+
+def test_http_error_truncates_json_dict_and_masks_boundary_token() -> None:
+    token = "secret_boundary_token_1234567890"
+    prefix_len = _MAX_ERROR_BODY_CHARS - 8
+    long_msg = ("x" * prefix_len) + token + ("y" * 200)
+    err_dict = _http_error(
+        422,
+        json.dumps({"message": long_msg, "errors": [{"field": "z" * 200}]}),
+    )
+    with pytest.raises(GitHubApiError) as exc_dict:
+        GitHubClient(token, opener=FakeOpener([err_dict])).request_json("GET", "/p")
+    dict_text = str(exc_dict.value)
+    assert len(dict_text) <= len("GitHub API HTTP 422: ") + _MAX_ERROR_BODY_CHARS
+    assert "secret_b" not in dict_text
+    assert token not in dict_text
+
+    err_raw = _http_error(500, ("a" * prefix_len) + token + ("b" * 200))
+    with pytest.raises(GitHubApiError) as exc_raw:
+        GitHubClient(token, opener=FakeOpener([err_raw])).request_json("GET", "/p")
+    raw_text = str(exc_raw.value)
+    assert len(raw_text) <= len("GitHub API HTTP 500: ") + _MAX_ERROR_BODY_CHARS
+    assert "secret_b" not in raw_text
+    assert token not in raw_text
+
+
+def test_http_error_repeated_tokens_and_errors_only_and_rate_limit_suffix() -> None:
+    token = "secret_repeat_token_abcdef123456"
+    err_rep = _http_error(500, token * 100)
+    with pytest.raises(GitHubApiError) as exc_rep:
+        GitHubClient(token, opener=FakeOpener([err_rep])).request_json("GET", "/p")
+    rep_text = str(exc_rep.value)
+    assert "secret_r" not in rep_text
+    assert token not in rep_text
+
+    err_only = _http_error(
+        429,
+        json.dumps({"errors": [{"field": "x", "code": "invalid"}]}),
+        headers={"Retry-After": "120"},
+    )
+    with pytest.raises(GitHubApiError) as exc_only:
+        GitHubClient(token, opener=FakeOpener([err_only])).request_json("GET", "/p")
+    only_text = str(exc_only.value)
+    assert ":  (" not in only_text
+    assert "GitHub API HTTP 429: (" in only_text
+    assert "[rate_limit: retry_after=120]" in only_text
+
+
+def test_http_error_caps_oversized_read_and_masks_encoded_boundary_token() -> None:
+    token = "secret/token+with=chars_987654321"
+    encoded = "secret%2Ftoken%2Bwith%3Dchars_987654321"
+    prefix_len = _MAX_ERROR_BODY_CHARS - 8
+    huge_payload = ("x" * prefix_len) + encoded + ("z" * (_MAX_ERROR_READ_BYTES * 2))
+    err_huge = _http_error(502, huge_payload)
+    with pytest.raises(GitHubApiError) as exc_huge:
+        GitHubClient(token, opener=FakeOpener([err_huge])).request_json("GET", "/p")
+    huge_text = str(exc_huge.value)
+    assert len(huge_text) <= len("GitHub API HTTP 502: ") + _MAX_ERROR_BODY_CHARS
+    assert "secret%2F" not in huge_text
+    assert encoded not in huge_text

@@ -1,3 +1,7 @@
+"""tools.github_pr.service の PR 操作ユースケース関数向け単体・境界値テスト。
+PR 一覧・作成・ラベル付与・コメント・レビュー・クローズ・マージの契約を検証する。
+"""
+
 from __future__ import annotations
 
 from collections.abc import Mapping

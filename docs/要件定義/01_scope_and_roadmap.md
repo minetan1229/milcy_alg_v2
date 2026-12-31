@@ -9,11 +9,11 @@
 - **what**: **第 1 貢献（主軸・物理基盤確立）** として、A4 無切断・手折り紙飛行機の実機滞空時間を定量予測する最小厳密物理基盤を確立する。
   - 集計単位は「機体×公称投射条件の代表滞空時間（`specimen_id` 算術平均）」に一意化する。
   - 境界 3-a の MVP ゲート（定番 6 機体）は Spearman $\rho \ge 0.80$・MAE $\le 0.45\text{ s}$・対称誤差 $\text{sMAPE}_{100} = \frac{100}{n}\sum \frac{\lvert\hat{T}_i - T_i\rvert}{\max((\lvert\hat{T}_i\rvert + \lvert T_i\rvert)/2,\, T_{\text{floor}})} \le 25\%$ を満たすこと。全誤差指標の算出前に $n \ge 1$・$T_{\text{floor}} > 0$・全要素 `isfinite(T̂_i) && isfinite(T_i) && T_i >= 0 && T̂_i >= 0` を必須とし、違反時は即不合格とする。Spearman $\rho$ は平均順位ベクトル間の Pearson 相関係数（同順位で誤る簡便式禁止）で算出し、`var <= eps`（定数配列含む）または `!isfinite(ρ)` は不合格とする。
-  - ゼロ割ガード $T_{\text{floor}} = 0.05\text{ s}$ は、$\text{CVaR}_{10}$ 本体をクランプせず、`REQ-SCP-001`（$\text{sMAPE}_{100}$・単機最大相対誤差）、`REQ-DOM-006`（OOS ゲート）、および `REQ-EXP-002`（境界 2 相対誤差）の各分母ゼロ割ガードに限り共通適用する。
+  - ゼロ割ガード $T_{\text{floor}} = 0.05\text{ s}$ は、$\text{CVaR}_{10}$ 本体をクランプせず、`REQ-SCP-001`（$\text{sMAPE}_{100}$・単機最大相対誤差）および `REQ-EXP-002`（境界 2 相対誤差）の分母ゼロ割ガード、ならびに `REQ-DOM-006`（OOS ゲートの Fail-Safe 下限判定 $S_{\text{search}} \le T_{\text{floor}}$）に限り共通適用する。
   - 境界 3-c の論文ゲート（独立ホールドアウト設計：目標 $n \ge 15$ 設計、最低 $n \ge 10$ 設計を層別抽出；$n < 10$ は $\rho$ 算出前に Fail Fast 不合格）は $\rho \ge 0.90$・MAE $\le 0.30\text{ s}$・$\text{sMAPE}_{100} \le 15\%$・単機最大相対誤差 $\max_i \frac{\lvert\hat{T}_i - T_i\rvert}{\max(\lvert T_i\rvert, T_{\text{floor}})} \le 0.25$ を満たすこと。
   - 補助指標として RMSE（秒）・MAPE・$\rho$ のブートストラップ 95% CI に加え、エラーキャンセル検知のため **水平到達距離または滑空角・離散飛行モード（安定直線滑空／ポーポイズ／スパイラル／フリップ・宙返り）の一致率** を必須併記する。
 - **how_verify**: Analysis: 境界 3-a 定番 6 機体および境界 3-c 独立ホールドアウト設計（$n \ge 10$）の実測・予測照合レポートで全数値ゲート（`NaN`/非負事前検査・平均順位 Pearson Spearman・$n < 10$ Fail Fast）、95% CI、および副指標併記を確認する。
-- **updated_at**: `2026-12-29T08:00:00Z`
+- **updated_at**: `2026-12-31T09:20:00Z`
 
 ### REQ-SCP-002
 
@@ -21,12 +21,12 @@
 - **why**: 計算機上のスコア向上だけでは物理的実在性を証明できず、同一機体の疑似反復・事後選択バイアス・中間解析による第一種過誤膨張を防ぐため。
 - **what**: **第 2 貢献（実機実証と未達時ルール）** として、探索優勝機が滞空特化ライバル機（**スカイキング（Sky King）** 固定）を屋内実機テスト（境界 3-c）で統計的に有意に上回ることを実証する。
   - 統計単位は `specimen_id` に固定し、同一環境・同条件 24h 静置・交互／ランダム順投射で 1 設計あたり `8〜10 機 × 3〜4 有効投射`（計 30 投射前後/設計）を実施する。
-  - 主検定は機体代表値（算術平均）による独立 2 群非パラメトリック両側検定（**タイ補正必須の Mann-Whitney U**、$\alpha = 0.05$、Holm-Bonferroni 補正）とする（混合効果モデル LMM は小標本 singular fit 対策として副次の感度解析に留める）。
+  - 主検定は機体代表値（算術平均）による独立 2 群非パラメトリック両側検定（**タイ補正必須の Mann-Whitney U**、$\alpha = 0.05$、Holm-Bonferroni 補正）とし、優越性実証の成立には **両側 Holm-Bonferroni 補正後 $p < 0.05$ かつ方向性が探索優勝機 $>$ スカイキング（差の向きを「探索優勝機 $-$ スカイキング」とする Hodges-Lehmann 位置ずれ推定量 $\Delta_{\text{HL}} > 0$；$\Delta_{\text{HL}} \le 0$ は優越性未実証）であること** を必須とする（混合効果モデル LMM は小標本 singular fit 対策として副次の感度解析に留める）。
   - 境界 3-c 開始前に比較ペア（主比較は設計 ID 固定の $m = 1$ 推奨）・ファミリーサイズ $m$・最小実用効果（$+10\%$ または $+0.5\text{ s}$ の大きい方）・Hodges-Lehmann 95% CI 判定ルールを [handoff_experiment_protocol.md](./handoff_experiment_protocol.md) の事前登録凍結節へ確定登録する。
   - 検出力不足時の機体数追加（適応的 $n$）は **効果量を参照しない盲検のプール分散再推定（Blinded SSR）のみ** に限定し、計測開始前に $\delta^2/4$ バイアスを考慮した分散推定式・中間参照 1 回（例: 計画 $n$ の 50% 時点）・固定 $\alpha$ と目標効果量 $\delta$・個人実施可能な上限 $n_{\max}$ を事前登録したうえで、境界 3-a 実測分散で Power $\ge 0.80$ を確認する。
   - 未達時は基準を緩和せず、第 1 貢献＋ネガティブ結果報告、または `REQ-PHY-005` に基づく物理改訂を行う。
-- **how_verify**: Analysis: 事前登録プロトコル（Blinded SSR 細則・$n_{\max}$ 含む）と一致する `specimen_id` 単位検定レポート（タイ補正付き $p$ 値・Hodges-Lehmann 95% CI・検出力算出・副次 LMM 結果）で合格判定する。
-- **updated_at**: `2026-12-29T08:00:00Z`
+- **how_verify**: Analysis: 事前登録プロトコル（Blinded SSR 細則・$n_{\max}$ 含む）と一致する `specimen_id` 単位検定レポート（タイ補正付き両側 Holm-Bonferroni 補正後 $p < 0.05$ かつ方向性 $\Delta_{\text{HL}} > 0$［探索優勝機 $-$ スカイキング］・Hodges-Lehmann 95% CI・検出力算出・副次 LMM 結果）で合格判定する。
+- **updated_at**: `2026-12-31T12:47:11Z`
 
 ### REQ-SCP-003
 

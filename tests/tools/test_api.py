@@ -1,3 +1,7 @@
+"""tools.github_pr.api の GitHub REST API クライアント向け単体テスト。
+ページネーション・リダイレクト制御・HTTP エラー整形と秘密マスクの境界値を検証する。
+"""
+
 from __future__ import annotations
 
 import http.client

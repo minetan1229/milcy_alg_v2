@@ -1,3 +1,7 @@
+"""tools.github_pr.git_ops の安全 Git 操作向け単体・境界値テスト。
+認証環境変数注入・Windows GCM バイパス抑止・保護ブランチや強制 push 拒否を検証する。
+"""
+
 from __future__ import annotations
 
 import pytest

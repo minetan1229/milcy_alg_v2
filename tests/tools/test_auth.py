@@ -1,3 +1,7 @@
+"""tools.github_pr.auth の認証トークン読込・マスキング向け単体テスト。
+環境変数優先順位・Basic 認証値生成・複数エンコード形式の秘密マスクを検証する。
+"""
+
 from __future__ import annotations
 
 import base64

@@ -7,13 +7,13 @@
 - **ipa_area**: `environment`
 - **why**: Windows / Linux の環境差や CUDA マイナーバージョン差による数値ズレ・開発品質劣化を防ぎ、Python＋C++20/CUDA 単一ソースを GPU 非搭載 CI でも安定検証するため。
 - **what**: **ランタイム・OS・2 言語構成・静的解析ゲート** を規定する。
-  - 構成は **Python `3.12.x` オーケストレーション ＋ C++20/CUDA 単一ソース計算コア**（`FP64` Gate A/A+ と `FP32` Gate B を同一ロジック・高精度/単精度切替およびステートレス乱数で実現、**Eigen 直接依存禁止**）とする。
-  - ロックファイルで Python 依存を固定し、`tf32_enabled: false` 等の決定論フラグを明示制御する。暗黙の `fast-math` および FMA 縮約を禁止し、ビルド設定ファイルの文字列検索ではなく **`compile_commands.json` または詳細ビルドログから実効コンパイラフラグ（`-Xcompiler` 経由のホスト側 `-ffp-contract=off`［MSVC は `/fp:strict`］および CUDA `-ftz=false -prec-div=true -prec-sqrt=true --fmad=false`、浮動小数点 `atomicAdd` 等の非決定並列リダクション禁止を含み、SPDX 依存台帳または `.d` depfile / `/showIncludes` ヘッダ走査で推移的依存に Eigen を含む場合のみ `-DEIGEN_MPL2_ONLY` を必須とする）** を自動検証するアサーションと丸め差回帰テストで担保する。
-  - CUDA ランタイムおよび `nvidia-*-cu12` は `REQ-SCP-007` に従い配布物へ非同梱とし、実行時環境に **`CUDA 12.4` 以上** を要求する。
-  - OS 非依存の適用範囲はコア物理・探索ソースおよび入出力データ仕様（UTF-8・LF・相対パス）とする。毎 PR の必須 CI は Linux（`ubuntu-latest`）CPU 互換ジョブで Phase 0〜基本 CI（ホスト C++ ビルド設定アサーション＋CUDA ビルド定義の静的アサーション含む）を完結可能とし（Windows 互換検証はローカル実機または手動トリガに分離して Actions 無料枠を保全）、CUDA 実行時の丸め差回帰テストおよび GPU 実行検証は GPU ランナー（境界 1 以降または別ジョブ）へ分離する。
+  - 構成は **Python `3.12.x` オーケストレーション ＋ C++20/CUDA 単一ソース計算コア**（`FP64` Gate A/A+ と `FP32` Gate B を同一ロジック・高精度/単精度切替およびステートレス乱数で実現；ライセンスおよび Eigen/CUDA 非同梱規約の単一正本は `REQ-SCP-007` を参照）とする。
+  - ロックファイルで Python 依存を固定し、`tf32_enabled: false` 等の決定論フラグを明示制御する。暗黙の `fast-math`・FMA 縮約（ホスト側 `-ffp-contract=off`［MSVC は `/fp:strict`］、CUDA `-ftz=false -prec-div=true -prec-sqrt=true --fmad=false`）および浮動小数点 `atomicAdd` 等の非決定並列リダクションを禁止する。独自の `compile_commands.json` パーサ構築は不採用とし、ビルド定義ファイル（`CMakeLists.txt` 等）の必須フラグ検査テストおよび丸め差回帰テスト（同一環境での厳密一致とクロスプラットフォームでの `rtol`/`atol` 許容差を分離評価；許容差具体値は [handoff_basic_design.md](./handoff_basic_design.md) へ委譲）で担保する。
+  - CUDA 実行時環境は **`CUDA 12.4` 以上 `13.0` 未満（`12.x` 系）** を要求する（非同梱規約は `REQ-SCP-007` 参照）。
+  - OS 非依存の適用範囲はコア物理・探索ソースおよび入出力データ仕様（UTF-8・LF・相対パス）とする。毎 PR の必須 CI は Linux（`ubuntu-latest`）CPU 互換ジョブで Phase 0〜基本 CI を完結可能とし（Windows 互換検証はローカル実機または手動トリガに分離して Actions 無料枠を保全）、CUDA 実行時の丸め差回帰テストおよび GPU 実行検証は GPU ランナー（境界 1 以降または別ジョブ）へ分離する。
   - 静的解析・フォーマット合格をマージ前必須ゲートとする。
-- **how_verify**: Test: Windows / Linux クリーン環境でのロックファイル再現構築・CPU 互換 CI（`compile_commands.json`/詳細ログからの実効フラグ検証含む）合格・GPU 環境での CUDA 12.4 以上＆`tf32_enabled: false`＆丸め差回帰テスト・静的解析 100% 合格で確認する。
-- **updated_at**: `2026-12-29T14:10:00Z`
+- **how_verify**: Test: Windows / Linux クリーン環境でのロックファイル再現構築・ビルド定義必須フラグ検査を含む CPU 互換 CI 合格・GPU 環境での CUDA `12.4 <= version < 13.0`（`12.x` 系）＆`tf32_enabled: false`＆丸め差回帰テスト（同一環境厳密一致 vs クロスプラットフォーム `rtol`/`atol` 分離）・静的解析 100% 合格で確認する。
+- **updated_at**: `2026-12-31T13:00:00Z`
 
 ### REQ-ENV-002
 
@@ -42,9 +42,9 @@
   - **(1) GPU 熱保護ヒステリシス**: `85°C` 以上または連続熱スロットリング検知で減速/休止、`75°C` 以下で復帰（センサ取得不可時はワーカー数半減＋警告へフェイルセーフ）。
   - **(2) OOM 回避最小空き床**: RAM `2 GB`・VRAM `0.5 GB`。
   - **(3) 空き SSD 強制停止床**: `interactive` は `max(20 GB, 3%)`、`dedicated` は `max(50 GB, 3%)`。
-  - **(4) AC 電源抜去安全停止**: `PowerMonitor` 抽象＋端末設定 `power_source_policy ∈ {assume_ac, unknown_warn, ignore}` を持ち、バッテリー駆動遷移検知から `30 秒` 以内に新規投入停止＋高速探索はウォームアップ実測から `T_target <= 10 秒` となる動的チャンクサイズ $B$（固定値禁止、AC 30 秒停止に対し 20 秒以上の余裕確保）境界でチェックポイントフラッシュして一時停止する。
-- **how_verify**: Test: 温度模擬注入（85°C/75°C・取得不可フェイルセーフ）・空き容量強制停止模擬・動的チャンク $B$（`<= 10 秒`）＆AC 抜去 30 秒以内停止テストで全 4 項目合格を確認する。
-- **updated_at**: `2026-12-29T08:00:00Z`
+  - **(4) AC 電源抜去安全停止（簡易ポーリング）**: 専用の `PowerMonitor` 抽象および動的チャンクサイズ $B$ 自動調整は不採用とし、固定チャンク境界（1 チャンク目安 `<= 60 秒`、具体値は [handoff_basic_design.md](./handoff_basic_design.md) へ委譲）での簡易バッテリー状態ポーリング（`psutil.sensors_battery()` 等、取得不可／`None` 時は起動時に 1 回のみ警告ログを出力し以後は AC 前提で継続）によりバッテリー駆動遷移検知時に新規投入を停止し、現チャンク完了時にチェックポイントフラッシュして一時停止する。
+- **how_verify**: Test: 温度模擬注入（85°C/75°C・取得不可フェイルセーフ）・空き容量強制停止模擬・簡易バッテリーポーリング（`None` 時起動 1 回警告含む）による固定チャンク境界安全停止テストで全 4 項目合格を確認する。
+- **updated_at**: `2026-12-31T13:00:00Z`
 
 ### REQ-RES-003
 
@@ -76,10 +76,10 @@
 - **why**: 1 台実行・別端末／クラウド引き継ぎの数値一致を、GPU 非決定論性や CRN・シード重複なしに正しく検証するため。
 - **what**: **再現性 4 ルールと一致許容基準** として、(1) 単機再現保証、(2) 論理 ID シード決定論性＋シード空間（`seed_search` vs `seed_oos`）分離＋チャンク冪等性キー・3 点一致検証、(3) 欠損・二重カウント 0 件、(4) 環境メタデータ（OS・Python・CUDA・GPU・決定論フラグ・コミット SHA）全件記録を満たすこと。一致許容は 3 区分とする。
   - **(a) 同機種・同精度・同一シード**: 同一ビルド条件の単一ステップ／非カオス基準軌道回帰はビット完全一致（または `<= 4 ULP`；`ulp(m)` は対象精度の IEEE 754 ULP として $m = \max(|a|, |b|)$ で定義し、FP64 は `math.ulp(m)`、FP32 は binary32 の `ulp_f32(m)` を正本とする（有限非最大域 $m < \text{max\_float}$ で上位隣接間隔 `nextafter(m, +inf) - m`［$m = \pm 0.0$ は最小正非正規化数：FP32 $2^{-149}$・FP64 $2^{-1074}$］、最大有限値 $m = \text{max\_float}$ では下位隣接間隔 `m - nextafter(m, 0)`［`np.spacing(FLT_MAX)` / `np.spacing(DBL_MAX)` の `inf` 返却を回避］；$a, b$ 非有限時は即 FAIL））を基本とし、明示的なコンパイラ・アルゴリズム変更時のみ単一ステップ／非カオス基準軌道で FP32 相対誤差 $\le 10^{-4}$（FP64 $\le 10^{-6}$）かつ全軌道滞空時間の $\text{CVaR}_{10}$ 差 $\le \max(0.02\text{ s}, 0.01 \lvert\text{ref}\rvert)$ を許容する。
-  - **(b) 異機種 GPU（例：ローカル vs クラウド）・同一乱数系列（CRN）**: 機体設計を標本単位とする対応のある（paired）TOST（$\Delta = \max(0.05\text{ s}, 0.02 \lvert\text{ref}\rvert)$, $\alpha = 0.05$, 最小 $n \ge 64$ 設計＋$\sigma_{\text{diff}}$ 検出力 80% 確認）に加え、最大絶対差・レジーム別バイアス・順位相関（Spearman $\rho$ / Kendall $\tau$）を並列監視する。
+  - **(b) 異機種 GPU（例：ローカル vs クラウド）・同一乱数系列（CRN）**: 低・中・高滞空レジームおよび失速近傍エリート候補の 4 層を網羅する層別抽出（各層最小 $n_h \ge 16$・全体最小 $n \ge 64$ 設計）の機体設計を標本単位とし、各設計の許容幅 $\Delta_i = \max(0.05\text{ s}, 0.02 \lvert\text{ref}_i\rvert)$ で正規化した無次元差 $r_i = d_i / \Delta_i$ に対する同等性区間 $[-1, +1]$ の対応のある（paired）TOST（物理的同等性ゲート：各片側 $\alpha = 0.05$［90% 両側 CI］、$\sigma_r$ 検出力 80% 確認；完全一致等で差分分散ゼロ時は $|\bar{r}| < 1$ で合格判定）に加え、数値一致監視（最大絶対差・レジーム別バイアス・順位相関 Spearman $\rho$ / Kendall $\tau$）を物理的同等性判定と分離して並列監視する。
   - **(c) 別シード独立比較**: $\text{CVaR}_{10}$ 許容差または対応なし TOST。Wasserstein 距離は物理単位の参考記録（非ゲート）として併記する。
-- **how_verify**: Test: 基準軌道誤差テスト（同一ビルド bit-exact/`<= 4 ULP`［対象精度ごとの `ulp(max(|a|,|b|))`（FP64: `math.ulp`、FP32: binary32 `ulp_f32`）基準］・FP32/FP64）、シード空間分離テスト、$\text{CVaR}_{10}$ 許容差テスト、および paired/unpaired TOST レポートで確認する。
-- **updated_at**: `2026-12-31T02:10:00Z`
+- **how_verify**: Test: 基準軌道誤差テスト（同一ビルド bit-exact/`<= 4 ULP`［対象精度ごとの `ulp(max(|a|,|b|))`（FP64: `math.ulp`、FP32: binary32 `ulp_f32`）基準］・FP32/FP64）、シード空間分離テスト、$\text{CVaR}_{10}$ 許容差テスト、および paired TOST レポート（4 層層別抽出［各層 $n_h \ge 16$・全体 $n \ge 64$］・無次元差 $r_i = d_i / \Delta_i$ の同等性区間 $[-1, +1]$ 90% 両側 CI・差分分散ゼロ時 $|\bar{r}| < 1$ 合格判定・数値一致並列監視）および unpaired TOST レポートで確認する。
+- **updated_at**: `2026-12-31T12:49:00Z`
 
 ### REQ-RES-006
 

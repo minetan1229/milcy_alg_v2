@@ -9,7 +9,7 @@
 | req_id | req_type | priority | stage | depends_on | notes |
 | --- | --- | --- | --- | --- | --- |
 | `REQ-SCP-001` | RES | `must` | `stage_1` | `REQ-PHY-001`, `REQ-EXP-001`, `REQ-EXP-005` | 第 1 貢献（MVP / 論文ゲート） |
-| `REQ-SCP-002` | RES | `must` | `stage_1` | `REQ-SCP-001`, `REQ-EXP-002`, `REQ-EXP-004`, `REQ-PHY-005` | 未達時物理改訂ルート整合 |
+| `REQ-SCP-002` | RES | `must` | `stage_1` | `REQ-SCP-001`, `REQ-EXP-002`, `REQ-EXP-003`, `REQ-EXP-004`, `REQ-PHY-005` | 未達時物理改訂ルート整合 |
 | `REQ-SCP-003` | CON | `must` | `both` | `-` | Phase 0＋3 層境界ロードマップ |
 | `REQ-SCP-004` | CON | `must` | `both` | `-` | 構造分離 5 原則 |
 | `REQ-SCP-005` | CON | `must` | `stage_1` | `REQ-SCP-001`, `REQ-DOM-006`, `CAL-002` | 2 系統予算カウンタ・高度手法解禁 |
@@ -33,7 +33,7 @@
 | `REQ-EXP-003` | CON | `must` | `stage_1` | `REQ-DOM-005`, `REQ-EXP-002` | 24h 静置・複数日ブロック管理 |
 | `REQ-EXP-004` | CON | `must` | `stage_1` | `REQ-EXP-002`, `REQ-DAT-004` | 無効試行・ブラインド判定・`slate_alias` |
 | `REQ-EXP-005` | NFR | `must` | `stage_1` | `REQ-DOM-005` | iPad 2 台・背面 4K 60fps CFR |
-| `REQ-EXP-006` | FR | `must` | `stage_1` | `REQ-EXP-005`, `REQ-DOM-005`, `REQ-DAT-003` | `mivio` 契約・Python 2 次 OLS 4 区分 |
+| `REQ-EXP-006` | FR | `must` | `stage_1` | `REQ-EXP-004`, `REQ-EXP-005`, `REQ-DOM-005`, `REQ-DAT-003` | `mivio` 契約・Python 2 次 OLS 4 区分 |
 | `REQ-PRT-001` | FR | `must` | `both` | `REQ-DOM-001`, `REQ-DAT-003` | A4 100% 実寸 PDF 印刷パック |
 | `REQ-PRT-002` | FR | `must` | `both` | `REQ-PRT-001` | ブラウザ 3D ビューア拡張のみ `could` |
 | `REQ-ENV-001` | CON | `must` | `both` | `REQ-SCP-007` | Python 3.12＋C++20/CUDA 単一ソース |

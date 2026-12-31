@@ -92,34 +92,14 @@ def _extract_next_url(link_header: str | None) -> str | None:
     return match.group(1) if match else None
 
 
-def _max_redaction_margin(token: str) -> int:
-    if not token:
-        return 0
-    byte_len = len(token.encode("utf-8"))
-    url_encoded_max = 3 * byte_len
-    basic_b64_max = 4 * ((len("x-access-token:") + byte_len + 2) // 3)
-    return max(url_encoded_max, basic_b64_max)
-
-
-def _mask_and_truncate_detail(detail: str, token: str) -> str:
-    if not detail:
-        return ""
-    margin = _max_redaction_margin(token)
-    window_limit = _MAX_ERROR_BODY_CHARS + margin
-    if len(detail) <= window_limit:
-        return mask_secrets(detail, token)[:_MAX_ERROR_BODY_CHARS]
-    masked = mask_secrets(detail[:window_limit], token)
-    trim = max(0, margin - 1)
-    safe_end = max(0, len(masked) - trim)
-    return masked[:safe_end][:_MAX_ERROR_BODY_CHARS]
-
-
 def _format_http_error(exc: urllib.error.HTTPError, token: str) -> GitHubApiError:
     raw_bytes = b""
     try:
         raw_bytes = exc.read(_MAX_ERROR_READ_BYTES + 1)
     except OSError:
         raw_bytes = b""
+    finally:
+        exc.close()
     oversized = len(raw_bytes) > _MAX_ERROR_READ_BYTES
     raw_body = (
         raw_bytes[:_MAX_ERROR_READ_BYTES].decode("utf-8", errors="replace")
@@ -147,7 +127,7 @@ def _format_http_error(exc: urllib.error.HTTPError, token: str) -> GitHubApiErro
             except json.JSONDecodeError:
                 detail = raw_body
     if detail:
-        detail = _mask_and_truncate_detail(detail, token)
+        detail = mask_secrets(detail, token)[:_MAX_ERROR_BODY_CHARS]
 
     headers: dict[str, str] = (
         {k.lower(): v for k, v in exc.headers.items()}

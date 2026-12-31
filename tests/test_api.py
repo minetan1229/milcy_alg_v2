@@ -219,6 +219,7 @@ def test_http_error_repeated_tokens_and_errors_only_and_rate_limit_suffix() -> N
     rep_text = str(exc_rep.value)
     assert "secret_r" not in rep_text
     assert token not in rep_text
+    assert "***" in rep_text
 
     err_only = _http_error(
         429,
@@ -233,15 +234,47 @@ def test_http_error_repeated_tokens_and_errors_only_and_rate_limit_suffix() -> N
     assert "[rate_limit: retry_after=120]" in only_text
 
 
+class _CountingBytesIO(io.BytesIO):
+    def __init__(self, initial_bytes: bytes) -> None:
+        super().__init__(initial_bytes)
+        self.read_sizes: list[int | None] = []
+        self.bytes_read = 0
+
+    def read(self, size: int | None = -1) -> bytes:
+        self.read_sizes.append(size)
+        chunk = super().read(size)
+        self.bytes_read += len(chunk)
+        return chunk
+
+
 def test_http_error_caps_oversized_read_and_masks_encoded_boundary_token() -> None:
     token = "secret/token+with=chars_987654321"
     encoded = "secret%2Ftoken%2Bwith%3Dchars_987654321"
     prefix_len = _MAX_ERROR_BODY_CHARS - 8
     huge_payload = ("x" * prefix_len) + encoded + ("z" * (_MAX_ERROR_READ_BYTES * 2))
-    err_huge = _http_error(502, huge_payload)
+    stream = _CountingBytesIO(huge_payload.encode("utf-8"))
+    err_huge = urllib.error.HTTPError(
+        "https://api.github.com/repos/o/r",
+        502,
+        "Error",
+        Message(),
+        stream,
+    )
     with pytest.raises(GitHubApiError) as exc_huge:
         GitHubClient(token, opener=FakeOpener([err_huge])).request_json("GET", "/p")
     huge_text = str(exc_huge.value)
     assert len(huge_text) <= len("GitHub API HTTP 502: ") + _MAX_ERROR_BODY_CHARS
-    assert "secret%2F" not in huge_text
+    assert stream.read_sizes == [_MAX_ERROR_READ_BYTES + 1]
+    assert stream.bytes_read == _MAX_ERROR_READ_BYTES + 1
+    assert stream.closed
+    assert "secret%2" not in huge_text
     assert encoded not in huge_text
+    assert "***" in huge_text
+
+    exact_prefix = '{"message": "exact_ok", "pad": "'
+    exact_suffix = '"}'
+    pad_len = _MAX_ERROR_READ_BYTES - len(exact_prefix) - len(exact_suffix)
+    err_exact = _http_error(422, exact_prefix + ("p" * pad_len) + exact_suffix)
+    with pytest.raises(GitHubApiError) as exc_exact:
+        GitHubClient(token, opener=FakeOpener([err_exact])).request_json("GET", "/p")
+    assert str(exc_exact.value) == "GitHub API HTTP 422: exact_ok"

@@ -118,12 +118,12 @@
 - **why**: 開発ドキュメント・Issue/PR テンプレート・`.gitignore`・AI エージェント規約の不整合による運用ミスを防ぐため。
 - **what**: **リポジトリ運用基盤ドキュメント整備** として以下を整備・最新維持する（PR #1 スコープ外のため別 PR で実施）。
   - **(1) `README.md`**: 概要・Stage 1/2 構成・要件定義相対リンク・All Rights Reserved・コミット規約。
-  - **(2) `CONTRIBUTING.md`**: アンカー不一致（`#primise`→`#premise`）修正・CRLF→LF 統一・コーディング規約。
+  - **(2) `CONTRIBUTING.md`**: アンカー整合（`#premise` 修正済）・LF 統一（対応済）の維持およびコーディング規約の最新保持。
   - **(3) `.gitignore`**: `.env`・仮想環境・キャッシュ・ビルド生成物・可搬データルート・大容量動画除外。
   - **(4) テンプレート群**: `.github/PULL_REQUEST_TEMPLATE.md`（Python 3.12＋C++20/CUDA・単一検証コマンド準拠）および `.github/ISSUE_TEMPLATE/*.md`。
-  - **(5) `.agents/projects.md` 新設**: 実ブランチ `master`・単一検証コマンド・`git worktree`・`KNOWLEDGE.md` の位置づけ明記。現行 `AGENTS.md` の参照切れ・未記入プレースホルダの 1 回修復は [acceptance_checklist.md](./acceptance_checklist.md) の Phase 0 移行チェックリスト（人間承認）で処理する。
+  - **(5) `.agents/projects.md` 維持**: 実ブランチ `master`・単一検証コマンド・`git worktree`・`KNOWLEDGE.md` の位置づけを明記（作成済・最新維持）。現行 `AGENTS.md` の参照整合・未記入プレースホルダ確認は [acceptance_checklist.md](./acceptance_checklist.md) の Phase 0 移行チェックリスト（人間承認）で処理する。
 - **how_verify**: Inspection: 全対象ファイルの相対リンク切れ 0 件・LF 統一・不要テンプレート残骸 0 件・`.agents/projects.md` 存在確認で行う。
-- **updated_at**: `2026-12-27T17:30:00Z`
+- **updated_at**: `2026-12-31T12:51:00Z`
 
 ### REQ-OPS-007
 

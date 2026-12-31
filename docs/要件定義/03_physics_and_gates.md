@@ -13,8 +13,9 @@
   - **(2b) Gate A+ 単一要素感度符号マトリクス（実機前必須・FP64）**: FRD 座標系・試験条件（小迎え角・$C_{L\alpha} > 0, \beta = 0, \Delta z_{\text{CG}} = 0$、glossary.md 整合）で $\Delta x_{\text{CG}} > 0 \Rightarrow \Delta C_{m\alpha} < 0$ 一致、および左右翼の上反角／エレボン舵角の符号付き差 $\Delta\delta = \delta_L - \delta_R$ に対するロール応答符号一致（ヨー応答符号は誘導抗力モデル依存性を明記して照合、ピッチは 2 次効果として注記）。
   - **(2c) Gate A+ 独立リファレンス検算（実機前必須・FP64）**: 同一空力ポーラー・$\mathbf{M}_a$ 数値定義のみを共有し、6DoF 本体ソース・会話履歴を遮断した別セッションで Pure Python（FP64）＋別手法積分器により独立実装した縦 2D 剛体 3DoF 運動方程式（共通コード import 禁止）との定常滑空角・沈下率・ピッチ振動一致。
   - **(3) Gate B（探索時 FP32・$\Delta t_{\text{step}} = 0.005\text{–}0.01\text{ s}$）**: NaN/Inf・軌道異常時の $\Delta t_{\text{step}}/2$ 再実行乖離・無風受動滑空条件での初期基準エネルギー超過 $\Delta E_{\text{pos}} = \max_t(E(t)-E_0)/E_0 \le 10^{-3}$（$E_0 > 0$ 前提、FP64 時 $10^{-4}$）および方式 (b) 無次元非保存仕事 $|\int P_{\text{nc}}\,dt|/E_0$ の上限超過を分離監視して自動棄却し（不変仕様部 `physics_invariants.json` は基本設計時に先行凍結、経験閾値部 `gate_tuning_provisional.json` は境界 1 実測確定後に凍結）、代表 3〜6 機体および数値境界（失速近傍・高角速度・低速長時間）で FP64 対比の滞空時間誤差上限・順位相関下限（`REQ-RES-005` 整合、具体値は [handoff_basic_design.md](./handoff_basic_design.md) へ委譲）を満たすこと。
-- **how_verify**: Test: Gate A（$L_\infty$ 相対誤差 $e(\Delta t)$・`isfinite`/非負事前チェック含む）・Gate A+・Gate B（$|\int P_{\text{nc}}\,dt|/E_0$ 分離監視含む）の全自動テスト 100% 合格、独立 2D 剛体 3DoF 検算レポート、および FP64/FP32 パリティ比較ログで確認する。
-- **updated_at**: `2026-12-31T02:10:00Z`
+  - **(4) 終了条件境界（着地判定・最大積分時間上限 $T_{\max}$）**: 着地判定基準は実機計測の終了時刻 $t_1$（`REQ-EXP-005`：機体の一部が床面に最初に接触した時刻）と整合する単一基準として定義し、CPU/CUDA 単一ソースおよび Gate A+ 独立 2D 剛体 3DoF 検算間で共通適用する（機体最下点判定か重心高度 $h_{\text{CG}} \le 0$ 近似かおよびステップ間補間方式は [handoff_basic_design.md](./handoff_basic_design.md) へ委譲）。あわせて有限の最大積分時間上限 $T_{\max} > 0$ を必須設定し（具体値は [handoff_basic_design.md](./handoff_basic_design.md) へ委譲）、着地前に $T_{\max}$ へ到達した場合は有効な滞空時間スコアとして採用せず、Gate B のタイムアウト／異常軌道として自動棄却（`REQ-OPS-003` 自動棄却レーン隔離）する。
+- **how_verify**: Test: Gate A（$L_\infty$ 相対誤差 $e(\Delta t)$・`isfinite`/非負事前チェック含む）・Gate A+・Gate B（$|\int P_{\text{nc}}\,dt|/E_0$ 分離監視および着地判定の CPU/CUDA・Gate A+ 2D 3DoF 共通基準一致、$T_{\max}$ 到達時の有効スコア不採用・自動棄却テスト含む）の全自動テスト 100% 合格、独立 2D 剛体 3DoF 検算レポート、および FP64/FP32 パリティ比較ログで確認する。
+- **updated_at**: `2026-12-31T13:15:00Z`
 
 ### REQ-PHY-002
 

@@ -289,3 +289,13 @@ def test_get_paginated_validates_max_pages() -> None:
         with pytest.raises(ValueError, match="max_pages"):
             client.get_paginated("/p", max_pages=bad_pages)
     assert opener.requests == []
+
+
+def test_get_paginated_handles_case_insensitive_link_header() -> None:
+    p1 = FakeResponse(
+        json.dumps([{"id": 1}]).encode(),
+        headers={"LINK": '<https://api.github.com/p?page=2>; rel="next"'},
+    )
+    p2 = FakeResponse(json.dumps([{"id": 2}]).encode())
+    client = GitHubClient("tok", opener=FakeOpener([p1, p2]))
+    assert client.get_paginated("/p") == [{"id": 1}, {"id": 2}]

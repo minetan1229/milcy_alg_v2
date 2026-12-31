@@ -42,3 +42,6 @@
 - **Reward Hacking ソフト閾値・CRN 更新周期の具体値**（元: `REQ-DOM-006`, `REQ-OPS-003`）: ハード上限 `L/D > 25` 未満のソフト要確認閾値、CRN スクランブルシードの有限更新周期（世代数または評価数）、および瞬時 $L/D$ 判定用の最小対気速度/動圧ガード具体値。
 - **停滞判定ローリング窓下限 `W_min`・強制 `destroy` 保守上界式**（元: `REQ-SCP-005`, `REQ-RES-004`）: `clamp(0.25 * n_eval_in_epoch, W_min, 10_000)` の `W_min` 具体値、および強制 `destroy` 復旧時の評価カウンタ未反映分保守上界加算式。
 - **多層封じ込めハーネス具体実装・運用目安**（元: `REQ-OPS-008`）: `blast_radius` 単一設定ファイル（`snake_case` キー・正本パス）の具体初期閾値・例外検証条件、`core.hooksPath` による Windows 11 / Linux 共通 POSIX `sh` hook セットアップ手順、Trusted Check / Untrusted Test 物理分離の GitHub Actions 実装詳細、機械可読出力の最小キー（`layer`, `scenario_id`, `status`, `reason_code`）および `DEFERRED_TO_LAYER2` 表現、毎 PR 軽量スモーク vs フル故障注入の対照表、ローカル pre-commit レイテンシ目標（例: 10 秒以内）と CI 実行時間・コスト棚卸し基準、Rulesets 設定ドリフト確認手順（手動チェックまたは `Administration: read` 権限前提の定期監査）、および境界 1〜3 段階有効化時の物理・研究故障注入カタログ詳細。
+- **v1 `#145` 製作性知見メモ（最小折り線長・最小エレボン角）**（元: `REQ-DOM-003`）: 10 mm 未満の微小ガセットや機首部・最小エレボン角の製作下限は、境界 2 の手折り確認で要否を検証する。
+- **v1 `#176` Stage 2 CFD 品質申し送り**（元: `REQ-PHY-003`）: Stage 2 の CFD 検証時は `all_yplus_sst`（`kOmegaSST` + `nutUSpaldingWallFunction`）・`checkMesh` 合格・`0.20 mm` 相当の薄肉 STL 板厚感度を確認対象に含める。
+- **境界 1 スパイク・境界 2 後見直しトリガー・探索器比較メモ**（元: `REQ-SCP-003`, `REQ-PHY-001`, `REQ-DOM-006`）: (a) 境界 1 で 1 候補 640 軌道（$\mathbf{M}_{a,12}$ あり vs `0`）の実測スループットを確認、(b) 境界 2 後に計算量・物理破綻・計測歩留まりの 3 軸で見直し要否を判定、(c) 探索器（CMA-ME vs CMA-ES）の比較予定を記録する。

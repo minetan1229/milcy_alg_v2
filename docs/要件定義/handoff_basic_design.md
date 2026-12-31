@@ -2,7 +2,7 @@
 
 - `normative`: `false`
 - `status`: `deferred_handover`
-- `updated_at`: `2026-12-31T16:16:00Z`
+- `updated_at`: `2026-12-31T16:30:00Z`
 - 上位目次: [main.md](./main.md)
 
 本書は要件定義書（規範文書）から基本設計詳細を分離退避した非規範メモである。本 PR（要件定義フェーズ）では `docs/基本設計/` に着手せず、基本設計フェーズ開始時に本書の各項目を設計書へ取り込み確定する。
@@ -70,6 +70,7 @@
 - **単機 GPU 排他スロットと実行順**: `REQ-PHY-001`（Gate B）, `REQ-RES-005`, `REQ-RES-001`（2 時間負荷）, `REQ-RES-002`（固定チャンク境界［目安 `<= 60 s`］・簡易バッテリーポーリング・熱保護）, `REQ-RES-004`（ローカル参考ベンチ）, `REQ-OPS-003`, `REQ-DOM-006` は単一 GPU 排他ロック配下（`dedicated` 固定＋熱クールダウン）で実行する。境界 1 結合段の実行順は **① ローカル `provisional` 参考スループット計測 → ② `REQ-RES-002`（固定チャンク確定）→ ③ `REQ-OPS-003`（誤発火校正）→ ④ `REQ-DOM-006`（試行探索・スクランブル間分散実測・FP64 OOS 結合）** とし、境界 3-a ベースライン凍結直後に `calibrated` 条件で再ベンチマークして `Unlock 4/4` ③ の 6 上限を確定する。
 - **Sync-B3a（`boundary_3a` 科学 3 ステップ）**: `Step 1: CAL-001 / CAL-003(SE_real)` → `Sync-B3a (CAL-001 -> REQ-PHY-004)` → `Step 2: REQ-PHY-004 / CAL-003(SE_sim)` → `Step 3: REQ-SCP-001 MVP -> REQ-PHY-005 Phase (2) 凍結 -> CAL-002 & calibrated 再ベンチ` を厳守する。
 - **境界 3-b クラウド解禁順**: `REQ-OPS-005` クラウド緊急アラート疎通 → `REQ-RES-004` 最短 TTL 自動 `destroy` スモークテスト（実発報確認含む）→ 本探索解禁。
+
 ### 4.3 トラック横断 物理・数理・最適化ガードレール（基本設計申し送り）
 
 - **方式 (b) 非保存仕事 $P_{\text{nc}}$ の符号相殺防止（Track P）**: 積分の符号相殺を防ぐため $\int |P_{\text{nc}}|\,dt / E_0$ の併用と上限定義を `physics_invariants.json` に含める。

@@ -17,9 +17,9 @@
 ### CAL-002
 
 - **target_req**: `REQ-SCP-005`, `REQ-RES-004`
-- **updated_at**: `2026-12-31T13:00:00Z`
+- **updated_at**: `2026-12-31T16:26:00Z`
 - **what_tbd**: MCTS・軽量サロゲート導入判定に併用する「基準機（スカイキング（Sky King））比の相対改善率目標＋最小絶対秒ガード」（`REQ-SCP-002` の実機最小実用効果 SESOI［$+10\%$ または $+0.5\text{ s}$ の大きい方］と整合する探索側マイルストーン）。
-- **locked_contract**: 境界 3-a MVP 通過済み・通算資源上限未達（`eval_total_global`・軌道換算 `trajectory_equiv_count`・`gpu_wall_hours` の論理和上限契約は `REQ-SCP-005` / `REQ-RES-004` と同一）を前提とした `25,000` 評価後停滞ルール（同一 `crn_epoch_id` 窓）および `100,000` 評価未達ゲート（境界 1〜2 は未設定/無効；環境差で破綻する単独絶対秒目標ではなく基準機比相対改善率＋最小絶対秒ガードで判定）。
+- **locked_contract**: 境界 3-a MVP 通過済み・通算資源上限未達（`eval_total_global`・`eval_total_cloud`［クラウド実行時のみ適用、`eval_total_global` に包含］・軌道換算 `trajectory_equiv_count`・`gpu_wall_hours` の論理和上限契約は `REQ-SCP-005` / `REQ-RES-004` と同一）を前提とした `25,000` 評価後停滞ルール（同一 `crn_epoch_id` 窓）および `100,000` 評価未達ゲート（境界 1〜2 は未設定/無効；環境差で破綻する単独絶対秒目標ではなく基準機比相対改善率＋最小絶対秒ガードで判定）。
 - **why_deferred**: 定番 6 機体の実測天井とベースライン凍結版 Stage 1 シミュレータの基準機スコアを測る前に目標を決めると環境差やモデル尺度に対して非現実的な目標になるため。
 - **calibration_method**: 境界 3-a の定番 6 機体実測（特にスカイキング（Sky King））およびベースライン凍結版の初期基準ラン結果から、`REQ-SCP-002` の SESOI と整合する基準機比相対改善率目標と最小絶対秒ガードを確定記録する。
 - **freeze_timing**: 境界 3-a 完了・境界 3-b 本探索開始前

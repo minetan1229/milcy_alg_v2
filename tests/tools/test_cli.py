@@ -14,7 +14,7 @@ from tools.github_pr.api import GitHubApiError
 
 
 def test_cli_direct_script_help_runs() -> None:
-    repo_root = Path(__file__).resolve().parent.parent
+    repo_root = Path(__file__).resolve().parents[2]
     proc = subprocess.run(
         [sys.executable, str(repo_root / "tools" / "pr_ops.py"), "--help"],
         capture_output=True,

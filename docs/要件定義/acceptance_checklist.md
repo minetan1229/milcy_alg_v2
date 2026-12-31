@@ -34,7 +34,7 @@
 - [ ] `REQ-EXP-002`（[04](./04_experiment_and_print.md#req-exp-002)）: 境界 2/3 反復試行数・別枠トリム最大 3 投・本計測 8 投上限・相対引退・早期引退データ保持＆補填ログ監査合格
 - [ ] `REQ-EXP-003`（[04](./04_experiment_and_print.md#req-exp-003)）: 境界 3 の 24h 静置・セッション 10 分静置・温湿度記録・同一ブロック割付・`imbalanced_block` 隔離・直線折りトリム制限確認
 - [ ] `REQ-EXP-004`（[04](./04_experiment_and_print.md#req-exp-004)）: 無効試行欠番ゼロ・`0.2 s` ブラインド `bad_release`・`slate_alias` 一意 1 対 1 写像表＆ハッシュ照合確認
-- [ ] `REQ-EXP-005`（[04](./04_experiment_and_print.md#req-exp-005)）: iPad 2 台＋DC フリッカーレス照明運用（1 台目背面 4K 60fps CFR・AF/AWB/EIS OFF・PTS `±1 ms`・視覚クラップ開始/終了同期・$\le 0.034\text{ s}$ 再ラベリング・2 台目欠損時画角外ブロック隔離）確認
+- [ ] `REQ-EXP-005`（[04](./04_experiment_and_print.md#req-exp-005)）: iPad 2 台＋DC フリッカーレス照明運用（1 台目背面 60fps 以上 CFR［標準 4K 60fps、切替時は 1080p 120fps / 外部 CFR カメラ可］・AF/AWB/EIS OFF・PTS 許容幅［暫定 `±1 ms`、境界 1 確定］・視覚クラップ開始/終了同期・$\le 0.034\text{ s}$ 再ラベリング・2 台目欠損時画角外ブロック隔離）確認
 - [ ] `REQ-EXP-006`（[04](./04_experiment_and_print.md#req-exp-006)）: 白 A4 紙片 1 クリップ `mivio` 疎通（`schema_version` Fail Fast）・Python 2 次 OLS 4 区分（`+y_img = -Z_D` 写像・`scale_px_per_m > 0`・`ols_low_dof_warning`・`n>=14` 窓＋`0 <= frame_idx - t0_idx <= 12` 切り出し＆切り出し後 $\Delta t_{\text{ols}}$ 再検証）＆異常 6 パターン隔離合格
 - [ ] `REQ-PRT-001`（[04](./04_experiment_and_print.md#req-prt-001)）: 探索機・定番 6 機体の A4 100% 実寸 PDF 印刷パック（スケール実測 $\le 0.5\text{ mm}$）検品合格
 - [ ] `REQ-PRT-002`（[04](./04_experiment_and_print.md#req-prt-002)）: 一意手順書・検品寸法表同梱確認（ブラウザ 3D ビューアは `could` のため任意）

@@ -278,3 +278,14 @@ def test_http_error_caps_oversized_read_and_masks_encoded_boundary_token() -> No
     with pytest.raises(GitHubApiError) as exc_exact:
         GitHubClient(token, opener=FakeOpener([err_exact])).request_json("GET", "/p")
     assert str(exc_exact.value) == "GitHub API HTTP 422: exact_ok"
+
+
+def test_get_paginated_validates_max_pages() -> None:
+    opener = FakeOpener([])
+    client = GitHubClient("tok", opener=opener)
+    for bad_pages in (0, -1, False, True):
+        with pytest.raises(ValueError, match="max_pages"):
+            GitHubClient("tok", max_pages=bad_pages, opener=opener)
+        with pytest.raises(ValueError, match="max_pages"):
+            client.get_paginated("/p", max_pages=bad_pages)
+    assert opener.requests == []

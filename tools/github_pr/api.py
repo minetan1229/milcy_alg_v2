@@ -144,7 +144,8 @@ def _format_http_error(exc: urllib.error.HTTPError, token: str) -> GitHubApiErro
         )
         suffix = f" [rate_limit: {hint}]"
 
-    text = f"GitHub API HTTP {exc.code}: {detail or exc.reason}{suffix}"
+    summary = detail or mask_secrets(str(exc.reason), token)[:_MAX_ERROR_BODY_CHARS]
+    text = f"GitHub API HTTP {exc.code}: {summary}{suffix}"
     return GitHubApiError(
         mask_secrets(text, token), status=exc.code, retry_after=retry_after
     )

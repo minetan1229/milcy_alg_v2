@@ -2,7 +2,7 @@
 
 - `document_version`: `1.2.2`
 - `created_at`: `2026-12-21T15:54:00Z`
-- `updated_at`: `2026-12-30T16:45:00Z`
+- `updated_at`: `2026-12-31T12:45:00Z`
 - `status`: `in_review`
 - `scope`: 要件定義のみ（内部クラス設計・データストア実装・数値ソルバ詳細設計・実験手順細則は非規範の引き継ぎ文書へ分離。実行環境制約・機械的検証境界・外部連携契約のみ規範文書に含める）
 - `target_repository`: `https://github.com/minetan1229/milcy_alg_v2`
@@ -34,6 +34,7 @@
 | [calibration_parameters.md](./calibration_parameters.md) | 横断管理（校正） | Category B 意図的 `TBD` 3 項目（`CAL-001`〜`003`）と凍結契約 |
 | [glossary.md](./glossary.md) | 横断管理（用語・記号） | 用語定義・物理記号単一正本・`data_zone`×`phase_tag`×`scenario_mode` 対応表・RPO 3 階層 |
 | [acceptance_checklist.md](./acceptance_checklist.md) | 横断管理（受入） | Phase 0＋Stage 1 ゲート別 ID 参照チェックリスト（全 50 `REQ-*`＋3 `CAL-*` 100% 網羅） |
+| [preregistration_protocol.md](./preregistration_protocol.md) | 事前登録凍結 | 境界 2・3-a・3-c の計測開始前事前登録凍結項目（凍結前は TBD 許容、凍結後に強ロック昇格） |
 
 ## 文書構成インデックス（非規範・引き継ぎ退避文書）
 
@@ -42,4 +43,4 @@
 | file | role | contents |
 | --- | --- | --- |
 | [handoff_basic_design.md](./handoff_basic_design.md) | 非規範（基本設計退避） | リファレンス検証環境例、物理・最適化・ソフトウェア・CI・運用詳細の基本設計申し送り事項 |
-| [handoff_experiment_protocol.md](./handoff_experiment_protocol.md) | 非規範（実験計画退避） | 計測開始前事前登録凍結項目（統計検定・初速レンジ・共分散等）および現場運用参考手順 |
+| [handoff_experiment_protocol.md](./handoff_experiment_protocol.md) | 非規範（実験計画退避） | 現場運用参考手順（反復更新層。事前登録凍結項目は `preregistration_protocol.md` へ分離） |

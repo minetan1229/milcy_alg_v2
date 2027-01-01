@@ -10,6 +10,7 @@
 ## ドキュメント
 
 - [要件定義書](./docs/要件定義/main.md)
+- [ドキュメント制作ガイド](./docs/documentation_guide.md)（非規範：配置・検証・テンプレート／仕様正本は `docs/要件定義/`）
 - [プロジェクト運用コンテキスト](./.agents/projects.md)
 - [コーディングルール](./CONTRIBUTING.md)
 - [エージェント運用規約](./AGENTS.md)

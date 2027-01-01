@@ -10,12 +10,12 @@
   - **研究課題（RQ）・仮説・新規性・反証条件**: RQ は「無切断 A4 手折り紙飛行機の直線折り設計空間において、付加質量と低 Re 準定常剥離・スプリングバック摂動を含む最小 6DoF 物理基盤とロバスト $\text{CVaR}_{10}$ 最適化により、実機滞空時間を定量予測し既存定番機を上回る設計を自動発見できるか」と固定する。新規性は (a) 折り紙幾何制約・付加質量・実機摂動（`CAL-001`）を統合した検証済み最小物理基盤と、(b) 境界 3-c の事前登録済み独立ホールドアウト＋実機対決による Sim-to-Real 実証にある。反証条件は境界 3-c 論文ゲート（下記 $\rho, \text{MAE}, \text{sMAPE}_{100}$, 単機最大相対誤差）または `REQ-SCP-002` の実機優位性検定の未達とし、未達時は基準緩和せずネガティブ結果または `REQ-PHY-005` 改訂として報告する。
   - **初期主探索アルゴリズム族契約**: Stage 1 初期の主探索器は `REQ-SCP-005` に従い MCTS・軽量サロゲートを除外した **単一の進化的／品質多様性（QD）探索アルゴリズム族 1 系統** に限定し、`REQ-DOM-007` の多様性アーカイブへ接続する（具体的アルゴリズム選定・ハイパーパラメータ受け皿は [handoff_basic_design.md](./handoff_basic_design.md) 第 3 節へ委譲）。
   - 集計単位は「機体×公称投射条件の代表滞空時間（`specimen_id` 算術平均）」に一意化する。
-  - 境界 3-a の MVP ゲート（定番 6 機体）は Spearman $\rho \ge 0.80$・MAE $\le 0.45\text{ s}$・対称誤差 $\text{sMAPE}_{100} = \frac{100}{n}\sum \frac{\lvert\hat{T}_i - T_i\rvert}{\max((\lvert\hat{T}_i\rvert + \lvert T_i\rvert)/2,\, T_{\text{floor}})} \le 25\%$ を満たすこと。全誤差指標の算出前に $n \ge 1$・$T_{\text{floor}} > 0$・全要素 `isfinite(T̂_i) && isfinite(T_i) && T_i >= 0 && T̂_i >= 0` を必須とし、違反時は即不合格とする。Spearman $\rho$ は平均順位ベクトル間の Pearson 相関係数（同順位で誤る簡便式禁止）で算出し、`var <= eps`（定数配列含む）または `!isfinite(ρ)` は不合格とする。
+  - 境界 3-a の MVP ゲート（定番 6 機体）は Spearman $\rho \ge 0.80$・MAE $\le 0.45\text{ s}$・対称誤差 $\text{sMAPE}_{100} = \frac{100}{n}\sum \frac{\lvert\hat{T}_i - T_i\rvert}{\max((\lvert\hat{T}_i\rvert + \lvert T_i\rvert)/2,\, T_{\text{floor}})} \le 25\%$ を満たすこと。全誤差指標の算出前に $n \ge 1$・$T_{\text{floor}} > 0$・全要素 `isfinite(T̂_i) && isfinite(T_i) && T_i >= 0 && T̂_i >= 0` を必須とし、違反時は即不合格とする。Spearman $\rho$ は平均順位ベクトル間の Pearson 相関係数（同順位で誤る簡便式禁止）で算出し、FP64 評価前提で `var <= eps`（定数配列含む；`eps > 0` の具体値は基本設計で決定・境界 1 完了前までにオーナー承認により固定する未確定定数［[handoff_basic_design.md](./handoff_basic_design.md) 委譲、要件段階では具体値非決め打ち］）または `!isfinite(ρ)` は不合格とする。
   - ゼロ割ガード $T_{\text{floor}} = 0.05\text{ s}$ は、$\text{CVaR}_{10}$ 本体をクランプせず、`REQ-SCP-001`（$\text{sMAPE}_{100}$・単機最大相対誤差）および `REQ-EXP-002`（境界 2 相対誤差）の分母ゼロ割ガード、ならびに `REQ-DOM-006`（OOS ゲートの Fail-Safe 下限判定 $S_{\text{search}} \le T_{\text{floor}}$）に限り共通適用する。
   - 境界 3-c の論文ゲート（独立ホールドアウト設計：目標 $n \ge 15$ 設計、最低 $n \ge 10$ 設計を層別抽出；$n < 10$ は $\rho$ 算出前に Fail Fast 不合格）は $\rho \ge 0.90$・MAE $\le 0.30\text{ s}$・$\text{sMAPE}_{100} \le 15\%$・単機最大相対誤差 $\max_i \frac{\lvert\hat{T}_i - T_i\rvert}{\max(\lvert T_i\rvert, T_{\text{floor}})} \le 0.25$ を満たすこと。
   - 補助指標として RMSE（秒）・MAPE・$\rho$ のブートストラップ 95% CI に加え、エラーキャンセル検知のため **水平到達距離または滑空角・離散飛行モード（安定直線滑空／ポーポイズ／スパイラル／フリップ・宙返り）の一致率** を必須併記する。
 - **how_verify**: Analysis / Inspection: RQ・反証条件の凍結および初期主探索器が単一進化的／QD 族 1 系統（MCTS・サロゲート未混入）に限定されていることの確認に加え、境界 3-a 定番 6 機体および境界 3-c 独立ホールドアウト設計（$n \ge 10$）の実測・予測照合レポートで全数値ゲート（`NaN`/非負事前検査・平均順位 Pearson Spearman・$n < 10$ Fail Fast）、95% CI、および副指標併記を確認する。
-- **updated_at**: `2026-12-31T13:00:00Z`
+- **updated_at**: `2027-01-01T02:20:00Z`
 
 ### REQ-SCP-002
 

@@ -1,0 +1,32 @@
+# PR/push 時に tools/verify.py を実行する単一検証 CI ワークフロー（CI-1）。
+# REQ-OPS-007 / REQ-OPS-008 に従い最小権限・fetch-depth 0・孤立モードで実行する。
+
+name: verify-ci
+
+on:
+  pull_request:
+    branches: [master]
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  verify-ci:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: false
+      - name: Set up Python 3.12
+        run: uv python install 3.12
+      - name: Run single verification entrypoint
+        env:
+          VERIFY_BASE_REF: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || '' }}
+        run: uv run --no-cache --python 3.12 --with "ruff==0.17.6" --with "mypy==2.4.1" --with "pytest==9.2.0" python -I tools/verify.py

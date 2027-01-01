@@ -156,3 +156,41 @@ def test_verify_cli_isolated_mode_passes_on_clean_repo(tmp_path: Path) -> None:
     )
     assert proc.returncode == 0
     assert "ALL CHECKS PASSED" in proc.stdout
+
+
+def test_is_unlocked_doc_path_blocks_bypass_and_normative_docs() -> None:
+    assert verify._is_unlocked_doc_path("docs/plans/a.md") is True
+    assert verify._is_unlocked_doc_path("docs/要件定義/handoff_basic_design.md") is True
+    assert verify._is_unlocked_doc_path("docs/要件定義/todo.md") is True
+    assert verify._is_unlocked_doc_path("Docs/要件定義/01_scope.md") is False
+    assert (
+        verify._is_unlocked_doc_path("DOCS/要件定義/calibration_parameters.md") is False
+    )
+    assert verify._is_unlocked_doc_path("docs/要件定義/glossary.md") is False
+    assert verify._is_unlocked_doc_path("docs/evil.py") is False
+
+
+def test_check_docs_gate_handles_invalid_utf8_and_repo_escape(tmp_path: Path) -> None:
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs" / "bad.md").write_bytes(b"\xff\xfe\xfd")
+    (tmp_path / "docs" / "escape.md").write_text(
+        "[outside](../../../../../../etc/passwd)\n", encoding="utf-8"
+    )
+    errors = verify.check_docs_gate(tmp_path, ["docs/bad.md", "docs/escape.md"])
+    assert any("invalid UTF-8" in e and "docs/bad.md" in e for e in errors)
+    assert any("broken relative link" in e and "docs/escape.md" in e for e in errors)
+
+
+def test_check_python_quality_ignores_zero_skipped(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    (tmp_path / "tools").mkdir()
+    monkeypatch.setattr(shutil, "which", lambda name: f"/usr/bin/{name}")
+
+    def _fake_run(cmd: Any, repo_root: Path) -> tuple[int, str]:
+        if "-m" in cmd and "pytest" in cmd:
+            return 0, "10 passed, 0 skipped in 0.10s"
+        return 0, "ok"
+
+    monkeypatch.setattr(verify, "_run_tool", _fake_run)
+    assert verify.check_python_quality(tmp_path) == []

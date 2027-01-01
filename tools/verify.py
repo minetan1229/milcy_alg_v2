@@ -77,7 +77,6 @@ _FORBIDDEN_PLACEHOLDERS: tuple[str, ...] = (
 _INLINE_CODE_RE = re.compile(r"`[^`]*`")
 _MD_LINK_RE = re.compile(r"!?\[[^\]]*\]\(([^)]+)\)")
 _HANDOFF_ALLOW_RE = re.compile(r"^docs/要件定義/handoff_[^/]+\.md$")
-_LOCKED_DOC_RE = re.compile(r"^docs/要件定義/0[1-6]_[^/]+\.md$")
 _SKIPPED_OR_XFAIL_RE = re.compile(r"\b(\d+)\s+(skipped|xfailed|xpassed)\b")
 
 
@@ -174,6 +173,7 @@ def _is_tbd_exempt(rel_posix: str) -> bool:
 
 def _check_markdown_links(repo_root: Path, rel: str, text: str) -> list[str]:
     errors: list[str] = []
+    repo_root_resolved = repo_root.resolve()
     doc_dir = (repo_root / rel).parent
     for line_no, stripped in _strip_fenced_and_inline_code(text.splitlines()):
         for match in _MD_LINK_RE.finditer(stripped):
@@ -184,7 +184,7 @@ def _check_markdown_links(repo_root: Path, rel: str, text: str) -> list[str]:
             if not path_part:
                 continue
             resolved = (doc_dir / path_part).resolve()
-            if not resolved.exists():
+            if not resolved.is_relative_to(repo_root_resolved) or not resolved.exists():
                 errors.append(f"broken relative link in {rel}:{line_no} -> {target}")
     return errors
 
@@ -198,7 +198,11 @@ def check_docs_gate(repo_root: Path, rel_paths: Sequence[str]) -> list[str]:
         full = repo_root / rel
         if not full.is_file():
             continue
-        text = full.read_text(encoding="utf-8")
+        try:
+            text = full.read_text(encoding="utf-8")
+        except UnicodeDecodeError as exc:
+            errors.append(f"invalid UTF-8 in {rel}: {exc.reason}")
+            continue
         errors.extend(_check_markdown_links(repo_root, rel, text))
         if _is_tbd_exempt(rel):
             continue
@@ -210,13 +214,14 @@ def check_docs_gate(repo_root: Path, rel_paths: Sequence[str]) -> list[str]:
 
 
 def _is_unlocked_doc_path(rel_posix: str) -> bool:
-    norm = unicodedata.normalize("NFC", rel_posix)
-    lowered = norm.lower()
-    if not lowered.startswith("docs/"):
+    lowered = unicodedata.normalize("NFC", rel_posix).lower()
+    if not lowered.startswith("docs/") or not lowered.endswith(".md"):
         return False
-    if _LOCKED_DOC_RE.match(norm):
-        return False
-    return norm != "docs/要件定義/calibration_parameters.md"
+    if lowered.startswith("docs/要件定義/"):
+        return bool(
+            _HANDOFF_ALLOW_RE.match(lowered) or lowered == "docs/要件定義/todo.md"
+        )
+    return True
 
 
 def is_docs_fast_only(repo_root: Path, base_ref: str | None) -> bool:
@@ -290,11 +295,14 @@ def check_python_quality(repo_root: Path) -> list[str]:
     if rc != 0:
         errors.append(f"pytest failed:\n{out}")
         return errors
-    match = _SKIPPED_OR_XFAIL_RE.search(out)
-    if match:
-        errors.append(
-            f"unapproved skipped/xfail detected in pytest output: {match.group(0)}"
-        )
+    non_empty = [line.strip() for line in out.splitlines() if line.strip()]
+    summary_line = non_empty[-1] if non_empty else ""
+    for match in _SKIPPED_OR_XFAIL_RE.finditer(summary_line):
+        if int(match.group(1)) > 0:
+            errors.append(
+                f"unapproved skipped/xfail detected in pytest output: {match.group(0)}"
+            )
+            break
     return errors
 
 
@@ -331,7 +339,6 @@ def run_verify(
     mode = "docs_fast" if docs_fast else "full"
     print(f"[verify] mode={mode} files={len(rel_paths)}")
 
-    steps: list[tuple[str, list[str]]] = []
     all_errors: list[str] = []
 
     checks: list[tuple[str, Callable[[], list[str]]]] = [
@@ -344,7 +351,6 @@ def run_verify(
 
     for name, fn in checks:
         errs = fn()
-        steps.append((name, errs))
         if errs:
             all_errors.extend(f"[{name}] {e}" for e in errs)
             if not run_all:

@@ -2,7 +2,7 @@
 
 - `document_version`: `0.2.1`
 - `created_at`: `2027-01-01T01:37:00Z`
-- `updated_at`: `2027-01-01T18:48:53Z`
+- `updated_at`: `2027-01-01T23:13:03Z`
 - `normative`: `false`
 - `status`: `active`
 - `binding_role`: `guidance`（ユーザー明示指示による `AGENTS.md` L25 例外配置の非規範トラッカー。通常計画は `docs/plans/` 配置、`handoff_*.md` のような TBD 免除対象外。規範正本は [main.md](./main.md) 配下の `01`〜`06`・[traceability_matrix.md](./traceability_matrix.md)・[acceptance_checklist.md](./acceptance_checklist.md)）
@@ -18,7 +18,7 @@
 
 ## 2. 現状の全体像（60 秒サマリ）
 
-現在は **「要件定義の文書整備・Phase 0a 検証基盤・初回 ADR 5 本・基本設計への引き継ぎ分離（[docs/基本設計/future.md](../基本設計/future.md)）が完了し、Phase 0 出口の人間確認（2 件）を残す段階」** です。要件定義 53 ID（50 `REQ-*`＋3 `CAL-*`）、`tools/verify.py`、`.github/workflows/verify.yml`（`verify-ci`）、`tools/github_pr/merge_guard.py`、初回 ADR 5 本（`docs/adr/`）、および基本設計引き継ぎ要件集（[docs/基本設計/future.md](../基本設計/future.md)）は `master` へマージ済みです。下流の **境界 1／基本設計本体（`docs/基本設計/main.md` 空・`uv.lock` / `CMakeLists.txt` / `src/` 未作成）および境界 2〜3（10 件）** は未着手です。
+現在は **「要件定義の文書整備・Phase 0a 検証基盤・初回 ADR 5 本・基本設計への引き継ぎ分離（[docs/基本設計/future.md](../基本設計/future.md)）が完了し、Phase 0 出口の人間確認（3 件）を残す段階」** です。要件定義 53 ID（50 `REQ-*`＋3 `CAL-*`）、`tools/verify.py`、`.github/workflows/verify.yml`（`verify-ci`）、`tools/github_pr/merge_guard.py`、初回 ADR 5 本（`docs/adr/`）、および基本設計引き継ぎ要件集（[docs/基本設計/future.md](../基本設計/future.md)）は `master` へマージ済みです。下流の **境界 1／基本設計本体（`docs/基本設計/main.md` 空・`uv.lock` / `CMakeLists.txt` / `src/` 未作成）および境界 2〜3（10 件）** は未着手です。
 
 ```mermaid
 flowchart LR
@@ -59,8 +59,8 @@ pie showData
 | 1-3 | 品質特性の優先順位（トレードオフ） | 一部完了 | KISS/YAGNI 優先（[AGENTS.md](../../AGENTS.md)）・初回 ADR（[20270101-01](../adr/20270101-01-quality-attribute-priorities.md)） | 基本設計（`docs/基本設計/main.md`）への設計トレードオフ展開 |
 | 2-1 | コンテキスト図・コンテナ構成図 | 未着手 | 外部連携・構成のテキスト記述のみ | C4 コンテキスト図・コンテナ構成図 0 件（`docs/基本設計/main.md` は空） |
 | 2-2 | 単一方向依存・循環依存なし | 一部完了 | 単方向分離（`REQ-SCP-004`）・要件 DAG（[traceability_matrix.md](./traceability_matrix.md)） | 本体 `src/` 未作成・`src/` 向け静的依存グラフ検査の接続 |
-| 2-3 | データの正とライフサイクル | 一部完了 | 4隔離領域・SQLite WAL（`REQ-DAT-002` `should`）・4階層ID・追記専用/削除2区分（[06](./06_data_operations_security.md)）・ADR（[20270101-04](../adr/20270101-04-four-tier-ascii-id-and-immutability.md)） | 最小 SQLite DDL・`schema_version` 移行戦略・バックアップ保持世代数確定・実装 |
-| 2-4 | 公開 API・契約とバージョニング | 一部完了 | CLI 12操作・`mivio`契約・3点一致・Stage 2枠・非互換 Fail Fast（[04](./04_experiment_and_print.md), [05](./05_runtime_and_compute.md)） | 機械可読スキーマ（JSON Schema等）・バンプ時移行/廃止手順・契約テスト |
+| 2-3 | データの正とライフサイクル | 一部完了 | 4隔離領域・ID 台帳（`REQ-DAT-003`）とカタログ照会（`REQ-DAT-002` `should`）・4階層ID・追記専用/削除2区分（[06](./06_data_operations_security.md)）・ADR（[20270101-04](../adr/20270101-04-four-tier-ascii-id-and-immutability.md)） | 最小 SQLite DDL・`schema_version` 移行戦略・バックアップ保持世代数確定・実装 |
+| 2-4 | 公開 API・契約とバージョニング | 一部完了 | CLI 15操作・`mivio`契約・3点一致・Stage 2枠・非互換 Fail Fast（[04](./04_experiment_and_print.md), [05](./05_runtime_and_compute.md)） | 機械可読スキーマ（JSON Schema等）・バンプ時移行/廃止手順・契約テスト |
 | 3-1 | 外部通信タイムアウト・リトライ・冪等性 | 一部完了 | Webhook 2秒/429尊重（`REQ-OPS-005`）・チャンク `sha256` 冪等キー（`REQ-RES-003`） | 本体（Vast.ai `destroy`/請求API・Webhook）のバックオフ・冪等性設計と実装 |
 | 3-2 | SPOF と縮退動作 | 一部完了 | 1台完結方針・温度センサ/2台目iPad/Webhook遮断時の縮退要件（[04](./04_experiment_and_print.md), [05](./05_runtime_and_compute.md)） | 意図的受容 SPOF と緩和策・縮退動作の集約一覧表および障害注入テスト |
 | 3-3 | 脅威モデル・認証認可・暗号化・秘密管理 | 一部完了 | AI バイパス防壁（`REQ-OPS-008`）・`merge_guard.py`・`verify.py` 秘密スキャン・PAT 最小権限 | 軽量脅威対策一覧（Public漏洩/AIバイパス/クラウド鍵）・失効手順・マスク正規表現正本 |
@@ -75,7 +75,7 @@ pie showData
 
 ## 5. 優先順位付き ToDo（次にやること）
 
-- **進捗サマリ（`master: 038fbab` 時点）**: 完了 `3 / 15` 件（`- [x]`：Phase 0a 検証基盤・マージガード・初回 ADR 5 本）／未完了 `12 / 15` 件（`- [ ]`：Phase 0 出口人間確認 2 件＋境界 1〜3 実装・基本設計・実機実験 10 件）。要件定義の文書整備および基本設計への引き継ぎ分離は [docs/基本設計/future.md](../基本設計/future.md) にて完了済みです。
+- **進捗サマリ（`master: 038fbab` 時点）**: 完了 `3 / 16` 件（`- [x]`：Phase 0a 検証基盤・マージガード・初回 ADR 5 本）／未完了 `13 / 16` 件（`- [ ]`：Phase 0 出口人間確認 3 件＋境界 1〜3 実装・基本設計・実機実験 10 件）。要件定義の文書整備および基本設計への引き継ぎ分離は [docs/基本設計/future.md](../基本設計/future.md) にて完了済みです。
 
 ### P0：Phase 0 出口ブロッカー（基本設計・本流 `src/` マージ前の必須ゲート）
 
@@ -83,6 +83,7 @@ pie showData
 - [x] `[AI/実装]` `tools/pr_ops.py` の `merge` に変更ファイル検査（`tools/github_pr/merge_guard.py`）を追加し、評価系・ロック対象パス変更時の自動マージを fail-closed 拒否する＋単体テストを追加する（`REQ-OPS-007` (2), `REQ-OPS-008` (1)）
 - [ ] `[人間]` `CI-1` 初回 green 後、GitHub Ruleset で必須ステータスチェック `verify-ci`（`RS-2`）を有効化する（[.agents/projects.md](../../.agents/projects.md)）
 - [ ] `[人間]` [acceptance_checklist.md](./acceptance_checklist.md) の Phase 0 移行項目（人間承認による `AGENTS.md` 整合確認、`holdout_final` 物理分離、`git worktree` 稼働確認）を完了する
+- [ ] `[人間]` 境界 1 の着手前を期限とする未決事項（`OI-10`, `OI-22`, `OI-25`, `OI-28`）を決め、実装に関わっていない人か別の AI セッションによる独立レビューを受けて、要件定義書を承認する（[main.md](./main.md) の「版と承認」）
 
 ### P1（境界 1 開始）：`Sync-1` 最小契約ロック・極小 PoC 実測（机上設計の手戻り防止）
 
@@ -97,10 +98,10 @@ pie showData
 
 ※基本設計へ託す要件・設計領域の整理は [docs/基本設計/future.md](../基本設計/future.md) へ分離済みです（以下の `docs/基本設計/main.md` 確定・スキーマ策定・結合検証自体は未着手）。
 
-- [ ] `[AI/実装]` PoC 実測を踏まえ `docs/基本設計/main.md` を [設計・計画テンプレート](../templates/design_or_plan.md) に沿って確定する（C4 コンテキスト/コンテナ Mermaid 図、レイヤー単方向依存図、意図的受容 SPOF 表、統一構造化ログ＆メトリクス表、アラート初動チェックリスト、1 ページ復旧ランブック、`REQ-DAT-002`［`should`］最小 SQLite WAL DDL＋追記専用チャンク中心の移行/ロールバック方針）
+- [ ] `[AI/実装]` PoC 実測を踏まえ `docs/基本設計/main.md` を [設計・計画テンプレート](../templates/design_or_plan.md) に沿って確定する（C4 コンテキスト/コンテナ Mermaid 図、レイヤー単方向依存図、意図的受容 SPOF 表、統一構造化ログ＆メトリクス表、アラート初動チェックリスト、1 ページ復旧ランブック、`REQ-DAT-002`［`should`］照会の最小 SQLite DDL＋追記専用チャンク中心の移行/ロールバック方針）
 - [ ] `[AI/実装]` CLI・`mivio` サイドカー JSON・チェックポイント・監査ログの機械可読スキーマ（JSON Schema 等）と `schema_version` バンプ時の移行・廃止ルール、および軽量脅威対策一覧（Public 漏洩・AI バイパス・クラウド鍵悪用）・手動失効手順・秘密マスク正規表現正本を確定する
 - [ ] `[AI/実装]` 単機 GPU 排他スロット（`dedicated`＋熱クールダウン）で 4 段結合（① `provisional` 参考スループット → ② `REQ-RES-002` 固定チャンク `<= 60 s` 確定 → ③ `REQ-OPS-003` 誤発火校正 → ④ `REQ-DOM-006` 試行探索・分散実測・FP64 OOS 結合）を実施し、境界 1 出口前必須の復旧検証（`REQ-DAT-005` 月次リストア検証スクリプト/記録様式・`REQ-RES-006` RTO 5 分/30 分実測訓練）を完了する
-- [ ] `[人間・AI]` 実験設備・記録容量の事前点検（iPad 第 10 世代 2 台の光学・照明チェック［`REQ-EXP-005`: チェッカーボード `< 1%`・RSS 不確かさ表・DC フリッカーレス照明・AF/AWB/EIS OFF］、外付け SSD 容量確保［`REQ-DAT-005`: 4K 60fps 約 400 MB/分/台・2 世代 0.36〜2.72 TB］）と、代表シナリオ反証レビュー記録・[KNOWLEDGE.md](../../KNOWLEDGE.md) 反映を実施する
+- [ ] `[人間・AI]` 実験設備・記録容量の事前点検（iPad 第 10 世代 2 台の光学・照明チェック［`REQ-EXP-005`: チェッカーボード `< 1%`・RSS 不確かさ表・DC フリッカーレス照明・AF/AWB/EIS OFF］、外付け SSD 容量確保［`REQ-DAT-005`: 4K 60fps 約 400 MB/分/台・2 つの写しで 0.36〜4.08 TB］）と、代表シナリオ反証レビュー記録・[KNOWLEDGE.md](../../KNOWLEDGE.md) 反映を実施する
 
 ### P3：境界 2〜3 実機検証・`CAL-*` 確定・条件付きクラウドバースト
 
@@ -110,5 +111,5 @@ pie showData
 
 ## 6. 個人研究・物理バッチ基盤としての YAGNI 線引きと未検証事項
 
-- **意図的に軽量化・非適用とする Web サービス向け項目（および残す必須代替）**: 常時稼働率（99.9% 等）・Web API 型 p95/p99 SLA・24/7 オンコール（自動停止＋非ブロッキング Webhook で代替）、分散サーキットブレーカー（一次防波堤［プリペイド上限・デッドマン TTL］＋統一停止式［`!isfinite` 即時停止］＋連続 100 棄却停止で代替）、OpenTelemetry 的 `trace_id`・エンドユーザー PII 保護（`run_id`/`chunk_id`/`crn_epoch_id`/`cal_set_hash` 等の研究系相関 ID で代替）、Terraform 等の本格 IaC・カナリアデプロイ（`uv.lock`/`CMakeLists.txt` 必須フラグ・CUDA 12.x 固定の決定論再現で代替）、計算 PC/運用者の HA 冗長化・フル STRIDE・KMS/保存時暗号化・自動鍵ローテーション・SLO バーンレート型ページング（1 台完結・`.env` 分離・手動失効手順で代替）。
+- **意図的に軽量化・非適用とする Web サービス向け項目（および残す必須代替）**: 常時稼働率（99.9% 等）・Web API 型 p95/p99 SLA・24/7 オンコール（自動停止＋非ブロッキング Webhook で代替）、分散サーキットブレーカー（一次防波堤［プリペイド上限・デッドマン TTL］＋統一停止式［`!isfinite` 即時停止］＋連続 100 棄却停止で代替）、OpenTelemetry 的 `trace_id`・エンドユーザー PII 保護（`run_id`/`chunk_id`/`crn_epoch_id`/`cal_set_hash` 等の研究系相関 ID で代替）、Terraform 等の本格 IaC・カナリアデプロイ（`uv.lock`/`CMakeLists.txt` 必須フラグ・CUDA 12.x 固定の決定論再現で代替）、計算 PC/運用者の HA 冗長化・フル STRIDE・KMS による鍵管理・手元の PC と外部媒体の保存時暗号化（保管用のクラウドに置く写しは暗号化する；`REQ-DAT-005` (4)）・自動鍵ローテーション・SLO バーンレート型ページング（1 台完結・`.env` 分離・手動失効手順で代替）。
 - **未検証事項（ローカルクローン確認範囲外）**: GitHub サーバ側の Ruleset（`RS-1`/`RS-2`）、Secret Scanning / Push Protection、および AI 用 fine-grained PAT の実権限スコープ（`workflows:write = None` 等）はリモート管理画面での人間確認が必要。

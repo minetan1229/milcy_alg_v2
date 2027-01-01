@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import posixpath
 import re
 import shutil
 import subprocess
@@ -77,6 +78,8 @@ _FORBIDDEN_PLACEHOLDERS: tuple[str, ...] = (
 _INLINE_CODE_RE = re.compile(r"`[^`]*`")
 _MD_LINK_RE = re.compile(r"!?\[[^\]]*\]\(([^)]+)\)")
 _HANDOFF_ALLOW_RE = re.compile(r"^docs/要件定義/handoff_[^/]+\.md$")
+_REQ_DIR_PREFIX = "docs/要件定義/"
+_REQ_INDEX_REL = "docs/要件定義/main.md"
 _SKIPPED_OR_XFAIL_RE = re.compile(r"\b(\d+)\s+(skipped|xfailed|xpassed)\b")
 
 
@@ -171,26 +174,89 @@ def _is_tbd_exempt(rel_posix: str) -> bool:
     )
 
 
+def _parse_relative_link_path(raw_target: str) -> str | None:
+    stripped = raw_target.strip()
+    if not stripped:
+        return None
+    if stripped.startswith("<") and ">" in stripped:
+        target = stripped[1 : stripped.index(">")].strip()
+    else:
+        target = stripped.split()[0]
+    if not target or target.startswith(("http://", "https://", "mailto:", "#")):
+        return None
+    return target.split("#", 1)[0].split("?", 1)[0] or None
+
+
+def _resolve_repo_relative_posix(doc_rel: str, path_part: str) -> str | None:
+    if path_part.startswith("/") or "\\" in path_part:
+        return None
+    base_dir = posixpath.dirname(doc_rel)
+    joined = posixpath.normpath(posixpath.join(base_dir, path_part))
+    if joined in ("", ".") or joined == ".." or joined.startswith("../"):
+        return None
+    return joined
+
+
 def _check_markdown_links(repo_root: Path, rel: str, text: str) -> list[str]:
     errors: list[str] = []
     repo_root_resolved = repo_root.resolve()
     doc_dir = (repo_root / rel).parent
     for line_no, stripped in _strip_fenced_and_inline_code(text.splitlines()):
         for match in _MD_LINK_RE.finditer(stripped):
-            target = match.group(1).strip().strip("<>")
-            if not target or target.startswith(("http://", "https://", "mailto:", "#")):
-                continue
-            path_part = target.split("#", 1)[0].split("?", 1)[0]
-            if not path_part:
+            path_part = _parse_relative_link_path(match.group(1))
+            if path_part is None:
                 continue
             resolved = (doc_dir / path_part).resolve()
             if not resolved.is_relative_to(repo_root_resolved) or not resolved.exists():
-                errors.append(f"broken relative link in {rel}:{line_no} -> {target}")
+                raw = match.group(1).strip()
+                errors.append(f"broken relative link in {rel}:{line_no} -> {raw}")
     return errors
 
 
+def _extract_linked_rel_paths(doc_rel: str, text: str) -> set[str]:
+    linked: set[str] = set()
+    for _, stripped in _strip_fenced_and_inline_code(text.splitlines()):
+        for match in _MD_LINK_RE.finditer(stripped):
+            if match.group(0).startswith("!"):
+                continue
+            path_part = _parse_relative_link_path(match.group(1))
+            if path_part is None:
+                continue
+            rel_target = _resolve_repo_relative_posix(doc_rel, path_part)
+            if rel_target is not None:
+                linked.add(rel_target)
+    return linked
+
+
+def _check_requirements_toc(repo_root: Path, rel_paths: Sequence[str]) -> list[str]:
+    """Verify every tracked Markdown file under docs/要件定義/ is linked in main.md."""
+    req_md_files = [
+        unicodedata.normalize("NFC", orig)
+        for orig in rel_paths
+        if unicodedata.normalize("NFC", orig).startswith(_REQ_DIR_PREFIX)
+        and orig.lower().endswith(".md")
+    ]
+    if not req_md_files:
+        return []
+    index_path = repo_root / _REQ_INDEX_REL
+    if _REQ_INDEX_REL not in req_md_files or not index_path.is_file():
+        return [f"missing required TOC index: {_REQ_INDEX_REL}"]
+
+    try:
+        index_text = index_path.read_text(encoding="utf-8")
+    except UnicodeDecodeError:
+        return []
+
+    linked_targets = _extract_linked_rel_paths(_REQ_INDEX_REL, index_text)
+    return [
+        f"missing TOC entry in {_REQ_INDEX_REL} for: {rel}"
+        for rel in sorted(req_md_files)
+        if rel != _REQ_INDEX_REL and rel not in linked_targets
+    ]
+
+
 def check_docs_gate(repo_root: Path, rel_paths: Sequence[str]) -> list[str]:
-    """Validate Markdown relative links and forbidden placeholders on repo docs."""
+    """Validate Markdown links, forbidden placeholders, and requirements TOC."""
     errors: list[str] = []
     for rel in rel_paths:
         if not rel.lower().endswith(".md"):
@@ -210,6 +276,7 @@ def check_docs_gate(repo_root: Path, rel_paths: Sequence[str]) -> list[str]:
             for token in _FORBIDDEN_PLACEHOLDERS:
                 if token in stripped:
                     errors.append(f"forbidden placeholder {token!r} in {rel}:{line_no}")
+    errors.extend(_check_requirements_toc(repo_root, rel_paths))
     return errors
 
 

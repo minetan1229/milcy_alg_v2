@@ -6,4 +6,16 @@ Public リポジトリ衛生: 秘密情報（PAT・Webhook URL・資格情報）
 
 ## 記録フォーマット
 
-- `YYYY-MM-DD | 事象 | 原因 | 再発防止策`
+- `K-001 | YYYY-MM-DD | tag1,tag2 | 事象 | 原因 | 再発防止策`
+- 旧 4 列形式（`YYYY-MM-DD | 事象 | 原因 | 再発防止策`）も `tools/knowledge.py` で後方互換読み取り可能。
+
+## 使い方（tools/knowledge.py）
+
+```bash
+python3 tools/knowledge.py add --tags tools,git \
+  --incident "事象" --cause "原因" --prevention "再発防止策"
+python3 tools/knowledge.py load --tag tools --limit 10
+python3 tools/knowledge.py validate
+```
+
+## 記録一覧

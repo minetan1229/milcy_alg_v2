@@ -26,6 +26,10 @@ _EXACT_PROTECTED_FILES: Mapping[str, str] = {
     ".gitignore": "governance_or_config",
     "uv.lock": "governance_or_config",
     "tests/conftest.py": "evaluation_or_governance",
+    "docs/要件定義/main.md": "normative_requirement",
+    "docs/要件定義/traceability_matrix.md": "normative_requirement",
+    "docs/要件定義/glossary.md": "normative_requirement",
+    "docs/要件定義/acceptance_checklist.md": "normative_requirement",
     "docs/要件定義/calibration_parameters.md": "calibration_parameters",
 }
 

@@ -142,6 +142,27 @@ def _init_git_repo(tmp_path: Path) -> None:
     subprocess.run(["git", "config", "user.name", "Test"], cwd=tmp_path, check=True)
 
 
+def test_is_unlocked_doc_path_blocks_bypass_and_normative_docs() -> None:
+    assert verify._is_unlocked_doc_path("docs/plans/roadmap.md") is True
+    assert verify._is_unlocked_doc_path("docs/要件定義/handoff_basic_design.md") is True
+    assert verify._is_unlocked_doc_path("docs/要件定義/todo.md") is True
+    assert verify._is_unlocked_doc_path("docs/evil.py") is False
+    assert verify._is_unlocked_doc_path("docs/holdout_final/note.md") is False
+    assert (
+        verify._is_unlocked_doc_path("docs/要件定義/01_scope_and_roadmap.md") is False
+    )
+    assert verify._is_unlocked_doc_path("docs/要件定義/main.md") is False
+    assert verify._is_unlocked_doc_path("docs/要件定義/traceability_matrix.md") is False
+    assert verify._is_unlocked_doc_path("docs/要件定義/glossary.md") is False
+    assert (
+        verify._is_unlocked_doc_path("docs/要件定義/acceptance_checklist.md") is False
+    )
+    assert (
+        verify._is_unlocked_doc_path("docs/要件定義/calibration_parameters.md") is False
+    )
+    assert verify._is_unlocked_doc_path("tools/verify.py") is False
+
+
 def test_is_docs_fast_only_enforces_locked_case_dirty_and_injection(
     tmp_path: Path,
 ) -> None:
@@ -281,6 +302,34 @@ def test_inspect_junit_xml_edge_cases_and_deselected(
         encoding="utf-8",
     )
     assert verify._inspect_junit_xml(zero_xml) == ["pytest collected 0 tests"]
+    wrapped_ok = tmp_path / "wrapped_ok.xml"
+    wrapped_ok.write_text(
+        "<testsuites>"
+        '<testsuite tests="2" skipped="0" failures="0" errors="0"/>'
+        "</testsuites>",
+        encoding="utf-8",
+    )
+    assert verify._inspect_junit_xml(wrapped_ok) == []
+    wrapped_fail = tmp_path / "wrapped_fail.xml"
+    wrapped_fail.write_text(
+        "<testsuites>"
+        '<testsuite tests="2" skipped="0" failures="1" errors="0"/>'
+        "</testsuites>",
+        encoding="utf-8",
+    )
+    assert verify._inspect_junit_xml(wrapped_fail) == [
+        "pytest reported failures=1, errors=0"
+    ]
+    wrapped_err = tmp_path / "wrapped_err.xml"
+    wrapped_err.write_text(
+        "<testsuites>"
+        '<testsuite tests="2" skipped="0" failures="0" errors="1"/>'
+        "</testsuites>",
+        encoding="utf-8",
+    )
+    assert verify._inspect_junit_xml(wrapped_err) == [
+        "pytest reported failures=0, errors=1"
+    ]
 
     (tmp_path / "tools").mkdir()
     monkeypatch.setattr(verify, "_resolve_tool", lambda name: f"/usr/bin/{name}")

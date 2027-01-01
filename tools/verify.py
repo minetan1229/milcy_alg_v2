@@ -119,7 +119,6 @@ _ANCHOR_STRIP_RE = re.compile(r"[^\w\s-]", re.UNICODE)
 _HTML_ID_RE = re.compile(r"""\b(?:id|name)\s*=\s*["']([^"']+)["']""")
 _INLINE_CODE_RE = re.compile(r"(`+)(?!`)(.+?)(?<!`)\1(?!`)")
 _HANDOFF_ALLOW_RE = re.compile(r"^docs/要件定義/handoff_[^/]+\.md$")
-_LOCKED_DOC_RE = re.compile(r"^docs/要件定義/0[1-6]_[^/]+\.md$")
 _CAL_HEADING_RE = re.compile(r"^###\s+CAL-\d+\b")
 _CAL_WHAT_TBD_RE = re.compile(r"^\s*-\s+\*\*what_tbd\*\*:")
 _DESELECTED_RE = re.compile(r"\b(\d+)\s+deselected\b")
@@ -501,15 +500,17 @@ def _is_unlocked_doc_path(rel_posix: str) -> bool:
     norm = unicodedata.normalize("NFC", rel_posix).replace("\\", "/")
     lowered = norm.lower()
     parts = lowered.split("/")
-    if not lowered.startswith("docs/"):
+    if not lowered.startswith("docs/") or not lowered.endswith(".md"):
         return False
     if "holdout_final" in parts:
         return False
     if parts[-1] in ("physics_invariants.json", "gate_tuning_provisional.json"):
         return False
-    if _LOCKED_DOC_RE.match(lowered):
-        return False
-    return lowered != "docs/要件定義/calibration_parameters.md"
+    if lowered.startswith("docs/要件定義/"):
+        return bool(
+            _HANDOFF_ALLOW_RE.match(lowered) or lowered == "docs/要件定義/todo.md"
+        )
+    return True
 
 
 def _parse_nul_name_status(stdout_bytes: bytes) -> list[str] | None:
@@ -605,7 +606,7 @@ def _inspect_junit_xml(xml_path: Path) -> list[str]:
     try:
         tree = ET.parse(xml_path)
         root = tree.getroot()
-        suites = [root] if root.tag == "testsuite" else list(root.findall("testsuite"))
+        suites = [root] if root.tag == "testsuite" else list(root.iter("testsuite"))
         total_tests = sum(int(s.attrib.get("tests", "0")) for s in suites)
         total_skipped = sum(int(s.attrib.get("skipped", "0")) for s in suites)
         total_failures = sum(int(s.attrib.get("failures", "0")) for s in suites)

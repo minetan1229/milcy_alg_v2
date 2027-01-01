@@ -2,6 +2,34 @@
 
 上位目次: [main.md](./main.md) / 追跡: [traceability_matrix.md](./traceability_matrix.md) / 用語・記号正本: [glossary.md](./glossary.md)
 
+
+## 全体構成図（視覚ガイド）
+
+本節の図は全体把握のための非規範視覚ガイドであり、条件・数値の単一正本は各 `REQ-PHY-*` 本文とする。
+
+### 図 1: 3 段階数値検証ゲート（Gate A → Gate A+ → Gate B）とモデル境界（`REQ-PHY-001`〜`003`）
+
+```mermaid
+flowchart LR
+  IN["REQ-PHY-002: 低Re薄板空力・付加質量方式(b)・2軸片持ち梁剛性 (2-Way FSI除外)"] --> GA["Gate A (CI / FP64): 保存則・収束次数・慣性Fail Fast・対称残差"]
+  GA --> GAP["Gate A+ (実機前必須 / FP64): 古典解析解4点・感度符号・独立2D 3DoF検算"]
+  GAP --> GB["Gate B (探索時 / FP32): NaN/Inf・数値エネルギー超過・非保存仕事有界監視・FP64パリティ"]
+  GB --> S2["REQ-PHY-003: Stage 2 拡張メタデータ枠 (q_dyn,max / mu_aero / k_max)"]
+```
+
+### 図 2: 感度分析・離散アブレーション・2 段階フリーズ統治（`REQ-PHY-004`, `REQ-PHY-005`）
+
+```mermaid
+flowchart TD
+  SA["REQ-PHY-004: Morris法スクリーニング -> Sobol S_Ti (<0.05固定化)"] --> CUT["打ち切り基準: 出力ノイズフロア sigma_t,floor (CAL-001)"]
+  ABL["外部シナリオJSON 離散物理項アブレーション"] --> CUT
+  CUT --> FRZ1["REQ-PHY-005 Phase(1): 境界1 暫定構造凍結"]
+  FRZ1 --> FRZ2["REQ-PHY-005 Phase(2): 境界3-a 実測校正 (k_fit<=2, 6-fold LOAO) -> cal_set_hash確定"]
+  FRZ2 --> REOPEN{"正式再オープン判定 (N_specimen>=5 & R>=8 Welch-Satterthwaite)"}
+  REOPEN -- "有意乖離あり" --> NEWV["新版数発行 + cal_set_hash更新 (暗黙変更禁止)"]
+  REOPEN -- "乖離なし" --> KEEP["現行凍結モデル維持"]
+```
+
 ### REQ-PHY-001
 
 - **ipa_area**: `n/a`

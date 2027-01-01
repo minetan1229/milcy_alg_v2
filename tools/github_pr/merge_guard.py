@@ -24,9 +24,13 @@ _PROTECTED_PREFIXES: tuple[tuple[str, str], ...] = (
     (".agents", "evaluation_or_governance"),
     ("tools", "evaluation_or_governance"),
     ("tests/tools", "evaluation_or_governance"),
+    ("tests/harness", "evaluation_or_governance"),
+    ("tests/physics", "evaluation_or_governance"),
     ("tests/gates", "evaluation_or_governance"),
     ("tests/verify", "evaluation_or_governance"),
     ("src/physics", "physics_kernel_boundary"),
+    ("src/milcy/physics", "physics_kernel_boundary"),
+    ("src/milcy/physics_verify", "physics_kernel_boundary"),
 )
 
 

@@ -8,12 +8,12 @@
 - **why**: Windows / Linux の環境差や CUDA マイナーバージョン差による数値ズレ・開発品質劣化を防ぎ、Python＋C++20/CUDA 単一ソースを GPU 非搭載 CI でも安定検証するため。
 - **what**: **ランタイム・OS・2 言語構成・静的解析ゲート** を規定する。
   - 構成は **Python `3.12.x` オーケストレーション ＋ C++20/CUDA 単一ソース計算コア**（`FP64` Gate A/A+ と `FP32` Gate B を同一ロジック・高精度/単精度切替およびステートレス乱数で実現；ライセンスおよび Eigen/CUDA 非同梱規約の単一正本は `REQ-SCP-007` を参照）とする。
-  - ロックファイルで Python 依存を固定し、`tf32_enabled: false` 等の決定論フラグを明示制御する。暗黙の `fast-math`・FMA 縮約（ホスト側 `-ffp-contract=off`［MSVC は `/fp:strict`］、CUDA `-ftz=false -prec-div=true -prec-sqrt=true --fmad=false`）および浮動小数点 `atomicAdd` 等の非決定並列リダクションを禁止する。独自の `compile_commands.json` パーサ構築は不採用とし、ビルド定義ファイル（`CMakeLists.txt` 等）の必須フラグ検査テストおよび丸め差回帰テスト（同一環境での厳密一致とクロスプラットフォームでの `rtol`/`atol` 許容差を分離評価；許容差具体値は [handoff_basic_design.md](./handoff_basic_design.md) へ委譲）で担保する。
+  - ロックファイルで Python 依存を固定し、`tf32_enabled: false` 等の決定論フラグを明示制御する。暗黙の `fast-math`・FMA 縮約（ホスト側 `-ffp-contract=off`［MSVC は `/fp:strict`］、CUDA `-ftz=false -prec-div=true -prec-sqrt=true --fmad=false`）および浮動小数点 `atomicAdd` 等の非決定並列リダクションを禁止する。ビルド定義ファイル（`CMakeLists.txt` 等）の必須フラグ検査テストおよび丸め差回帰テスト（同一環境での厳密一致とクロスプラットフォームでの `rtol`/`atol` 許容差を分離評価；許容差具体値は [handoff_basic_design.md](./handoff_basic_design.md) へ委譲）で担保する。
   - CUDA 実行時環境は **`CUDA 12.4` 以上 `13.0` 未満（`12.x` 系）** を要求する（非同梱規約は `REQ-SCP-007` 参照）。
   - OS 非依存の適用範囲はコア物理・探索ソースおよび入出力データ仕様（UTF-8・LF・相対パス）とする。毎 PR の必須 CI は Linux（`ubuntu-latest`）CPU 互換ジョブで Phase 0〜基本 CI を完結可能とし（Windows 互換検証はローカル実機または手動トリガに分離して Actions 無料枠を保全）、CUDA 実行時の丸め差回帰テストおよび GPU 実行検証は GPU ランナー（境界 1 以降または別ジョブ）へ分離する。
   - 静的解析・フォーマット合格をマージ前必須ゲートとする。
 - **how_verify**: Test: Windows / Linux クリーン環境でのロックファイル再現構築・ビルド定義必須フラグ検査を含む CPU 互換 CI 合格・GPU 環境での CUDA `12.4 <= version < 13.0`（`12.x` 系）＆`tf32_enabled: false`＆丸め差回帰テスト（同一環境厳密一致 vs クロスプラットフォーム `rtol`/`atol` 分離）・静的解析 100% 合格で確認する。
-- **updated_at**: `2026-12-31T13:00:00Z`
+- **updated_at**: `2027-01-01T18:48:51Z`
 
 ### REQ-ENV-002
 

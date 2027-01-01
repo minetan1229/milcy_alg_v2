@@ -58,6 +58,8 @@ _PROTECTED_PREFIXES: tuple[tuple[str, str], ...] = (
     ("src/physics", "physics_kernel_boundary"),
     ("src/milcy/physics", "physics_kernel_boundary"),
     ("src/milcy/physics_verify", "physics_kernel_boundary"),
+    ("docs/要件定義/01_要件本体", "normative_requirement"),
+    ("docs/要件定義/02_管理台帳と辞書", "normative_requirement"),
 )
 
 

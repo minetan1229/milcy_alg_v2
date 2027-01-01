@@ -93,6 +93,14 @@ class _StubClient:
             "docs/要件定義/02_管理台帳と辞書/実測で決める校正値一覧.md",
             "calibration_parameters",
         ),
+        (
+            "docs/要件定義/01_要件本体/07_追加要件.md",
+            "normative_requirement",
+        ),
+        (
+            "docs/要件定義/02_管理台帳と辞書/追加台帳.md",
+            "normative_requirement",
+        ),
         ("physics_invariants.json", "physics_invariants"),
         ("data/sub/physics_invariants.json", "physics_invariants"),
         ("data/gate_tuning_provisional.json", "physics_invariants"),

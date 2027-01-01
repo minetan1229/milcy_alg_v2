@@ -9,7 +9,46 @@ line-length = 88
 target-version = "py312"
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "B", "UP", "SIM"]
+select = [
+  "E",
+  "F",
+  "I",
+  "B",
+  "UP",
+  "SIM",
+  "C901",
+  "PLR0911",
+  "PLR0912",
+  "PLR0915",
+  "RET501",
+  "RET502",
+  "RET503",
+  "RET505",
+  "RET506",
+  "RET507",
+  "RET508",
+  "ARG",
+  "FIX",
+  "RUF100",
+  "PGH004",
+  "C4",
+]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 12
+
+[tool.ruff.lint.pylint]
+max-returns = 6
+max-branches = 12
+max-statements = 50
+
+[tool.ruff.lint.per-file-ignores]
+# pytest fixture / monkeypatch 引数のため恒久除外
+"tests/**" = ["ARG"]
+# 暫定除外（REQ-OPS-007 (1) 準拠）: 既存 _format_http_error のみ対象。別 refactor PR で解消予定
+"tools/github_pr/api.py" = ["PLR0912"]
+# 暫定除外（REQ-OPS-007 (1) 準拠）: 既存 _dispatch と未使用 # noqa: E402 4件のみ対象。別 refactor PR で解消し RUF100 除外を削除予定
+"tools/pr_ops.py" = ["C901", "PLR0911", "PLR0912", "RUF100"]
 
 [tool.ruff.format]
 quote-style = "double"

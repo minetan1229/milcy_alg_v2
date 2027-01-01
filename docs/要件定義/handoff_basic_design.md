@@ -2,7 +2,7 @@
 
 - `normative`: `false`
 - `status`: `deferred_handover`
-- `updated_at`: `2027-01-01T12:47:00Z`
+- `updated_at`: `2027-01-01T13:00:00Z`
 - 上位目次: [main.md](./main.md)
 
 本書は要件定義書（規範文書）から基本設計詳細を分離退避した非規範メモである。本 PR（要件定義フェーズ）では `docs/基本設計/` に着手せず、基本設計フェーズ開始時に本書の各項目を設計書へ取り込み確定する。
@@ -32,7 +32,8 @@
 - **ビルド定義必須フラグ検査・丸め差回帰許容差・`-DEIGEN_MPL2_ONLY` 常時付与**（元: `REQ-ENV-001`, `REQ-SCP-007`）: `CMakeLists.txt` 等のビルド定義に対する必須フラグ（`-ftz=false -prec-div=true -prec-sqrt=true --fmad=false`・`-ffp-contract=off` / `/fp:strict`・浮動小数点 `atomicAdd` 禁止・C++20/CUDA 全翻訳単位への `-DEIGEN_MPL2_ONLY` 無条件常時付与）の自動検査テスト実装、および丸め差回帰テストにおけるクロスプラットフォーム `rtol`/`atol` 許容差の具体値（独自の `compile_commands.json` パーサおよび `.d` depfile / `/showIncludes` ヘッダ走査は Stage 1 不採用）。
 - **Python バインディング方式**（元: `REQ-ENV-001`, `REQ-ENV-002`）: C++20/CUDA 単一ソースを Python 3.12 から呼び出すバインディング手段（例：nanobind / pybind11 / ctypes 等）の選定。
 - **6×6 連立方程式ソルバ方式**（元: `REQ-PHY-001`, `REQ-SCP-007`）: Eigen 直接依存禁止下で $(\mathbf{M}_b + \mathbf{M}_a)\dot{\boldsymbol{\nu}} = \mathbf{f}$ を解く小規模 6×6 固定サイズソルバ（例：部分ピボット付きガウス消去／Cholesky 等）の実装詳細。
-- **JSON 正規化シリアライザ選定**（元: `REQ-RES-003`, `REQ-PHY-005`）: `cal_set_hash` の RFC 8785 JCS 正規化を実装するライブラリまたは自前最小実装の選定。
+- **JSON 正規化シリアライザ選定・バイト正規化手順**（元: `REQ-RES-003`, `REQ-PHY-005`, `glossary`）: `cal_set_hash` の RFC 8785 JCS（§3.2.3 キー順・§3.2.2.3 IEEE 754 最短ラウンドトリップ・`-0.0`→`0`・`NaN`/`±Infinity` 拒否・重複キー拒否）実装選定、および UTF-8 外部校正ファイルの先頭 BOM（`0xEF 0xBB 0xBF`）拒否・LF 正規化（`\r\n`→`\n`、単独 `\r` 拒否）・小文字 64 桁 hex SHA-256 算出手順。
+- **IEEE 754 ULP 算出ユーティリティ・オフラインカタログ DDL**（元: `REQ-RES-005`, `REQ-DAT-002`）: FP64（`math.ulp`）・FP32（binary32 `nextafter`、最大有限値境界 `FLT_MAX`/`DBL_MAX` での `inf` 回避）の ULP 実装詳細、およびオフラインデータカタログの SQLite WAL＋主要キーインデックス DDL 設計。
 - **Windows アトミック置換リトライと標準ライブラリ境界検査詳細**（元: `REQ-DAT-001`, `REQ-DAT-004`, `REQ-OPS-002`）: `os.replace()` 実行時のウイルススキャナ等による一時ロックに対するリトライ回数・バックオフ間隔、および `resolve()` 前全要素の `is_symlink()`/`os.path.isjunction()`＋`resolve(strict=False).is_relative_to()` 共通ヘルパ実装（Win32 リパースタグ個別走査は Stage 1 不採用）。
 - **4 階層小文字固定 ASCII ID バリデータ・採番実装詳細**（元: `REQ-DAT-003`）: 規範正規表現（`design_id`=`^d[0-9]{4}\Z`、`print_batch_id`=`^d[0-9]{4}_b[0-9]{2}\Z`、`specimen_id`=`^d[0-9]{4}_b[0-9]{2}_s[0-9]{2}\Z`、`flight_trial_id`=`^d[0-9]{4}_b[0-9]{2}_s[0-9]{2}_[tm][0-9]{2}\Z`；`re.fullmatch` または `\Z` 終端必須）の採番・検証ユーティリティ詳細（Crockford Base32・Damm 準群 order 32・7 段正規化・`slate_alias` 二重管理は Stage 1 廃止）。
 - **3 点ロックの人間運用防壁設定（Stage 1）およびサーバ側強制承認（Stage 2）**（元: `REQ-OPS-007`）: 個人 1 アカウント運用における GitHub Pro Rulesets 段階適用（`RS-1`→`CI-1`→`RS-2`、`Required approvals = 0`・`Code Owners = OFF`）・AI 用 PAT 権限剥奪・評価系およびロック対象パス変更時の `tools/pr_ops.py` 自動マージ拒否＋人間手動レビュー・マージ手順（サーバ側強制承認および人間専用 SSH 署名鍵の `allowed_signers` CI 照合は別アカウント移行または Stage 2 送り）。

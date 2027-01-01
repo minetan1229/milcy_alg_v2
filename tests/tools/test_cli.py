@@ -271,3 +271,23 @@ def test_cli_create_partial_success_when_coderabbit_comment_fails(
     assert "#44" in captured.err
     assert "https://github.com/o/r/pull/44" in captured.err
     assert "CodeRabbit" in captured.err
+
+
+def test_cli_merge_returns_exit_1_when_protected_path_blocked(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setenv("GITHUB_TOKEN", "tok_secret_merge")
+
+    def _fail_merge(*args: Any, **kwargs: Any) -> dict[str, Any]:
+        raise ValueError(
+            "Refused automated merge of PR #5: protected/evaluation path(s) modified "
+            "(tools/pr_ops.py [evaluation_or_governance])."
+        )
+
+    monkeypatch.setattr(pr_ops, "merge_pr", _fail_merge)
+    code = pr_ops.main(["--repo", "o/r", "merge", "--pr", "5", "--sha", "a" * 40])
+    captured = capsys.readouterr()
+    assert code == 1
+    assert "Refused automated merge" in captured.err
+    assert "Traceback" not in captured.err
+    assert "tok_secret_merge" not in captured.err

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import http.client
 import json
 import math
 import re
@@ -60,13 +61,68 @@ class UrlOpener(Protocol):
     ) -> Any: ...
 
 
-def _origin(url: str) -> tuple[str, str]:
+def _origin(url: str) -> tuple[str, str, int]:
     parsed = urllib.parse.urlsplit(url)
-    return parsed.scheme.lower(), parsed.netloc.lower()
+    scheme = parsed.scheme.lower()
+    hostname = (parsed.hostname or "").lower()
+    if (
+        not scheme
+        or not hostname
+        or parsed.username is not None
+        or parsed.password is not None
+        or "@" in parsed.netloc
+    ):
+        raise GitHubApiError("Invalid or unsafe URL origin.")
+    try:
+        port = parsed.port
+    except ValueError as exc:
+        raise GitHubApiError("Invalid port in URL.") from exc
+    if port is not None:
+        effective_port = port
+    elif scheme == "https":
+        effective_port = 443
+    elif scheme == "http":
+        effective_port = 80
+    else:
+        raise GitHubApiError("Unsupported URL scheme.")
+    return scheme, hostname, effective_port
+
+
+def _validate_api_base(api_base: str) -> tuple[str, tuple[str, str, int]]:
+    if (
+        not api_base
+        or any(ch.isspace() or ord(ch) < 0x20 or ch == "\x7f" for ch in api_base)
+        or "?" in api_base
+        or "#" in api_base
+    ):
+        raise ValueError(
+            "api_base must be a clean https URL without whitespace, "
+            "control characters, query, or fragment."
+        )
+    parsed = urllib.parse.urlsplit(api_base)
+    try:
+        port = parsed.port
+    except ValueError as exc:
+        raise ValueError("api_base contains an invalid port.") from exc
+    hostname = (parsed.hostname or "").lower()
+    if (
+        parsed.scheme.lower() != "https"
+        or not hostname
+        or parsed.username is not None
+        or parsed.password is not None
+        or "@" in parsed.netloc
+    ):
+        raise ValueError(
+            "api_base must use https with a valid hostname and no userinfo."
+        )
+    if port is not None and not (1 <= port <= 65535):
+        raise ValueError("api_base port must be between 1 and 65535.")
+    cleaned = api_base.rstrip("/")
+    return cleaned, ("https", hostname, port or 443)
 
 
 class _SameOriginRedirectHandler(urllib.request.HTTPRedirectHandler):
-    def __init__(self, allowed_origin: tuple[str, str]) -> None:
+    def __init__(self, allowed_origin: tuple[str, str, int]) -> None:
         self._allowed_origin = allowed_origin
 
     def redirect_request(
@@ -96,7 +152,7 @@ def _format_http_error(exc: urllib.error.HTTPError, token: str) -> GitHubApiErro
     raw_bytes = b""
     try:
         raw_bytes = exc.read(_MAX_ERROR_READ_BYTES + 1)
-    except OSError:
+    except (OSError, http.client.HTTPException):
         raw_bytes = b""
     finally:
         exc.close()
@@ -167,9 +223,10 @@ class GitHubClient:
             raise ValueError("timeout must be a finite number > 0.")
         if isinstance(max_pages, bool) or max_pages < 1:
             raise ValueError("max_pages must be >= 1.")
+        cleaned_base, allowed_origin = _validate_api_base(api_base)
         self._token = token
-        self._api_base = api_base.rstrip("/")
-        self._allowed_origin = _origin(self._api_base)
+        self._api_base = cleaned_base
+        self._allowed_origin = allowed_origin
         self._timeout = timeout
         self._max_pages = max_pages
         if opener is not None:
@@ -225,6 +282,23 @@ class GitHubClient:
             raise _format_http_error(exc, self._token) from None
         except urllib.error.URLError as exc:
             safe = mask_secrets(f"GitHub API network error: {exc.reason}", self._token)
+            raise GitHubApiError(safe) from None
+        except http.client.IncompleteRead as exc:
+            safe = mask_secrets(
+                f"GitHub API incomplete response ({len(exc.partial)} bytes read).",
+                self._token,
+            )
+            raise GitHubApiError(safe) from None
+        except (http.client.HTTPException, OSError) as exc:
+            safe = mask_secrets(
+                f"GitHub API transport error ({type(exc).__name__}): {exc}",
+                self._token,
+            )
+            raise GitHubApiError(safe) from None
+        except UnicodeDecodeError as exc:
+            safe = mask_secrets(
+                f"GitHub API invalid UTF-8 response: {exc.reason}", self._token
+            )
             raise GitHubApiError(safe) from None
         except json.JSONDecodeError as exc:
             safe = mask_secrets(f"GitHub API invalid JSON: {exc.msg}", self._token)

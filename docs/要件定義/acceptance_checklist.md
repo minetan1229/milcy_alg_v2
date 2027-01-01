@@ -46,7 +46,7 @@
 - [ ] `REQ-RES-003`（[05](./05_runtime_and_compute.md#req-res-003)）: 1 台完結・単一ライター・チェックポイント 3 点一致検証＆`provisional` クラウド投入拒否テスト合格
 - [ ] `REQ-RES-005`（[05](./05_runtime_and_compute.md#req-res-005)）: 基準軌道誤差（同一ビルド bit-exact/`<= 4 ULP`・FP32/FP64）・シード空間分離・`cvar_10` 許容差・paired/unpaired TOST 検証合格
 - [ ] `REQ-RES-006`（[05](./05_runtime_and_compute.md#req-res-006)）: RTO 計測合格（クラッシュ再開 $\le 5\text{ 分}$・別端末軽量コピー再開 $\le 30\text{ 分}$）
-- [ ] `REQ-DAT-001`（[06](./06_data_operations_security.md#req-dat-001)）: 可搬データルート・4 領域隔離・`..`/UNC/ADS 拒否＆`resolve()` 前全要素 `is_symlink()`/`os.path.isjunction()`＋`resolve().is_relative_to()` 境界検査・二層マニフェスト・相対パス 120 UTF-16 コード単位以内・別 OS 再開合格
+- [ ] `REQ-DAT-001`（[06](./06_data_operations_security.md#req-dat-001)）: 可搬データルート・4 領域隔離・`..`/UNC/ADS 拒否＆正規化前全構成要素のシンボリックリンク／Windows ジャンクション拒否＋許可ルート境界内検査・二層マニフェスト・相対パス 120 UTF-16 コード単位以内・別 OS 再開合格
 - [ ] `REQ-DAT-003`（[06](./06_data_operations_security.md#req-dat-003)）: 4 階層小文字固定 ASCII ID 正規表現（`\Z` / `re.fullmatch`）・無効書式/大小文字混在/末尾改行拒否・衝突 0 件テスト合格
 - [ ] `REQ-DAT-004`（[06](./06_data_operations_security.md#req-dat-004)）: 永久追記専用（`holdout_final` 含む）保護テストおよび退避検証済み動画安全削除テスト合格
 - [ ] `REQ-DAT-005`（[06](./06_data_operations_security.md#req-dat-005)）: PC 外 2 世代バックアップ・RPO 3 階層・iPad 退避（2 TB 級外部 SSD × 2 目安）・週次ハッシュ照合・月次復元テスト記録確認

@@ -2,7 +2,8 @@
 
 - `document_version`: `0.1.0`
 - `created_at`: `2027-01-01T01:37:00Z`
-- `updated_at`: `2027-01-01T01:45:00Z`
+- `updated_at`: `2027-01-01T01:55:00Z`
+- `normative`: `false`
 - `status`: `active`
 - `binding_role`: `guidance`（ユーザー明示指示による `AGENTS.md` L25 例外配置の非規範トラッカー。通常計画は `docs/plans/` 配置、`handoff_*.md` のような TBD 免除対象外。規範正本は [main.md](./main.md) 配下の `01`〜`06`・[traceability_matrix.md](./traceability_matrix.md)・[acceptance_checklist.md](./acceptance_checklist.md)）
 - `baseline_commit`: `ba714f4`（`master` 時点）

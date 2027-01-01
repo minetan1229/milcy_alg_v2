@@ -2,7 +2,7 @@
 
 - `normative`: `false`
 - `status`: `deferred_handover`
-- `updated_at`: `2027-01-01T12:47:00Z`
+- `updated_at`: `2027-01-01T12:59:00Z`
 - 上位目次: [main.md](./main.md)
 
 本書は要件定義書（規範文書）から基本設計詳細を分離退避した非規範メモである。本 PR（要件定義フェーズ）では `docs/基本設計/` に着手せず、基本設計フェーズ開始時に本書の各項目を設計書へ取り込み確定する。
@@ -19,8 +19,12 @@
 
 - **タイブレーク辞書式順序**（元: `REQ-DOM-003`）: 主目的スコア差 `0.05 s` 以内の候補間での優先順序（例：工程数 → 最大層数）。
 - **Top 50 全機 OOS 劣化超過時のフォールバック詳細**（元: `REQ-DOM-006`）: Top 50 枠拡大手順（未使用シード再検証・Top 100 拡大後 0 機時の Fail-Closed 停止・最終選出前 `seed_final_cert` 確定再評価は規範必須）、中点 4 点第 2 段階精検証の $N_{\text{mid,fine}}$・SE ガード係数・多重判定制御、および $N_{\text{oos}}$ 増加時の具体基準。
+- **非平坦 3D 折り閉合条件の浮動小数点許容誤差**（元: `REQ-DOM-002`）: 内部頂点の可展・球面多角形閉合条件における FP64 数値許容誤差（2D→3D 幾何変換の数値誤差評価に基づき物理検証担当［Track P］が策定し、境界 1 暫定構造凍結前までに確定）。
+- **低 Re 固定参照風洞データセット選定・回帰検証基準**（元: `REQ-PHY-002`）: 紙飛行機実飛行帯（$Re \sim 10^4\text{–}10^5$・低 AR/高後退角）に適合する既存風洞データの選定・凍結仕様、および薄板 $C_L/C_D/C_m$ 回帰検証の誤差指標・定量合格基準（文献調査および基本設計時のポーラーモデル検証に基づき物理検証担当［Track P］が策定し、境界 1 暫定構造凍結前までに凍結）。
+- **定番 6 機体校正行列の条件数上限**（元: `REQ-PHY-005`）: 6-fold LOAO 校正時の各 fold ヤコビアン行列に対する条件数上限値（基本設計時の定番 6 機体校正行列の数値条件評価に基づき物理検証担当［Track P］が策定し、境界 3-a ベースライン凍結前までに事前登録凍結）。
+- **別シード独立比較（$\text{CVaR}_{10}$ 許容差・対応なし TOST）具体基準**（元: `REQ-RES-005` (c)）: $\text{CVaR}_{10}$ 許容差と対応なし（unpaired）TOST の適用選択条件、$\text{CVaR}_{10}$ 許容差定義、および対応なし TOST の同等性区間・有意水準 $\alpha$・最小標本数（基本設計時の異機種・別シード試行分布評価に基づき物理検証・数値検証担当［Track P］が策定し、境界 3-b 本探索開始前までに事前登録凍結）。
 - **片持ち梁スクリーニング $I_{\text{eff}}$ 補間式・許容たわみ比の確定値**（元: `REQ-PHY-002`）: 境界 3-a 時の代表折り返し試験片（2 層・4 層、各 $n \ge 3$ 試験片の中央値・ばらつき）実測から校正する有界補間経験係数の具体算定式（8〜12 層等への外挿時は必ず $\sum I_i \le I_{\text{eff}} \le I_{\text{bonded}}$ にクランプし、6 層超への外挿時は無接着下界側の保守的適用または外挿不確かさ注記を付与）、射出時 $V_{\max}$ の軽量座屈/折損ガード具体式、および許容たわみ比 $\delta_{\text{tip}}/L_{\text{wing}}$ の基本設計確定値。
-- **Gate A 保存許容値・Gate A+ および Gate B 厳密化詳細**（元: `REQ-PHY-001`, `REQ-RES-005`）: Gate A 無重力無空力時の並進インパルス・全角インパルス相対保存許容値 $\epsilon_P, \epsilon_L$ の具体値、Gate A 主慣性モーメント正定値下限 $\epsilon_{\min}$（$I_{\min} \ge \epsilon_{\min} I_{\max} > 0$；薄板機体の最小主慣性比および FP64 数値条件数評価に基づき物理検証担当［Track P］が策定し、境界 1 暫定構造凍結前までに `physics_invariants.json` へ凍結）、Gate A+ (2a) 古典解析解 4 点のうち Phugoid 周期以外の 3 点（円盤/楕円体形状の $\mathbf{M}_a$ 解析解一致・定常直線滑空平衡解・真空放物線および終端落下速度一致）の FP64 定量許容誤差（基本設計時の積分器・形状離散化精度に基づき物理検証担当［Track P］が策定し、境界 1 暫定構造凍結前までに `physics_invariants.json` へ凍結）、Gate A+ (2c) 独立 2D 剛体 3DoF 検算の定常滑空角・沈下率・ピッチ振動の許容誤差（境界 1 完了前までにオーナー承認により `physics_invariants.json` へ凍結）、Gate B 方式 (b) 無次元非保存仕事 $|\int P_{\text{nc}}\,dt|/E_0$ の上限値（境界 1 実測確定後に `gate_tuning_provisional.json` へ凍結）、Gate B の FP64 対比滞空時間誤差上限・順位相関下限の具体数値、不変仕様 `physics_invariants.json` と経験閾値 `gate_tuning_provisional.json` のスキーマ詳細、および 1 評価レイテンシ目標（ベンチマーク実測後設定）。
+- **Gate A 保存許容値・Gate A+ および Gate B 厳密化詳細**（元: `REQ-PHY-001`, `REQ-RES-005`）: Gate A 無重力無空力時の並進インパルス・全角インパルス相対保存許容値 $\epsilon_P, \epsilon_L$ の具体値、Gate A 主慣性モーメント正定値下限 $\epsilon_{\min}$（$I_{\min} \ge \epsilon_{\min} I_{\max} > 0$；薄板機体の最小主慣性比および FP64 数値条件数評価に基づき物理検証担当［Track P］が策定し、境界 1 暫定構造凍結前までに `physics_invariants.json` へ凍結）、Gate A+ (2a) 古典解析解 4 点のうち Phugoid 周期以外の 3 点（円盤/楕円体形状の $\mathbf{M}_a$ 解析解一致・定常直線滑空平衡解・真空放物線および終端落下速度一致）の FP64 定量許容誤差（基本設計時の積分器・形状離散化精度に基づき物理検証担当［Track P］が策定し、境界 1 暫定構造凍結前までに `physics_invariants.json` へ凍結）、Gate A+ (2c) 独立 2D 剛体 3DoF 検算の定常滑空角・沈下率・ピッチ振動の比較量定義および FP64 定量許容誤差（基本設計時の独立 2D 3DoF 積分器選定・基準機検証に基づき物理検証担当［Track P］が策定し、境界 1 暫定構造凍結前までに `physics_invariants.json` へ凍結）、Gate B 方式 (b) 無次元非保存仕事 $|\int P_{\text{nc}}\,dt|/E_0$ の上限値（境界 1 実測確定後に `gate_tuning_provisional.json` へ凍結）、Gate B の FP64 対比滞空時間誤差上限・順位相関下限の具体数値、不変仕様 `physics_invariants.json` と経験閾値 `gate_tuning_provisional.json` のスキーマ詳細、および 1 評価レイテンシ目標（ベンチマーク実測後設定）。
 - **$\mu + 3\sigma$ 統計窓・ロバスト統計定数・定数出力退化閾値の具体設計**（元: `REQ-OPS-003`）: ウォームアップ 200 評価後の統計窓（全履歴 vs 直近窓長）、最小標本数 $n_{\min}$、`MAD_scaled` 正規換算係数（例: $1.4826$）、トリム率、$\sigma = 0$ / $\sigma_{\text{trim}} = 0$ 時の最小マージン $\epsilon$、ならびに定数出力退化検知（`degenerate_constant_output`）の監視対象出力ベクトル一覧（既定: 主目的 `cvar_10` および速度別 `cvar_10`）と `atol > 0`・`rtol >= 0` 具体値（例: `atol = 1e-9 s`, `rtol = 1e-6`）。
 - **固定チャンクサイズおよび AC 抜去時の長時間ジョブ例外**（元: `REQ-RES-002`）: 簡易バッテリーポーリング（`psutil.sensors_battery()` 等；専用の `PowerMonitor` 抽象および動的チャンク調整は不採用）の固定チャンクサイズ具体値（1 チャンク目安 `<= 60 秒`）、および CFD 等の長時間単体ジョブ安全中断・次回再開例外の具体手順。
 - **3 点編集ロック対象ディレクトリの具体パス**（元: `REQ-OPS-007`）: ①物理カーネル境界、②Gate 基準値・参照ポーラー・校正定数・CI 設定、③`holdout_final`・データ隔離ルールに対応する具体ディレクトリ／パス一覧。
@@ -34,7 +38,7 @@
 - **6×6 連立方程式ソルバ方式**（元: `REQ-PHY-001`, `REQ-SCP-007`）: Eigen 直接依存禁止下で $(\mathbf{M}_b + \mathbf{M}_a)\dot{\boldsymbol{\nu}} = \mathbf{f}$ を解く小規模 6×6 固定サイズソルバ（例：部分ピボット付きガウス消去／Cholesky 等）の実装詳細。
 - **JSON 正規化シリアライザ選定**（元: `REQ-RES-003`, `REQ-PHY-005`）: `cal_set_hash` の RFC 8785 JCS 正規化を実装するライブラリまたは自前最小実装の選定。
 - **Windows アトミック置換リトライと標準ライブラリ境界検査詳細**（元: `REQ-DAT-001`, `REQ-DAT-004`, `REQ-OPS-002`）: `os.replace()` 実行時のウイルススキャナ等による一時ロックに対するリトライ回数・バックオフ間隔、および `resolve()` 前全要素の `is_symlink()`/`os.path.isjunction()`＋`resolve(strict=False).is_relative_to()` 共通ヘルパ実装（Win32 リパースタグ個別走査は Stage 1 不採用）。
-- **4 階層小文字固定 ASCII ID バリデータ・採番実装詳細**（元: `REQ-DAT-003`）: 規範正規表現（`design_id`=`^d[0-9]{4}\Z`、`print_batch_id`=`^d[0-9]{4}_b[0-9]{2}\Z`、`specimen_id`=`^d[0-9]{4}_b[0-9]{2}_s[0-9]{2}\Z`、`flight_trial_id`=`^d[0-9]{4}_b[0-9]{2}_s[0-9]{2}_[tm][0-9]{2}\Z`；`re.fullmatch` または `\Z` 終端必須）の採番・検証ユーティリティ詳細（Crockford Base32・Damm 準群 order 32・7 段正規化・`slate_alias` 二重管理は Stage 1 廃止）。
+- **4 階層小文字固定 ASCII ID バリデータ・採番・DB 制約・OS 排他作成詳細**（元: `REQ-DAT-003`）: DB 層の小文字 ASCII 限定・一意・参照整合性スキーマ制約構文および不変新規ファイルの OS/API 非上書き排他作成手順（永続化データストア・OS 排他作成検証に基づき Track D が策定し、境界 1 出口前までに確定）、ならびに 規範正規表現（`design_id`=`^d[0-9]{4}\Z`、`print_batch_id`=`^d[0-9]{4}_b[0-9]{2}\Z`、`specimen_id`=`^d[0-9]{4}_b[0-9]{2}_s[0-9]{2}\Z`、`flight_trial_id`=`^d[0-9]{4}_b[0-9]{2}_s[0-9]{2}_[tm][0-9]{2}\Z`；`re.fullmatch` または `\Z` 終端必須）の採番・検証ユーティリティ詳細（Crockford Base32・Damm 準群 order 32・7 段正規化・`slate_alias` 二重管理は Stage 1 廃止）。
 - **3 点ロックの人間運用防壁設定（Stage 1）およびサーバ側強制承認（Stage 2）**（元: `REQ-OPS-007`）: 個人 1 アカウント運用における GitHub Pro Rulesets 段階適用（`RS-1`→`CI-1`→`RS-2`、`Required approvals = 0`・`Code Owners = OFF`）・AI 用 PAT 権限剥奪・評価系およびロック対象パス変更時の `tools/pr_ops.py` 自動マージ拒否＋人間手動レビュー・マージ手順（サーバ側強制承認および人間専用 SSH 署名鍵の `allowed_signers` CI 照合は別アカウント移行または Stage 2 送り）。
 - **本番はりぼて静的検査の除外実装**（元: `REQ-SCP-004`, `REQ-OPS-007`）: `Protocol` や `@abstractmethod` 等の正当な抽象定義を誤検知しない AST 検査除外ルール。
 - **CLI 具体終了コード番号割り当て**（元: `REQ-OPS-001`）: 非ゼロ 3 区分（設定/スキーマ Fail Fast・システム/実行エラー・ドメイン/物理棄却）への具体整数値マッピング。

@@ -2,7 +2,7 @@
 
 - `document_version`: `1.0.0`
 - `created_at`: `2027-01-01T09:30:00Z`
-- `updated_at`: `2027-01-01T09:30:00Z`
+- `updated_at`: `2027-01-01T13:06:00Z`
 - `status`: `active`
 - `binding_role`: `adr_index`
 
@@ -23,3 +23,4 @@
 | `20270101-03` | 物理モデル境界・付加質量方式 (b) 固定・Stage 1 除外範囲 | `accepted` | `none` | `REQ-PHY-001`, `REQ-PHY-002`, `REQ-PHY-003`, `REQ-DOM-005`, `REQ-SCP-003`, `REQ-SCP-005` | [20270101-03-physics-model-boundary-and-added-mass.md](./20270101-03-physics-model-boundary-and-added-mass.md) |
 | `20270101-04` | 4 階層小文字 ASCII ID・盲検性・不変永続化契約 | `accepted` | `none` | `REQ-DAT-003`, `REQ-DAT-004`, `REQ-EXP-004` | [20270101-04-four-tier-ascii-id-and-immutability.md](./20270101-04-four-tier-ascii-id-and-immutability.md) |
 | `20270101-05` | 3 資源カウンタ・停滞不変条件・統一停止式・RQMC/CRN/OOS 予算契約 | `accepted` | `none` | `REQ-SCP-005`, `REQ-DOM-006`, `REQ-RES-004`, `REQ-OPS-003`, `REQ-OPS-004` | [20270101-05-budget-counters-stop-contract-and-oos.md](./20270101-05-budget-counters-stop-contract-and-oos.md) |
+| `20270101-06` | 質量行列事前 Cholesky 分解・CVaR10 推定安定化・2 次 OLS 端点分散緩和方針 | `accepted` | `none` | `REQ-PHY-001`, `REQ-PHY-005`, `REQ-DOM-006`, `REQ-EXP-006`, `REQ-ENV-001`, `CAL-001` | [20270101-06-solver-prefactorization-cvar-and-ols-mitigation.md](./20270101-06-solver-prefactorization-cvar-and-ols-mitigation.md) |

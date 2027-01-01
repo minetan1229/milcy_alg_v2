@@ -7,13 +7,13 @@
 - **ipa_area**: `environment`
 - **why**: Windows / Linux の環境差や CUDA マイナーバージョン差による数値ズレ・開発品質劣化を防ぎ、Python＋C++20/CUDA 単一ソースを GPU 非搭載 CI でも安定検証するため。
 - **what**: **ランタイム・OS・2 言語構成・静的解析ゲート** を規定する。
-  - 構成は **Python `3.12.x` オーケストレーション ＋ C++20/CUDA 単一ソース計算コア**（`FP64` Gate A/A+ と `FP32` Gate B を同一ロジック・高精度/単精度切替およびステートレス乱数で実現、**Eigen 直接依存禁止**）とする。
-  - ロックファイルで Python 依存を固定し、`tf32_enabled: false` 等の決定論フラグを明示制御する。暗黙の `fast-math` および FMA 縮約を禁止し、ビルド設定ファイルの文字列検索ではなく **`compile_commands.json` または詳細ビルドログから実効コンパイラフラグ（`-Xcompiler` 経由のホスト側 `-ffp-contract=off`［MSVC は `/fp:strict`］および CUDA `-ftz=false -prec-div=true -prec-sqrt=true --fmad=false`、浮動小数点 `atomicAdd` 等の非決定並列リダクション禁止を含み、SPDX 依存台帳または `.d` depfile / `/showIncludes` ヘッダ走査で推移的依存に Eigen を含む場合のみ `-DEIGEN_MPL2_ONLY` を必須とする）** を自動検証するアサーションと丸め差回帰テストで担保する。
-  - CUDA ランタイムおよび `nvidia-*-cu12` は `REQ-SCP-007` に従い配布物へ非同梱とし、実行時環境に **`CUDA 12.4` 以上 `13.0` 未満（`12.x` 系）** を要求する。
-  - OS 非依存の適用範囲はコア物理・探索ソースおよび入出力データ仕様（UTF-8・LF・相対パス）とする。毎 PR の必須 CI は Linux（`ubuntu-latest`）CPU 互換ジョブで Phase 0〜基本 CI（ホスト C++ ビルド設定アサーション＋CUDA ビルド定義の静的アサーション含む）を完結可能とし（Windows 互換検証はローカル実機または手動トリガに分離して Actions 無料枠を保全）、CUDA 実行時の丸め差回帰テストおよび GPU 実行検証は GPU ランナー（境界 1 以降または別ジョブ）へ分離する。
+  - 構成は **Python `3.12.x` オーケストレーション ＋ C++20/CUDA 単一ソース計算コア**（`FP64` Gate A/A+ と `FP32` Gate B を同一ロジック・高精度/単精度切替およびステートレス乱数で実現；ライセンスおよび Eigen/CUDA 非同梱規約の単一正本は `REQ-SCP-007` を参照）とする。
+  - ロックファイルで Python 依存を固定し、`tf32_enabled: false` 等の決定論フラグを明示制御する。暗黙の `fast-math`・FMA 縮約（ホスト側 `-ffp-contract=off`［MSVC は `/fp:strict`］、CUDA `-ftz=false -prec-div=true -prec-sqrt=true --fmad=false`）および浮動小数点 `atomicAdd` 等の非決定並列リダクションを禁止する。独自の `compile_commands.json` パーサ構築は不採用とし、ビルド定義ファイル（`CMakeLists.txt` 等）の必須フラグ検査テストおよび丸め差回帰テスト（同一環境での厳密一致とクロスプラットフォームでの `rtol`/`atol` 許容差を分離評価；許容差具体値は [handoff_basic_design.md](./handoff_basic_design.md) へ委譲）で担保する。
+  - CUDA 実行時環境は **`CUDA 12.4` 以上 `13.0` 未満（`12.x` 系）** を要求する（非同梱規約は `REQ-SCP-007` 参照）。
+  - OS 非依存の適用範囲はコア物理・探索ソースおよび入出力データ仕様（UTF-8・LF・相対パス）とする。毎 PR の必須 CI は Linux（`ubuntu-latest`）CPU 互換ジョブで Phase 0〜基本 CI を完結可能とし（Windows 互換検証はローカル実機または手動トリガに分離して Actions 無料枠を保全）、CUDA 実行時の丸め差回帰テストおよび GPU 実行検証は GPU ランナー（境界 1 以降または別ジョブ）へ分離する。
   - 静的解析・フォーマット合格をマージ前必須ゲートとする。
-- **how_verify**: Test: Windows / Linux クリーン環境でのロックファイル再現構築・CPU 互換 CI（`compile_commands.json`/詳細ログからの実効フラグ検証含む）合格・GPU 環境での CUDA `12.4 <= version < 13.0`（`12.x` 系）＆`tf32_enabled: false`＆丸め差回帰テスト・静的解析 100% 合格で確認する。
-- **updated_at**: `2026-12-31T04:05:00Z`
+- **how_verify**: Test: Windows / Linux クリーン環境でのロックファイル再現構築・ビルド定義必須フラグ検査を含む CPU 互換 CI 合格・GPU 環境での CUDA `12.4 <= version < 13.0`（`12.x` 系）＆`tf32_enabled: false`＆丸め差回帰テスト（同一環境厳密一致 vs クロスプラットフォーム `rtol`/`atol` 分離）・静的解析 100% 合格で確認する。
+- **updated_at**: `2026-12-31T13:00:00Z`
 
 ### REQ-ENV-002
 
@@ -27,12 +27,12 @@
 
 - **ipa_area**: `availability`
 - **why**: OS や特定端末に縛られず、日常作業併用と計算専用稼働を任意端末で安全に切り替えられるようにするため。
-- **what**: **OS 非依存の汎用ロールプロファイル** として、特定 OS・端末への固定紐付けを廃止し、すべての端末で共通コード（`psutil`＋`pynvml`/`nvidia-smi` 抽象）により 2 プロファイルを任意選択できること。
+- **what**: **OS 非依存の汎用ロールプロファイル** として、特定 OS・端末への固定紐付けを廃止し、すべての端末で OS 非依存の共通インターフェース（実装例：`psutil`＋`pynvml`/`nvidia-smi` 等［informative］）により CPU/RAM/VRAM/SSD 監視および優先度制御を行い、2 プロファイルを任意選択できること。
   - **(1) `interactive`（日常作業併用・既定）**: OS 低優先度（Win: Below Normal / POSIX: `nice`）＋並列ワーカー上限＋自プロセス RAM/VRAM 最大確保量上限＋空き SSD 警告 `max(30 GB, 総容量 5%)`。
   - **(2) `dedicated`（計算専用）**: 通常優先度＋熱試験確定のワーカー上限＋空き SSD 警告 `max(80 GB, 総容量 5%)`。
   - 稼働中切替は現在チャンク完了後のグレースフル適用とし、再起動・クラッシュ復帰時は端末固有設定の `boot_default_profile`（既定 `interactive`、ヘッドレス専用機のみ明示 opt-in で `dedicated`）へ復帰する。
 - **how_verify**: Test: Windows / Linux 双方で両プロファイルの負荷試験（2 時間以上）・稼働中切替・`boot_default_profile` 再起動復帰テストで確認する。
-- **updated_at**: `2026-12-27T17:30:00Z`
+- **updated_at**: `2026-12-31T13:15:00Z`
 
 ### REQ-RES-002
 
@@ -42,9 +42,9 @@
   - **(1) GPU 熱保護ヒステリシス**: `85°C` 以上または連続熱スロットリング検知で減速/休止、`75°C` 以下で復帰（センサ取得不可時はワーカー数半減＋警告へフェイルセーフ）。
   - **(2) OOM 回避最小空き床**: RAM `2 GB`・VRAM `0.5 GB`。
   - **(3) 空き SSD 強制停止床**: `interactive` は `max(20 GB, 3%)`、`dedicated` は `max(50 GB, 3%)`。
-  - **(4) AC 電源抜去安全停止**: `PowerMonitor` 抽象＋端末設定 `power_source_policy ∈ {assume_ac, unknown_warn, ignore}` を持ち、バッテリー駆動遷移検知から `30 秒` 以内に新規投入停止＋高速探索はウォームアップ実測から `T_target <= 10 秒` となる動的チャンクサイズ $B$（固定値禁止、AC 30 秒停止に対し 20 秒以上の余裕確保）境界でチェックポイントフラッシュして一時停止する。
-- **how_verify**: Test: 温度模擬注入（85°C/75°C・取得不可フェイルセーフ）・空き容量強制停止模擬・動的チャンク $B$（`<= 10 秒`）＆AC 抜去 30 秒以内停止テストで全 4 項目合格を確認する。
-- **updated_at**: `2026-12-29T08:00:00Z`
+  - **(4) AC 電源抜去安全停止（簡易ポーリング）**: 専用の `PowerMonitor` 抽象および動的チャンクサイズ $B$ 自動調整は不採用とし、固定チャンク境界（1 チャンク目安 `<= 60 秒`、具体値は [handoff_basic_design.md](./handoff_basic_design.md) へ委譲）での簡易バッテリー状態ポーリング（`psutil.sensors_battery()` 等、取得不可／`None` 時は起動時に 1 回のみ警告ログを出力し以後は AC 前提で継続）によりバッテリー駆動遷移検知時に新規投入を停止し、現チャンク完了時にチェックポイントフラッシュして一時停止する。
+- **how_verify**: Test: 温度模擬注入（85°C/75°C・取得不可フェイルセーフ）・空き容量強制停止模擬・簡易バッテリーポーリング（`None` 時起動 1 回警告含む）による固定チャンク境界安全停止テストで全 4 項目合格を確認する。
+- **updated_at**: `2026-12-31T13:00:00Z`
 
 ### REQ-RES-003
 
@@ -66,9 +66,9 @@
   - **解禁条件（Unlock 4/4）**: 境界 3-a 完了（`calibrated` 確定）かつ ①Gate A/A+/B 合格、②境界 3-a MVP 確定＆`cal_set_hash` 凍結、③ローカル単機ベンチマークによる所要時間・費用見積もり完了（この時点で `eval_cap_global` / `trajectory_cap_global` / `gpu_wall_hours_cap` / `eval_cap_cloud` / `usd_cap` / `timeout_minutes` の初期値を実測根拠付きで確定）、④ローカル dry-run でのチェックポイント引き継ぎ検証および最小単価・最短 TTL での自動 `destroy`・外部追記台帳加算の実動作スモークテスト合格をすべて満たした場合のみ解禁する。クラウド本番インスタンス作成・課金操作は人間専用（`max_instances = 1`、AI は構成・dry-run まで）とする。
   - **2 段コスト安全弁とソフト/ハード停止分離**: **プロバイダ側プリペイド残高／課金ハード上限およびプロバイダ側デッドマン TTL を必須の一次防波堤**、外部監視および API 経由の自動 `destroy` を二次安全弁とする。停止時は `stop` でなくストレージ課金が残らない `destroy` を実行し、**ソフト停止（有効な各上限に対応する `0 <= grace_* < cap` を起動時 `isfinite` Fail Fast 検証［非クラウド時はクラウド系 3 組 `eval_cap_cloud`/`usd_cap`/`timeout_minutes` および対応 `grace_*` を検証対象から除外］したうえで、ローカルは `eval_cap_global - grace_eval_global` / `trajectory_cap_global - grace_trajectory_global` / `gpu_wall_hours_cap - grace_gpu_wall_hours` 到達時、クラウドは加えて `eval_cap_cloud - grace_eval_cloud` / `usd_cap - grace_margin` / `timeout_minutes - grace_minutes` 到達時に新規投入を止め最大 `180 秒` ドレイン・チェックポイント退避；ローカル時の `destroy` は禁止）** と **ハード停止（下記統一停止式のいずれか到達で猶予なく即時停止、クラウド時は `eval_cap_cloud`・`usd_cap`・`timeout_minutes` を含む全上限到達で即時 `destroy` し課金停止を最優先）** を明確分離する。また `REQ-OPS-003` の異常親凍結後にアイドル／未解消 TTL を超過した場合も自動 `destroy` トリガへ連動させる。
   - **RPO と巻き戻り防止**: クラウド外部同期 RPO は上限 `30 分`・目標 `15 分` とし、強制 `destroy` 時の損失許容は未同期の探索チェックポイント・アーカイブ進捗に限定する。課金累計 `usd_spent` および通算資源カウンタ（`eval_total_global` / `eval_total_cloud` / `trajectory_equiv_count` / `gpu_wall_hours`）は外部追記専用台帳への単調永続化およびプロバイダ請求 API 突合により巻き戻りを禁止する（`usd_spent` は未同期分を GPU 本体＋アタッチ済みストレージ含む総時間単価×経過時間で保守加算し `max(usd_spent_prev, reconciled_total)` で単調非減少を維持、API 一時障害時も 0 扱いせず保守加算継続；各通算資源カウンタも強制 `destroy` 復旧時に台帳未反映分を保守上界加算して単調性を保証）。`usd_spent` は境界 3-b 全クラウドセッション通算累計とし物理改訂時もリセット不可とする。
-  - **統一停止式**: ハード停止条件は `eval_total_global >= eval_cap_global or trajectory_equiv_count >= trajectory_cap_global or gpu_wall_hours >= gpu_wall_hours_cap or (is_cloud and (eval_total_cloud >= eval_cap_cloud or usd_spent >= usd_cap or elapsed_minutes >= timeout_minutes))` とする（各カウンタ定義は `REQ-SCP-005` / `CAL-002` と同一、`eval_total_cloud` は `eval_total_global` に包含、`elapsed_minutes` は各クラウドセッション起動からの単調クロック経過時間）。セッション種別（`local` / `cloud`）が未設定または未知値の場合は即フェイルセーフ停止とし、**評価対象となる各項のうち 1 項でも `!isfinite(x)` の場合は即時フェイルセーフ停止** する（非クラウド時はクラウド系 3 項を評価・`isfinite()` 検査の両方から除外する）。
-- **how_verify**: Test / Inspection: Unlock 4/4 未達時の実行ブロックテスト（全 6 上限初期値の実測根拠確認含む）、クラウド投入前 dry-run 検証、一次防波堤（プリペイド/ハード上限/デッドマン TTL）＋二次安全弁（各 `grace_*` Fail Fast 検証・ソフトドレイン／ハード即時 `destroy`・異常親凍結 TTL 連動）設定記録、`!isfinite(x)` 1 項注入フェイルセーフ停止テスト、および `usd_spent`・全通算資源カウンタの未同期分保守加算・巻き戻り防止テストで確認する。
-- **updated_at**: `2026-12-31T03:00:00Z`
+  - **統一停止式**: ハード停止条件は `eval_total_global >= eval_cap_global or trajectory_equiv_count >= trajectory_cap_global or gpu_wall_hours >= gpu_wall_hours_cap or (is_cloud and (eval_total_cloud >= eval_cap_cloud or usd_spent >= usd_cap or elapsed_minutes >= timeout_minutes))` とする（各カウンタ定義は `REQ-SCP-005` / `CAL-002` と同一、`eval_total_cloud` は `eval_total_global` に包含、`elapsed_minutes` は各クラウドセッション起動からの単調クロック経過時間）。セッション種別（`local` / `cloud`）が未設定または未知値の場合は即フェイルセーフ停止とし、**評価対象となる各項のうち 1 項でも `!isfinite(x) || x < 0` または対応上限が `!isfinite(cap) || cap <= 0` の場合は即時フェイルセーフ停止** する（非クラウド時はクラウド系 3 項を評価・ガード検査の両方から除外する）。
+- **how_verify**: Test / Inspection: Unlock 4/4 未達時の実行ブロックテスト（全 6 上限初期値の実測根拠確認含む）、クラウド投入前 dry-run 検証、一次防波堤（プリペイド/ハード上限/デッドマン TTL）＋二次安全弁（各 `grace_*` Fail Fast 検証・ソフトドレイン／ハード即時 `destroy`・異常親凍結 TTL 連動）設定記録、`!isfinite(x) || x < 0`・`!isfinite(cap) || cap <= 0` 1 項注入フェイルセーフ停止テスト（非クラウド時のクラウド系 3 項除外確認含む）、および `usd_spent`・全通算資源カウンタの未同期分保守加算・巻き戻り防止テストで確認する。
+- **updated_at**: `2026-12-31T16:16:00Z`
 
 ### REQ-RES-005
 

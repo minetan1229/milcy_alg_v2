@@ -2,7 +2,7 @@
 
 - `normative`: `false`
 - `status`: `deferred_handover`
-- `updated_at`: `2027-01-01T04:26:00Z`
+- `updated_at`: `2027-01-01T09:35:00Z`
 - 上位目次: [main.md](./main.md)
 
 本書は要件定義書（規範文書）から基本設計詳細を分離退避した非規範メモである。本 PR（要件定義フェーズ）では `docs/基本設計/` に着手せず、基本設計フェーズ開始時に本書の各項目を設計書へ取り込み確定する。
@@ -23,7 +23,7 @@
 - **Gate A 保存許容値・Gate A+ および Gate B 厳密化詳細**（元: `REQ-PHY-001`, `REQ-RES-005`）: Gate A 無重力無空力時の並進インパルス・全角インパルス相対保存許容値 $\epsilon_P, \epsilon_L$ の具体値、Gate A+ (2c) 独立 2D 剛体 3DoF 検算の定常滑空角・沈下率・ピッチ振動の許容誤差（境界 1 完了前までにオーナー承認により `physics_invariants.json` へ凍結）、Gate B 方式 (b) 無次元非保存仕事 $|\int P_{\text{nc}}\,dt|/E_0$ の上限値（境界 1 実測確定後に `gate_tuning_provisional.json` へ凍結）、Gate B の FP64 対比滞空時間誤差上限・順位相関下限の具体数値、不変仕様 `physics_invariants.json` と経験閾値 `gate_tuning_provisional.json` のスキーマ詳細、および 1 評価レイテンシ目標（ベンチマーク実測後設定）。
 - **$\mu + 3\sigma$ 統計窓・ロバスト統計定数・定数出力退化閾値の具体設計**（元: `REQ-OPS-003`）: ウォームアップ 200 評価後の統計窓（全履歴 vs 直近窓長）、最小標本数 $n_{\min}$、`MAD_scaled` 正規換算係数（例: $1.4826$）、トリム率、$\sigma = 0$ / $\sigma_{\text{trim}} = 0$ 時の最小マージン $\epsilon$、ならびに定数出力退化検知（`degenerate_constant_output`）の監視対象出力ベクトル一覧（既定: 主目的 `cvar_10` および速度別 `cvar_10`）と `atol > 0`・`rtol >= 0` 具体値（例: `atol = 1e-9 s`, `rtol = 1e-6`）。
 - **固定チャンクサイズおよび AC 抜去時の長時間ジョブ例外**（元: `REQ-RES-002`）: 簡易バッテリーポーリング（`psutil.sensors_battery()` 等；専用の `PowerMonitor` 抽象および動的チャンク調整は不採用）の固定チャンクサイズ具体値（1 チャンク目安 `<= 60 秒`）、および CFD 等の長時間単体ジョブ安全中断・次回再開例外の具体手順。
-- **3 点編集ロック対象ディレクトリの具体パス**（元: `REQ-OPS-007`）: ①物理カーネル境界、②Gate 基準値・参照ポーラー・校正定数・CI 設定、③`holdout_final`・データ隔離ルールに対応する具体ディレクトリ／パス一覧。
+- **3 点編集ロック対象ディレクトリの具体パス**（元: `REQ-OPS-007`）: ①物理カーネル境界、②Gate 基準値・参照ポーラー・校正定数・CI 設定（`.github/workflows/**`・`.github/dependabot.yml`）・`uv.lock`、③`holdout_final`・データ隔離ルールに対応する具体ディレクトリ／パス一覧。
 - **秘密マスク正規表現単一リスト**（元: `REQ-OPS-002`, `REQ-OPS-005`, `REQ-SEC-001`）: 共通マスク対象パターン一覧と擬似シークレット単体テスト仕様。
 - **PC 外バックアップ冗長構成詳細**（元: `REQ-DAT-005`）: 空間冗長（別媒体 2 箇所）×時間冗長（保持世代数）の具体構成。
 
@@ -44,16 +44,17 @@
 - **停滞判定エポック設定スキーマ・`W_min`・強制 `destroy` 保守上界式**（元: `REQ-SCP-005`, `REQ-RES-004`）: すべて候補バッチ評価回数（`eval_since_cal_reset` 増分）単位で統一する `epoch_length_evals`・`epoch_warmup_evals`（既定 `0`）・`W_min`（`1 <= W_min <= 10_000`、起動時 Fail Fast 不変条件 `epoch_length_evals - epoch_warmup_evals >= 2 * W_min`［比例追従域確保時は `>= 4 * W_min` 推奨］）の設定スキーマ、エポック境界方針（`reset` 既定／`carry-over` 時同一 CRN シード再評価）と末尾端数エポック非対象ログ仕様、および強制 `destroy` 復旧時の評価カウンタ未反映分保守上界加算式。
 - **Phase 0 最小防壁運用詳細（Stage 1）および多層封じ込めハーネス完全版（Stage 2 送り）**（元: `REQ-OPS-008`）: Stage 1 Phase 0 で稼働する最小 AI バイパス防壁（`RS-1`/`RS-2`・AI 用 PAT `workflows:write = None`・評価系パス変更時 `tools/pr_ops.py` 自動マージ拒否＋人間手動マージ・基本 CI・`holdout_final` 物理分離・`git worktree` 分離）の運用設定、ならびに Stage 2 送りとなる完全封じ込め拡張（`blast_radius` 単一設定ファイル、`core.hooksPath` POSIX `sh` hook、二重隔離 `git archive` Trusted Check / Untrusted Test 物理分離、SSH `allowed_signers` CI 照合、Layer 4 フル 6 系統故障注入スイートおよび機械可読出力・段階有効化カタログ詳細）。
 - **テストディレクトリ分類・決定論的記述規約ゲート・退役承認契約の具体仕様**（元: `REQ-OPS-007`, `REQ-OPS-008`）: 許可リスト 3 Tier 6 カテゴリ案（実ファイル発生時に段階有効化；Tier 1 強ロック: `tests/harness/`, `tests/physics/`；Tier 2 通常保護: `tests/tools/`, `tests/core/`［Python 制御コア］, `tests/peripheral/`；Tier 3 時限・原則空: `tests/ephemeral/`［作成時に廃止条件・確認期限・人間承認者メタデータ必須、恒久回帰テスト配置禁止、期限超過時は自動削除せず CI 警告／棚卸し Issue 促し］；ルート直下許可は `tests/conftest.py` および必要時の `tests/__init__.py` のみ；境界 1 以降の C++20/CUDA テストは `ctest -N` 等の別カウンタで監視）、`tools/verify.py` の軽量 AST／ヘッダー検査仕様（`encoding="utf-8"` 明示・BOM なし、Python は shebang/encoding cookie 直後かつ `from __future__ import` 前 docstring・空／再 export のみ `__init__.py` 除外、非 Python 設定／スクリプトは先頭コメント、初回導入時は整備済みディレクトリ＋新規ファイル対象または既存 `.gitignore`/`pyproject.toml` 等の明示除外リストで偽陽性防止）、確定スキーマ／監査ログ必須日時キー（`created_at`, `updated_at`, `submitted_at`, `timestamp_utc` 等）限定の ISO8601 UTC 検査（`tzinfo` 必須・`utcoffset() == 0`・暦日パース、異常系ネガティブテスト入力除外）、および `pytest --collect-only -q` 1 回実行出力の POSIX `/` 正規化による全体＋Tier 別累積件数・`nodeid` 差分比較（`before == 0 && after == 0` の未作成 Tier 許容・Tier 降格を強承認対象扱い）・独立退役 PR の監査メタデータ書式。
+- **Dependabot 具体設定・運用手順**（元: `REQ-SEC-002`）: `.github/dependabot.yml` の段階導入構成（`CI-1` で `github-actions`、`uv.lock` 導入時に `uv`）、推奨 `cooldown`（例: `default-days: 7`、`CI-1` 実装時に GitHub 側構文バリデーションを実機確認；`pyproject.toml` にグローバル `[tool.uv] exclude-newer` を常設するとセキュリティ更新 PR が `dependency_file_not_resolvable` で失敗するため非常設とし Dependabot `cooldown` へ一元化［併用時は緊急修正時の一時 `exclude-newer-package` 手動例外手順を必須化］）、通常バージョン更新スケジュール目安（個人開発・3 点ロック承認負荷・Actions 無料枠保全の観点から `monthly` 推奨、セキュリティ更新は即時）、`groups` 設計（`github-actions` 一括グループおよび `ruff`/`mypy`/`pytest` 等 dev ツール minor/patch グループと、数値・ランタイム依存の厳密分離；セキュリティ・メジャー更新は個別 PR）、エコシステム単位 `open-pull-requests-limit` 目安（`github-actions`: `2〜3`、`uv`: `3〜5`；セキュリティ更新は別枠）、サブディレクトリ `requirements*.txt` 混在時の `exclude-paths` 設定、将来 `uv` workspace 採用時の再評価条件（Renovate 等比較）、自動検査実装詳細（`uv lock --check --offline` および `uv.lock` 導入後の `uv run --locked`、`tomllib` による `[[package]].name` の `nvidia-*-cu*` 検出、外部 `uses:` の `@[0-9a-f]{40}`/`@sha256:` 正常・異常系 fixture、Linux CI 単独では検知できない Windows 11 固有 wheel 解決のローカル補完確認）、Dependabot PR 正規承認手順（Phase 0 / Stage 1: `tools/pr_ops.py` 自動マージ拒否＋人間手動レビュー・マージ；別アカウント移行または Stage 2 拡張時: Environment `Required reviewers`［`Prevent self-review = OFF`・secrets 非依存］または Tag Ruleset 承認署名タグ経路）、依存 3 区分（A/B/C）具体パッケージ分類表、凍結期間中緊急更新のローカル GPU Gate B 実行ログ（対象 SHA・`REQ-RES-005` 環境メタデータ付）PR コメント添付書式、および C++ 変更なし PR での軽量静的検査優先方針（必須チェック名 `verify-ci` 不変）。
 
 ## 4. 並列開発 5 トラック編成・Sync ポイント・単機 GPU 排他スロット
 
-複数人・複数 AI エージェント（`git worktree` 並列ブランチ）での並行開発を前提に、1〜53 位の直線連番は置かず **[traceability_matrix.md](./traceability_matrix.md) の `exit_boundary`（`phase_0a`〜`boundary_3c`）× 並列 Wave（DAG 自動導出）× 分野別 5 トラック** でスケジューリングする（規範 SSOT へ可変な担当列は混ぜず、本節を非規範運用ガイドとして分離する）。
+複数人・複数 AI エージェント（`git worktree` 並列ブランチ）での並行開発を前提に、1〜54 位の直線連番は置かず **[traceability_matrix.md](./traceability_matrix.md) の `exit_boundary`（`phase_0a`〜`boundary_3c`）× 並列 Wave（DAG 自動導出）× 分野別 5 トラック** でスケジューリングする（規範 SSOT へ可変な担当列は混ぜず、本節を非規範運用ガイドとして分離する）。
 
-### 4.1 分野別 5 トラック主担当（全 53 ID 排他割当）
+### 4.1 分野別 5 トラック主担当（全 54 ID 排他割当）
 
 | Track | 主責務 | 件数 | 主担当要件 ID | 主な所有ディレクトリ（`tests/` は既存 3-Tier 6 カテゴリ準拠） |
 | --- | --- | --- | --- | --- |
-| **Track G** | ガバナンス・CI・ハーネス | 8 | `REQ-SCP-003, 004, 006, 007`, `REQ-OPS-006, 007, 008`, `REQ-ENV-001`（`phase_0a/0b` Python 部） | `tools/`, `.github/workflows/`, `pyproject.toml`, `uv.lock`, `tests/harness/`, `tests/tools/` |
+| **Track G** | ガバナンス・CI・ハーネス | 9 | `REQ-SCP-003, 004, 006, 007`, `REQ-OPS-006, 007, 008`, `REQ-SEC-002`, `REQ-ENV-001`（`phase_0a/0b` Python 部） | `tools/`, `.github/workflows/`, `.github/dependabot.yml`, `pyproject.toml`, `uv.lock`, `tests/harness/`, `tests/tools/` |
 | **Track P** | 幾何・物理・数値検証 | 12 | `REQ-DOM-001, 002, 003, 004, 005`, `REQ-ENV-002`, `REQ-PHY-001, 002, 003, 004, 005`, `REQ-RES-005` | `CMakeLists.txt`, `src/milcy/geometry/`, `src/milcy/physics/kernel/`, `src/milcy/physics_verify/`, `tests/physics/` |
 | **Track O** | 探索・最適化・安全床・予算 | 7 | `REQ-DOM-006, 007`, `REQ-SCP-005`, `REQ-OPS-003`, `REQ-RES-001, 002, 004` | `src/milcy/search/`, `src/milcy/guard/`, `tests/core/` |
 | **Track D** | データ・永続化・CLI・運用 | 13 | `REQ-DAT-001, 002, 003, 004, 005`, `REQ-SEC-001`, `REQ-RES-003, 006`, `REQ-OPS-001, 002, 004, 005`, `REQ-SCP-008` | `src/milcy/data/`, `src/milcy/cli/`, `tests/core/`, `tests/peripheral/` |
@@ -61,7 +62,7 @@
 
 - **所有境界の細則**: Track P 内で純粋物理カーネル（`src/milcy/physics/kernel/`）と検証ハーネス（`src/milcy/physics_verify/`：`REQ-RES-005` TOST / `REQ-PHY-004`）を物理分離し、`REQ-SCP-004` (1) の静的検査対象を純粋カーネルへ厳密限定する。`boundary_1` で `REQ-ENV-001` の C++/CUDA バインディング追加に伴い `pyproject.toml`/`uv.lock` を更新する場合は「Track P 提案＋Track G レビュー」で処理する。
 - **跨ぎ要件の副担当引継**: `REQ-DOM-001`（幾何定義=P / 実紙保管ラベル隔離・0.01 g 検品=E）、`REQ-DAT-005`（検証スクリプト=D / SSD 調達・実録画退避=E）、`REQ-OPS-005`（基盤=D / クラウド時 `.cloud_alerts` 疎通=O）。
-- **並列 PR・worktree 運用規律**: 作業ツリーは `../worktrees/<branch>`（`/`→`-`）へ統一し、1 トラック同時オープン PR 上限を 1〜2 件とする。並行 PR で同日連番 ADR が衝突した場合は後続 PR がマージ前にリベース再採番＋`docs/adr/README.md` 更新を行う。`tools/verify.py` は「全 53 ID 網羅（重複/欠落 fail-closed）＋DAG Wave 自動導出」を強制し、PR パス所有境界はレビュー運用側で管理する。
+- **並列 PR・worktree 運用規律**: 作業ツリーは `../worktrees/<branch>`（`/`→`-`）へ統一し、1 トラック同時オープン PR 上限を 1〜2 件とする。並行 PR で同日連番 ADR が衝突した場合は後続 PR がマージ前にリベース再採番＋`docs/adr/README.md` 更新を行う。`tools/verify.py` は「全 54 ID 網羅（重複/欠落 fail-closed）＋DAG Wave 自動導出」を強制し、PR パス所有境界はレビュー運用側で管理する。
 
 ### 4.2 境界別 Sync ポイントと単機 GPU 排他スロット
 

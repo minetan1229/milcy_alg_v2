@@ -1,10 +1,10 @@
-# Stage 1 完了受入チェックリスト（全 50 要件＋3 CAL 100% 網羅）
+# Stage 1 完了受入チェックリスト（全 51 要件＋3 CAL 100% 網羅）
 
 上位目次: [main.md](./main.md) / 追跡: [traceability_matrix.md](./traceability_matrix.md) / 校正項目: [calibration_parameters.md](./calibration_parameters.md)
 
 各チェック項目の詳細仕様・合格基準は対応する規範要件ファイル（`01`〜`06`）および [calibration_parameters.md](./calibration_parameters.md) を単一正本（DRY）とする。
 
-## Phase 0 移行チェックリスト（53 ID 外の 1 回限りセットアップゲート）
+## Phase 0 移行チェックリスト（54 ID 外の 1 回限りセットアップゲート）
 
 - [ ] 人間承認による現行 `AGENTS.md` の整合確認（作成済み `.agents/projects.md` との参照整合・未記入実行コマンドプレースホルダの確定）
 - [ ] 単一検証エントリポイント（`tools/`）、3 点編集ロック（空疎通）、物理単方向依存検査（違反サンプル FAIL 確認）、はりぼて禁止検査、軽量ネガティブテスト骨格、および `REQ-OPS-008` Phase 0 最小 AI バイパス防壁（`RS-1`/`RS-2`・AI 用 PAT `workflows:write = None`・評価系パス変更時 `tools/pr_ops.py` 自動マージ拒否＋人間手動レビュー/マージ・基本 CI・`holdout_final` 物理分離・`git worktree` 分離）の本流着手前稼働確認
@@ -55,6 +55,7 @@
 - [ ] `REQ-OPS-003`（[06](./06_data_operations_security.md#req-ops-003)）: 異常 3 レーン・暫定 `L/D > 18`（$Re, AR$ 連動）ハード自動棄却・`max(robust_upper, 1.25×実機最高値)`・`MAD == 0` フォールバック・同一 `crn_epoch_id` 直近 200 評価の定数出力退化（`degenerate_constant_output`：異設計入力前提の全監視成分 AND `ptp` 判定）自動停止・ローカル停止＆クラウド異常親凍結→TTL 超過 `destroy` 合格
 - [ ] `REQ-OPS-004`（[06](./06_data_operations_security.md#req-ops-004)）: RPO 3 階層復旧（`os.replace` 含む）・エラー種別分離（未充填 `len(err_window) < 20` 抑止）・簡易全滅ガード（初期 1,000 評価/10 分・定常連続 100 棄却停止）・再開時リセット＆復元時保持テスト合格
 - [ ] `REQ-SEC-001`（[06](./06_data_operations_security.md#req-sec-001)）: ISO8601 UTC・論理クロック順序保証・クラウド暗号化通信・資格情報分離テスト合格
+- [ ] `REQ-SEC-002`（[06](./06_data_operations_security.md#req-sec-002)）: Dependabot alerts/security updates・段階有効化・Action 40 桁 SHA ピン留め・`cooldown`・3 点ロック整合・自動マージ禁止・`uv.lock` 整合＆`nvidia-*-cu*` 非混入・境界別 3 区分＆物理凍結例外再検証合格
 - [ ] `REQ-OPS-006`（[06](./06_data_operations_security.md#req-ops-006)）: `README.md` / `CONTRIBUTING.md`（`#premise`・LF 統一維持） / `.gitignore` / テンプレート / `.agents/projects.md`（作成済・最新維持）整合監査合格
 - [ ] `REQ-OPS-007`（[06](./06_data_operations_security.md#req-ops-007)）: Phase 0 `tools/` 横断検証（決定論的記述規約・許可リスト型テスト配置・Tier 別累積 `collect-only`＆承認付き退役契約含む）・`handoff_*.md`＋登録済み `CAL-*` TBD 許可・3 点ロック＆`RS-1`/`CI-1`/`RS-2`・1 アカウント運用防壁（PAT 権限剥奪＋評価系/ロックパス変更時 `tools/pr_ops.py` 自動マージ拒否＋人間手動マージ）・LF 統一・AI サーキットブレーカー・CI グリーン確認
 - [ ] `REQ-OPS-008`（[06](./06_data_operations_security.md#req-ops-008)）: Phase 0 最小 AI バイパス防壁（Stage 1 必須：`RS-1`/`RS-2`・PAT `workflows:write = None`・評価系パス変更時 `tools/pr_ops.py` 自動マージ拒否＋人間手動レビュー/マージ・基本 CI・`holdout_final` 物理分離・`git worktree` 分離・本流着手前マージ禁止ゲート）稼働合格（完全封じ込め拡張は Stage 2 送り）

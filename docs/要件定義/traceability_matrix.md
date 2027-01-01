@@ -2,7 +2,7 @@
 
 上位目次: [main.md](./main.md) / 校正項目: [calibration_parameters.md](./calibration_parameters.md) / 受入チェック: [acceptance_checklist.md](./acceptance_checklist.md)
 
-- **対象範囲**: 全 50 `REQ-*` および 3 `CAL-*`（計 53 ノード）
+- **対象範囲**: 全 51 `REQ-*` および 3 `CAL-*`（計 54 ノード）
 - **`priority` 許容 enum（単一値）**: `must` | `should` | `could` | `conditional_must`（条件補足や部分拡張は `notes` 列へ分離）
 - **`exit_boundary` 許容 enum（単一値・初回必須通過境界）**: `phase_0a` | `phase_0b` | `boundary_1` | `boundary_2` | `boundary_3a` | `boundary_3b` | `boundary_3c`（順序: `phase_0a < phase_0b < boundary_1 < boundary_2 < boundary_3a < boundary_3b < boundary_3c`。複数境界をまたぐ要件の後続再検証は `notes` および [acceptance_checklist.md](./acceptance_checklist.md) の再検証ポインタで管理する）
 - **`depends_on` 記載基準**: 実装・検証順序を拘束する非循環のハード依存のみを記載する（既存逆辺と循環を生じる参照関係は含めない。トポロジカルソート循環 0 件、およびすべての `depends_on` 辺 `u -> v`［前提 `u` → 依存元 `v`］について境界単調性 `rank(exit_boundary(u)) <= rank(exit_boundary(v))` を必須とする）
@@ -57,6 +57,7 @@
 | `REQ-OPS-004` | NFR | `must` | `both` | `boundary_1` | `REQ-OPS-003`, `REQ-DAT-004`, `REQ-DAT-005` | `-` | RPO 3 階層・エラー分離・簡易全滅ガード（初期 1,000/10 分・定常連続 100） |
 | `REQ-OPS-005` | NFR | `should` | `both` | `boundary_1` | `REQ-OPS-003`, `REQ-OPS-004` | `-` | 外部 Webhook 通知・秘密マスク（クラウドバースト時は `conditional_must`） |
 | `REQ-SEC-001` | NFR | `must` | `both` | `boundary_1` | `REQ-DAT-001` | `-` | ISO8601 UTC・論理クロック・暗号化転送 |
+| `REQ-SEC-002` | NFR | `must` | `both` | `phase_0a` | `REQ-OPS-007`, `REQ-OPS-008`, `REQ-SCP-007` | `-` | Dependabot 監視・更新統治・3 点ロック/数値再現性整合（RS-1/CI-1 段階有効化、uv.lock・境界 1〜3 拡張） |
 | `REQ-OPS-006` | CON | `must` | `both` | `phase_0a` | `REQ-SCP-007` | `-` | リポジトリ運用基盤ドキュメント（別 PR） |
 | `REQ-OPS-007` | NFR | `must` | `both` | `phase_0a` | `REQ-OPS-006`, `REQ-SCP-004`, `REQ-SCP-007` | `-` | Phase 0a 機械的ガードレール・CI ゲート・1 アカウント運用防壁（Phase 0b 追補・境界 1/3 段階ロック） |
 | `REQ-OPS-008` | NFR | `must` | `both` | `phase_0a` | `REQ-OPS-007`, `REQ-SCP-004` | `-` | Phase 0 最小 AI バイパス防壁（Stage 1 必須）＋完全封じ込めハーネス（Stage 2 送り） |

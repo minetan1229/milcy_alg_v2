@@ -2,6 +2,37 @@
 
 上位目次: [main.md](./main.md) / 追跡: [traceability_matrix.md](./traceability_matrix.md) / 用語・記号正本: [glossary.md](./glossary.md)
 
+
+## 全体構成図（視覚ガイド）
+
+本節の図は全体把握のための非規範視覚ガイドであり、条件・数値の単一正本は各 `REQ-DOM-*` 本文とする。
+
+### 図 1: 設計空間・製作性バリデーション・物理摂動分離（`REQ-DOM-001`〜`004`）
+
+```mermaid
+flowchart LR
+  MAT["REQ-DOM-001: ISO A4 / 80g/m2 / Y目 / 無切断 / おもり0g"] --> GEO["REQ-DOM-002: 直線折り・左右対称・曲面カール禁止"]
+  GEO --> VAL{"自動トポロジー・自己交差・層貫通検査"}
+  VAL -- "NG" --> REJ1["設計棄却"]
+  VAL -- "OK" --> MFG{"REQ-DOM-003: 5mm/8層(機首12層)/20工程"}
+  MFG -- "NG" --> REJ2["製作不能棄却"]
+  MFG -- "OK" --> SEP["REQ-DOM-004: 設計空間から分離し物理評価側でスプリングバック摂動を付与"]
+```
+
+### 図 2: 5 速度 $\text{CVaR}_{10}$ 評価・OOS 再検証・最終確定フロー（`REQ-DOM-005`〜`007`）
+
+```mermaid
+flowchart TD
+  CRD["REQ-DOM-005: FRD / NED / mivio 単一座標規約"] --> SIM["REQ-DOM-006: 5速度グリッド x RQMC (N=128) + 有限周期CRN"]
+  SIM --> OBJ["重み付き cvar_10 算出 (CG/AC目標ペナルティ禁止: REQ-DOM-007)"]
+  OBJ --> TOP["上位 Top 50 候補を抽出"]
+  TOP --> OOS{"別シード OOS 再検証 (N_oos >= 512, 片側劣化 <= 3%)"}
+  OOS -- "通過あり" --> CERT["第3シード seed_final_cert で最終確定"]
+  OOS -- "全滅" --> EXP{"Top 100 へ 1回のみ拡大再検証"}
+  EXP -- "通過あり" --> CERT
+  EXP -- "0機通過" --> FAIL["Fail-Closed 停止 (原因調査へ)"]
+```
+
 ### REQ-DOM-001
 
 - **ipa_area**: `environment`

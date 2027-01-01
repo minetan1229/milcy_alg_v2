@@ -5,12 +5,15 @@
 
 from __future__ import annotations
 
+import argparse
+import json
 import os
 import re
+import sys
 import tempfile
 from collections.abc import Sequence
 from dataclasses import dataclass
-from datetime import date
+from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Final
 
@@ -371,3 +374,200 @@ def atomic_write_utf8_lf(path: Path, content: str) -> None:
         if tmp_path is not None:
             tmp_path.unlink(missing_ok=True)
         raise
+
+
+def init_knowledge(path: Path, *, force: bool = False) -> Path:
+    """標準テンプレートで KNOWLEDGE.md を初期化する（既存時は --force 必須）。"""
+    if path.exists() and not force:
+        raise ValueError(
+            f"Knowledge file already exists: {path.name} (pass --force to overwrite)."
+        )
+    atomic_write_utf8_lf(path, KNOWLEDGE_TEMPLATE)
+    return path
+
+
+def add_knowledge_entry(
+    path: Path,
+    *,
+    incident: str,
+    cause: str,
+    prevention: str,
+    tags: str | Sequence[str] | None = None,
+    recorded_date: str | None = None,
+) -> KnowledgeEntry:
+    """既存 KNOWLEDGE.md を検証し、新規エントリを自動採番して原子的追記する。"""
+    entries, errors = validate_knowledge_file(path)
+    if errors:
+        raise ValueError(
+            "Cannot add entry because existing file is invalid: " + "; ".join(errors)
+        )
+    clean_incident = validate_field("incident", incident)
+    clean_cause = validate_field("cause", cause)
+    clean_prevention = validate_field("prevention", prevention)
+    if is_duplicate_entry(entries, clean_incident, clean_cause):
+        raise ValueError("Duplicate entry detected (same incident and cause).")
+
+    date_str = (
+        validate_iso_date(recorded_date)
+        if recorded_date is not None
+        else datetime.now(UTC).date().isoformat()
+    )
+    entry = KnowledgeEntry(
+        entry_id=next_entry_id(entries),
+        recorded_date=date_str,
+        tags=normalize_tags(tags),
+        incident=clean_incident,
+        cause=clean_cause,
+        prevention=clean_prevention,
+    )
+    updated = append_entry_to_text(path.read_text(encoding="utf-8"), entry)
+    atomic_write_utf8_lf(path, updated)
+    return entry
+
+
+def build_parser() -> argparse.ArgumentParser:
+    """tools/knowledge.py の CLI パーサーを構築する。"""
+    parser = argparse.ArgumentParser(
+        prog="knowledge.py",
+        description="Manage KNOWLEDGE.md entries (init, add, load, validate).",
+    )
+    common = argparse.ArgumentParser(add_help=False)
+    common.add_argument(
+        "--file",
+        default=None,
+        help="Path to KNOWLEDGE.md (defaults to repository root KNOWLEDGE.md).",
+    )
+
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    p_init = sub.add_parser(
+        "init", parents=[common], help="Create KNOWLEDGE.md from template."
+    )
+    p_init.add_argument(
+        "--force",
+        action="store_true",
+        help="Overwrite existing file.",
+    )
+
+    p_add = sub.add_parser(
+        "add", parents=[common], help="Append a validated entry to KNOWLEDGE.md."
+    )
+    p_add.add_argument("--incident", required=True, help="What went wrong.")
+    p_add.add_argument("--cause", required=True, help="Root cause.")
+    p_add.add_argument("--prevention", required=True, help="Prevention action.")
+    p_add.add_argument(
+        "--tags",
+        default=None,
+        help="Comma-separated tags (default: general).",
+    )
+    p_add.add_argument(
+        "--date",
+        default=None,
+        help="UTC date as YYYY-MM-DD (defaults to today in UTC).",
+    )
+
+    p_load = sub.add_parser(
+        "load", parents=[common], help="Filter and display entries."
+    )
+    p_load.add_argument(
+        "--tag",
+        action="append",
+        default=None,
+        help="Filter by tag (repeatable or comma-separated, OR match).",
+    )
+    p_load.add_argument(
+        "--query",
+        default=None,
+        help="Case-insensitive substring search.",
+    )
+    p_load.add_argument(
+        "--limit",
+        type=int,
+        default=None,
+        help="Return at most the latest N matching entries.",
+    )
+    p_load.add_argument(
+        "--format",
+        choices=("text", "json"),
+        default="text",
+        help="Output format (default: text).",
+    )
+
+    sub.add_parser(
+        "validate",
+        parents=[common],
+        help="Validate KNOWLEDGE.md structure and hygiene.",
+    )
+    return parser
+
+
+def _resolve_target(raw_file: str | None) -> Path:
+    return Path(raw_file) if raw_file else default_knowledge_path()
+
+
+def _cmd_init(args: argparse.Namespace) -> int:
+    target = init_knowledge(_resolve_target(args.file), force=bool(args.force))
+    print(f"[knowledge] INITIALIZED {target.name}")
+    return 0
+
+
+def _cmd_add(args: argparse.Namespace) -> int:
+    entry = add_knowledge_entry(
+        _resolve_target(args.file),
+        incident=args.incident,
+        cause=args.cause,
+        prevention=args.prevention,
+        tags=args.tags,
+        recorded_date=args.date,
+    )
+    print(entry.to_markdown_line())
+    return 0
+
+
+def _cmd_load(args: argparse.Namespace) -> int:
+    entries, errors = validate_knowledge_file(_resolve_target(args.file))
+    if errors:
+        for err in errors:
+            print(f"[knowledge] FAIL {err}", file=sys.stderr)
+        return 1
+    matched = filter_entries(entries, tags=args.tag, query=args.query, limit=args.limit)
+    if args.format == "json":
+        payload = [entry.to_dict() for entry in matched]
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
+        return 0
+    if not matched:
+        print("No knowledge entries found.")
+        return 0
+    for entry in matched:
+        print(entry.to_text_line())
+    return 0
+
+
+def _cmd_validate(args: argparse.Namespace) -> int:
+    entries, errors = validate_knowledge_file(_resolve_target(args.file))
+    if errors:
+        for err in errors:
+            print(f"[knowledge] FAIL {err}", file=sys.stderr)
+        return 1
+    print(f"[knowledge] PASS entries={len(entries)}")
+    return 0
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    """CLI エントリポイント（0: 正常、1: 検証/業務制約/I/O エラー、2: 引数エラー）。"""
+    args = build_parser().parse_args(argv)
+    handlers = {
+        "init": _cmd_init,
+        "add": _cmd_add,
+        "load": _cmd_load,
+        "validate": _cmd_validate,
+    }
+    try:
+        return handlers[args.command](args)
+    except (ValueError, OSError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

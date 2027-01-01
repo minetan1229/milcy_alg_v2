@@ -19,10 +19,10 @@
   - 剛体＋付加質量行列 $\mathbf{M} = \mathbf{M}_b + \mathbf{M}_a$ は時間不変 SPD であるため、時間積分ループ開始前に FP64 で 1 回だけ対角スケーリング付き Cholesky 分解（$\mathbf{D}^{-1}\mathbf{M}\mathbf{D}^{-1} = \mathbf{L}\mathbf{L}^T$、条件数 $\kappa(\mathbf{M})$ 監視・対角逆数事前計算付き）を実行して保持し、RK4 各段では乗加算中心の前進・後退代入のみを行う。
   - 明示的逆行列 $\mathbf{M}^{-1}$ の直接 FP32 キャストは薄板機体の大慣性比で条件数劣化リスクがあるため標準方式としては不採用とし、Gate A/B の FP64/FP32 パリティ検査で許容条件数上限を確定する。
 - **$\text{CVaR}_{10}$ 統合標本推定・SE 安定化と 2 段階 CRN レーシングの段階導入（`H-B1`）**:
-  - **即時採用（基本設計反映）**: $\text{CVaR}_{10}$ 点推定は小ブロック平均ではなく全 $N = 128$ 統合サンプルで算出し、SE 推定は $R \ge 4\text{–}8$ のスクランブル複製（またはジャックナイフ）で安定化する（`REQ-PHY-005` の $R \ge 8$ と整合）。
+  - **即時採用（基本設計反映）**: $\text{CVaR}_{10}$ 点推定は小ブロック平均ではなく全 $N = 128$ 統合サンプルで算出し、SE 推定は $R \ge 8$ のスクランブル複製（またはジャックナイフ）で安定化する（`REQ-PHY-005` の規範下限 $R \ge 8$ と完全整合）。
   - **段階導入（境界 3-b 前ゲート付き）**: 拡張可能 Sobol 列を用いた 2 段階 CRN レーシング（$N_1 = 32 \to N_2 = 128$）は、境界 1 で固定 640 軌道ベースラインを確立した後、定番 6 機体＋LHS サンプル群で偽陰性率と順位相関を実証した場合のみ新 ADR 起票（`ADR-05` 改訂）を経て導入する。
 - **2 次 OLS 端点微分分散膨張の緩和検証プロトコル（`H-B3`）**:
-  - 境界 2（Smoke Gate）の 12〜24 投データを用いて、①シミュレーション初期状態評価時刻の窓中央 $t_{\text{mid}}$（$u=0$）シフト、②$t_0$ 維持＋OLS 残差に基づく Errors-in-Variables デコンボリューション補正（$\Sigma_{\text{true}} = \max(\Sigma_{\text{obs}} - \Sigma_{\text{meas}}, 0)$）の 2 案を比較検証し、境界 3-a 計測開始前に [handoff_experiment_protocol.md](../要件定義/handoff_experiment_protocol.md) 第 1 節へ事前登録凍結する。
+  - 境界 2（Smoke Gate）の 12〜24 投データを用いて、①シミュレーション初期状態評価時刻の窓中央 $t_{\text{mid}}$（$u=0$）シフト、②$t_0$ 維持＋OLS 残差に基づく Errors-in-Variables デコンボリューション補正（各軸独立分散は $\sigma_{\text{true}}^2 = \max(\sigma_{\text{obs}}^2 - \sigma_{\text{meas}}^2, 0)$、共分散行列は固有値クリッピング $\lambda_i \leftarrow \max(\lambda_i, 0)$ による半正定値射影 $\Pi_{\text{PSD}}(\Sigma_{\text{obs}} - \Sigma_{\text{meas}})$）の 2 案を比較検証し、境界 3-a 計測開始前に [handoff_experiment_protocol.md](../要件定義/handoff_experiment_protocol.md) 第 1 節へ事前登録凍結する（なお案 ① を正式採用する場合は、離手点評価を規定する規範文書 `REQ-EXP-006` の改訂 PR および人間承認を別途必須とする）。
 
 ## 3. 影響範囲と検証基準（How Verify）
 

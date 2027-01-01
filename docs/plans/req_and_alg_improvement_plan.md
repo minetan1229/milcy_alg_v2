@@ -43,10 +43,10 @@ flowchart LR
 | `H-A3` | 中 | Phase 0 → 境界 1 | Track P | `03_physics_and_gates.md`, `handoff_basic_design.md` | Gate A 対称 5 状態量＋力/モーメント無次元残差 $\le 10^{-10}$ を `physics_invariants.json` へ凍結 |
 | `H-A4` | 中 | Phase 0 → 境界 1 | Track O | `01_scope_and_roadmap.md`, `handoff_basic_design.md` | `W = clamp(floor(0.25*n), W_min, 10_000)`・`J_best(n) - J_best(n-W)`・`n >= W_min + 1` 単体テスト合格 |
 | `H-A5` | 中 | Phase 0 → 境界 1 | Track E | `04_experiment_and_print.md`, `acceptance_checklist.md` | 全区分共通の離手前フレーム除外（`PTS_sec >= PTS_t0_sec`）の異常注入テスト 100% 合格 |
-| `H-A6` | 中 | Phase 0 → 境界 1 | Track D | `06_data_operations_security.md`, `acceptance_checklist.md` | `REQ-OPS-002` の What/How 分離と全構成要素 symlink/junction 拒否テスト 100% 合格 |
+| `H-A6` | 中 | Phase 0 → 境界 1 | Track D | `06_data_operations_security.md`, `acceptance_checklist.md` | `REQ-OPS-002` / `REQ-DAT-001` の What/How 分離と全構成要素 symlink/junction 拒否テスト 100% 合格 |
 | `H-B2` | 中 | Phase 0（ADR）→ 境界 1 | Track P | `ADR-06`, `src/milcy/physics/kernel/` | 時間ループ外 1 回対角スケーリング付き Cholesky 事前分解で Gate A/B パリティ合格・速度改善確認 |
 | `H-B3` | 中 | Phase 0（ADR/申送）→ 境界 2 | Track E | `ADR-06`, `handoff_experiment_protocol.md` | 境界 2 実測で案 ①（$t_{\text{mid}}$ シフト）vs 案 ②（EiV 補正）を比較し境界 3-a 前に事前登録凍結 |
-| `H-B1` | 大 | 段階導入（境界 1 → 3-b 前） | Track O | `ADR-06`, `src/milcy/search/` | 境界 1 で統合 $N=128$ 推定＋$R \ge 4\text{–}8$ SE 導入；境界 3-b 前に 2 段階レーシング偽陰性検証→新 ADR |
+| `H-B1` | 大 | 段階導入（境界 1 → 3-b 前） | Track O | `ADR-06`, `src/milcy/search/` | 境界 1 で統合 $N=128$ 推定＋$R \ge 8$ SE 導入；境界 3-b 前に 2 段階レーシング偽陰性検証→新 ADR |
 | `H-B4` | 未確定 | 境界 1〜2 実測後 | Track O | 保留（本計画では要件変更せず） | GPU 実測スループット・無効形状率ベンチマーク取得後に人間判断 |
 
 ## 3. 主要技術パイプライン設計図（Mermaid）
@@ -89,7 +89,7 @@ flowchart LR
   GATE1 -- "劣位棄却" --> DROP["早期終了 (trajectory_equiv_count 計上)"]
   GATE1 -- "上位通過" --> S2["Stage 2: 同一系列継続 N2=128 軌道"]
   S2 --> EST["統合 N=128 サンプルで CVaR_10 点推定 (小ブロックバイアス除去)"]
-  EST --> SE["R >= 4-8 スクランブル複製で SE 安定算出"]
+  EST --> SE["R >= 8 スクランブル複製で SE 安定算出"]
 ```
 
 ## 4. コミット分割・PR 運用とロールバック条件
@@ -99,7 +99,7 @@ flowchart LR
   - **PR-B（`docs/alg-improvement-plan-and-adr`）**: [ADR-20270101-06](../adr/20270101-06-solver-prefactorization-cvar-and-ols-mitigation.md)・[docs/adr/README.md](../adr/README.md)・[handoff_experiment_protocol.md](../要件定義/handoff_experiment_protocol.md)・本書（`docs/plans/req_and_alg_improvement_plan.md`）を計 3 コミット。PR-A と編集ファイル重複ゼロ。
 - **ロールバック条件**:
   - `H-B2`: Gate B の FP32/FP64 パリティ誤差が許容上限を超過した場合、FP64 事前 Cholesky 保持＋前進後退代入のみ FP64 昇格（または対角ピボット LDLT）へ切り戻す。
-  - `H-B1`: 2 段階レーシングで定番 6 機体＋LHS サンプル群に順位逆転・偽陰性が生じた場合は固定 $N=128 \times 5$ へ留め、統合 $N=128$ 推定＋$R \ge 4\text{–}8$ の SE 安定化のみを維持する。
+  - `H-B1`: 2 段階レーシングで定番 6 機体＋LHS サンプル群に順位逆転・偽陰性が生じた場合は固定 $N=128 \times 5$ へ留め、統合 $N=128$ 推定＋$R \ge 8$ の SE 安定化のみを維持する。
   - `H-B3`: 案 ①（$t_{\text{mid}}$ シフト）で投射直後失速機の初期過渡欠落が問題化した場合、案 ②（EiV 補正）を正本として採用する。
 
 ## 5. 物理・数値・実験境界

@@ -115,11 +115,18 @@ def test_list_open_prs_projects_whitelist_and_excludes_patch() -> None:
 def test_merge_pr_validates_sha_and_method() -> None:
     client = FakeApiClient(
         {
+            ("GET", "/repos/o/r/pulls/3"): {
+                "head": {"sha": "a" * 40},
+                "changed_files": 1,
+            },
+            ("GET_PAGINATED", "/repos/o/r/pulls/3/files"): [
+                {"filename": "README.md", "status": "modified"}
+            ],
             ("PUT", "/repos/o/r/pulls/3/merge"): {
                 "merged": True,
                 "sha": "b" * 40,
                 "message": "Merged",
-            }
+            },
         }
     )
     res = merge_pr(client, "o/r", 3, "a" * 40, method="squash")
@@ -129,6 +136,23 @@ def test_merge_pr_validates_sha_and_method() -> None:
         merge_pr(client, "o/r", 3, "shortsha")
     with pytest.raises(ValueError, match="Unsupported merge method"):
         merge_pr(client, "o/r", 3, "a" * 40, method="fast-forward")
+
+
+def test_merge_pr_blocks_protected_path_without_calling_put() -> None:
+    client = FakeApiClient(
+        {
+            ("GET", "/repos/o/r/pulls/4"): {
+                "head": {"sha": "a" * 40},
+                "changed_files": 1,
+            },
+            ("GET_PAGINATED", "/repos/o/r/pulls/4/files"): [
+                {"filename": "tools/pr_ops.py", "status": "modified"}
+            ],
+        }
+    )
+    with pytest.raises(ValueError, match="Refused automated merge"):
+        merge_pr(client, "o/r", 4, "a" * 40)
+    assert all(method != "PUT" for method, _, _ in client.calls)
 
 
 def test_review_comment_close_create_and_labels() -> None:
@@ -184,6 +208,13 @@ def test_service_edge_cases_negative_bounds_and_none_responses() -> None:
         {
             ("POST", "/repos/o/r/issues/1/comments"): None,
             ("PATCH", "/repos/o/r/pulls/1"): None,
+            ("GET", "/repos/o/r/pulls/1"): {
+                "head": {"sha": "a" * 40},
+                "changed_files": 1,
+            },
+            ("GET_PAGINATED", "/repos/o/r/pulls/1/files"): [
+                {"filename": "README.md", "status": "modified"}
+            ],
             ("PUT", "/repos/o/r/pulls/1/merge"): None,
             ("POST", "/repos/o/r/pulls"): None,
             ("POST", "/repos/o/r/pulls/1/reviews"): {

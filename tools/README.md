@@ -9,7 +9,7 @@ Python 標準ライブラリ（`urllib.request` 等）のみで動作する、PR
 - **破壊的操作のガード**:
   - `push` は `--force` / `+refspec` / `:delete` / 保護ブランチ（`master`, `main`, `develop`）への直接プッシュを拒否します。
   - `close` はリモートブランチ削除を行いません。
-  - `merge` は 40 桁 16 進の `--sha`（期待 HEAD SHA）を必須とし、レースコンディションを防ぎます。
+  - `merge` は 40 桁 16 進の `--sha`（期待 HEAD SHA）を必須とし、マージ前に PR 変更ファイル一覧を検査して評価系・ロック対象パス変更時は fail-closed で自動マージを拒否します（`REQ-OPS-007` (2) / `REQ-OPS-008` (1)）。
 
 ## コマンド一覧
 

@@ -1,24 +1,24 @@
 # プロジェクト進捗ダッシュボード＆アーキテクチャ検証 ToDo（非規範）
 
-- `document_version`: `0.2.0`
+- `document_version`: `0.2.1`
 - `created_at`: `2027-01-01T01:37:00Z`
-- `updated_at`: `2027-01-01T12:59:00Z`
+- `updated_at`: `2027-01-01T17:57:00Z`
 - `normative`: `false`
 - `status`: `active`
 - `binding_role`: `guidance`（ユーザー明示指示による `AGENTS.md` L25 例外配置の非規範トラッカー。通常計画は `docs/plans/` 配置、`handoff_*.md` のような TBD 免除対象外。規範正本は [main.md](../main.md) 配下の `01`〜`06`・[traceability_matrix.md](../02_管理台帳と辞書/要件の依存関係表.md)・[acceptance_checklist.md](../02_管理台帳と辞書/完了チェックリスト.md)）
-- `baseline_commit`: `573580d`（`master` 時点）
+- `baseline_commit`: `038fbab`（`master` 時点）
 - `data_zone`: `provisional`（設計・進捗管理メモ。実測データおよび `holdout_final` 非含有）
 - `source_requirements`: `REQ-SCP-001`〜`008`, `REQ-DOM-001`〜`007`, `REQ-PHY-001`〜`005`, `REQ-EXP-001`〜`006`, `REQ-PRT-001`〜`002`, `REQ-ENV-001`〜`002`, `REQ-RES-001`〜`006`, `REQ-DAT-001`〜`005`, `REQ-OPS-001`〜`008`, `REQ-SEC-001`, `CAL-001`〜`003`
 
 ## 1. 目的・前提・検証基準（Why / What / How Verify）
 
 - **why**: 新規参加者・レビューア・AI エージェントが「何が完了し、何が未着手で、次に何から手を付けるべきか」を 1 ページで誤解なく把握し、要件定義の肥大化を防いで Phase 0 出口〜境界 1（基本設計・PoC・最小実装）へ移行するため。
-- **what**: `master`（`573580d`）時点の実在成果物と、アーキテクチャ検証 18 項目（ASR・境界/データ・信頼性/安全・運用/可観測性・ガバナンス）の達成状況、優先順位付き ToDo、および個人研究バッチ基盤としての YAGNI 線引きを可視化する（規範仕様の再定義は行わず、`AGENTS.md` L25 の明示指示に基づき非規範トラッカーとして配置する）。
+- **what**: `master`（`038fbab`）時点の実在成果物と、アーキテクチャ検証 18 項目（ASR・境界/データ・信頼性/安全・運用/可観測性・ガバナンス）の達成状況、優先順位付き ToDo、および個人研究バッチ基盤としての YAGNI 線引きを可視化する（規範仕様の再定義は行わず、`AGENTS.md` L25 の明示指示に基づき非規範トラッカーとして配置する）。
 - **how_verify**: LF・UTF-8（BOM なし）・NFC 正規化・箇条書き最大 2 階層・相対リンク実在・禁止プレースホルダ 0 件・Public 衛生（秘密情報・絶対パス 0 件）を `python3 tools/verify.py` で機械検証し、`master` のファイル実態と 1 対 1 一致することを確認する。
 
 ## 2. 現状の全体像（60 秒サマリ）
 
-現在は **「Phase 0a 機械検証基盤・初回 ADR・要件定義監査（14 PR）が完了し、Phase 0 出口ゲートの人間確認を残す段階」** です。要件定義 53 ID（50 `REQ-*`＋3 `CAL-*`）、`tools/verify.py`、`.github/workflows/verify.yml`（`verify-ci`）、`tools/github_pr/merge_guard.py`、および初回 ADR 5 本（`docs/adr/`）は `master` へマージ済みです。下流の **境界 1／基本設計（`docs/基本設計/main.md` 空・`uv.lock` / `CMakeLists.txt` / `src/` 未作成）** は未着手です。
+現在は **「要件定義の文書整備・Phase 0a 検証基盤・初回 ADR 5 本・基本設計への引き継ぎ分離（[docs/基本設計/future.md](../../基本設計/future.md)）が完了し、Phase 0 出口の人間確認（2 件）を残す段階」** です。要件定義 53 ID（50 `REQ-*`＋3 `CAL-*`）、`tools/verify.py`、`.github/workflows/verify.yml`（`verify-ci`）、`tools/github_pr/merge_guard.py`、初回 ADR 5 本（`docs/adr/`）、および基本設計引き継ぎ要件集（[docs/基本設計/future.md](../../基本設計/future.md)）は `master` へマージ済みです。下流の **境界 1／基本設計本体（`docs/基本設計/main.md` 空・`uv.lock` / `CMakeLists.txt` / `src/` 未作成）および境界 2〜3（10 件）** は未着手です。
 
 ```mermaid
 flowchart LR
@@ -36,7 +36,7 @@ flowchart LR
 
 ```mermaid
 pie showData
-  title アーキテクチャ検証 18 項目の達成状況（master: 573580d / 完了 0・一部完了 14・未着手 4）
+  title アーキテクチャ検証 18 項目の達成状況（master: 038fbab / 完了 0・一部完了 14・未着手 4）
   "一部完了（要件定義・CI・初回ADRまで）" : 14
   "未着手（基本設計図・環境骨格・PoC・反証記録）" : 4
 ```
@@ -45,6 +45,7 @@ pie showData
 
 - **要件定義・追跡・引き継ぎ（`docs/要件定義/`）**: [main.md](../main.md)（v1.2.2 `in_review`）、規範 6 分冊（[01](../01_要件本体/01_目的とロードマップ.md)〜[06](../01_要件本体/06_データ管理と安全ガード.md)、監査 14 PR 反映済み）、[traceability_matrix.md](../02_管理台帳と辞書/要件の依存関係表.md)（全 53 ID 非循環 DAG）、[calibration_parameters.md](../02_管理台帳と辞書/実測で決める校正値一覧.md)（`CAL-001`〜`003`）、[glossary.md](../02_管理台帳と辞書/用語と記号の辞書.md)、[acceptance_checklist.md](../02_管理台帳と辞書/完了チェックリスト.md)、[handoff_basic_design.md](./基本設計への申し送り.md)、[handoff_experiment_protocol.md](./実機実験への申し送り.md)。
 - **開発規約・文書ガイド・初回 ADR**: [AGENTS.md](../../../AGENTS.md)、[CONTRIBUTING.md](../../../CONTRIBUTING.md)、[.agents/projects.md](../../../.agents/projects.md)、[docs/documentation_guide.md](../../documentation_guide.md)、[ADR テンプレート](../../templates/adr.md)、[設計・計画テンプレート](../../templates/design_or_plan.md)、[docs/adr/README.md](../../adr/README.md)（初回 ADR 5 本: `20270101-01`〜`05`）、[pyproject.toml](../../../pyproject.toml)、[.coderabbit.yaml](../../../.coderabbit.yaml)、[.gitattributes](../../../.gitattributes)。
+- **基本設計引き継ぎ（`docs/基本設計/`）**: [docs/基本設計/future.md](../../基本設計/future.md)（要件定義から基本設計以降の How・5 設計領域・段階的確定順を分離し託した設計インプット文書。`docs/基本設計/main.md` 本体は PoC 実測後に確定予定）。
 - **検証基盤・CI・PR 運用 CLI（`tools/`・`.github/workflows/`）**: [tools/verify.py](../../../tools/verify.py)、[.github/workflows/verify.yml](../../../.github/workflows/verify.yml)（`verify-ci`）、[tools/pr_ops.py](../../../tools/pr_ops.py)＋[tools/github_pr/merge_guard.py](../../../tools/github_pr/merge_guard.py)（評価系・規範パス自動マージ fail-closed 拒否）、[tools/knowledge.py](../../../tools/knowledge.py)、[tools/README.md](../../../tools/README.md)、および `tests/tools/`（214 テスト合格）。
 
 ## 4. アーキテクチャ検証 18 項目の進捗マトリクス
@@ -74,6 +75,8 @@ pie showData
 
 ## 5. 優先順位付き ToDo（次にやること）
 
+- **進捗サマリ（`master: 038fbab` 時点）**: 完了 `3 / 15` 件（`- [x]`：Phase 0a 検証基盤・マージガード・初回 ADR 5 本）／未完了 `12 / 15` 件（`- [ ]`：Phase 0 出口人間確認 2 件＋境界 1〜3 実装・基本設計・実機実験 10 件）。要件定義の文書整備および基本設計への引き継ぎ分離は [docs/基本設計/future.md](../../基本設計/future.md) にて完了済みです。
+
 ### P0：Phase 0 出口ブロッカー（基本設計・本流 `src/` マージ前の必須ゲート）
 
 - [x] `[AI/実装・人間プッシュ]` `tools/verify.py` と `.github/workflows/verify.yml`（`verify-ci`、`fetch-depth: 0`、`permissions: contents: read`）を実装し `CI-1` を導入する（`REQ-OPS-007`, `REQ-OPS-008`）
@@ -83,12 +86,16 @@ pie showData
 
 ### P1（境界 1 開始）：`Sync-1` 最小契約ロック・極小 PoC 実測（机上設計の手戻り防止）
 
+※基本設計・契約へ託す要件の引き継ぎは [docs/基本設計/future.md](../../基本設計/future.md) へ分離済みです（以下の環境骨格・PoC 実装自体は未着手）。
+
 - [x] `[AI/実装]` 初回 ADR 5 本（[docs/adr/README.md](../../adr/README.md)・`20270101-01`〜`05`）を固定する（品質特性優先順位、Python 3.12＋C++20/CUDA 12.x 単一ソース、付加質量方式 (b) 固定、4 階層 ASCII ID、3 資源カウンタ・統一停止式・OOS 予算設計）
 - [ ] `[AI/実装]` `Sync-1` 最小契約・環境再現骨格（`uv.lock`・`CMakeLists.txt` 骨格、`4-3`）を先行固定する（`tf32_enabled: false`・FMA 縮約禁止・Eigen 直接依存禁止）
 - [ ] `[AI/実装]` 最小 PoC ①（`REQ-PHY-001`, `REQ-DOM-005`, `REQ-ENV-001`, `REQ-RES-005`）：Python 3.12–C++20/CUDA 最小バインディング＋6×6 ソルバを実装し、Gate A 全項目（保存則・$\Delta t/2$ 収束・慣性テンソル FAIL Fast）・FRD/NED/`mivio` 4 象限座標規約テスト（$I_{xz}=-\int xz\,dm$ 含む）・Gate A+（解析解 4 点・感度符号・独立 2D 剛体 3DoF 検算）・Gate B（FP32/FP64 パリティ＋方式 (b) 非保存仕事分離監視）を実測し、Gate 報告 4 点（実測/閾値/誤差定義/合否）と再現メタデータ（`cal_set_hash`/`git_sha`/`rng_seed`/積分器・`dt`・精度）を記録する
 - [ ] `[AI/実装・人間撮影]` 最小 PoC ②（`REQ-EXP-006`）：白 A4 紙片 1 クリップ（4K 60fps HEVC・実背景・検証用領域隔離）の `mivio` 実出力取込（`schema_version`・単位規約・CFR/実 PTS 単調増加・`scale_px_per_m > 0`・`+y_img = -Z_D`）と Python 側 2 次 OLS（中点正規化 $u \in [-1,1]$・鉛直自由フィット・4 区分判定）＋異常注入 100% 隔離テストを検証する
 
 ### P2（基本設計・境界 1 出口前）：基本設計確定・契約・運用整備（PoC 実測反映）
+
+※基本設計へ託す要件・設計領域の整理は [docs/基本設計/future.md](../../基本設計/future.md) へ分離済みです（以下の `docs/基本設計/main.md` 確定・スキーマ策定・結合検証自体は未着手）。
 
 - [ ] `[AI/実装]` PoC 実測を踏まえ `docs/基本設計/main.md` を [設計・計画テンプレート](../../templates/design_or_plan.md) に沿って確定する（C4 コンテキスト/コンテナ Mermaid 図、レイヤー単方向依存図、意図的受容 SPOF 表、統一構造化ログ＆メトリクス表、アラート初動チェックリスト、1 ページ復旧ランブック、`REQ-DAT-002`［`should`］最小 SQLite WAL DDL＋追記専用チャンク中心の移行/ロールバック方針）
 - [ ] `[AI/実装]` CLI・`mivio` サイドカー JSON・チェックポイント・監査ログの機械可読スキーマ（JSON Schema 等）と `schema_version` バンプ時の移行・廃止ルール、および軽量脅威対策一覧（Public 漏洩・AI バイパス・クラウド鍵悪用）・手動失効手順・秘密マスク正規表現正本を確定する

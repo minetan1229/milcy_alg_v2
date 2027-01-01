@@ -2,6 +2,36 @@
 
 上位目次: [main.md](./main.md) / 追跡: [traceability_matrix.md](./traceability_matrix.md) / 用語・記号正本: [glossary.md](./glossary.md)
 
+
+## 全体構成図（視覚ガイド）
+
+本節の図は全体把握のための非規範視覚ガイドであり、条件・数値の単一正本は各 `REQ-EXP-*` / `REQ-PRT-*` 本文とする。
+
+### 図 1: A4 印刷・製作 → 2 台 iPad 撮影 → `mivio` 2 次 OLS 取込パイプライン（`REQ-PRT-001/002`, `REQ-EXP-005/006`）
+
+```mermaid
+flowchart LR
+  PDF["REQ-PRT-001: A4 100%原寸PDF (スケール実測<=0.5mm)"] --> FAB["REQ-PRT-002: 折り手順・質量0.01g・d_CG実測"]
+  FAB --> CAM["REQ-EXP-005: iPad 2台 4K 60fps CFR + DC照明 + 視覚クラップ同期"]
+  CAM --> MIV["REQ-EXP-006: mivio 出力 (11列TSV/CSV + サイドカーJSON)"]
+  MIV --> OLS["Python 正本 2次OLS (中点正規化・自由フィット・フレーム4区分判定)"]
+  OLS --> CAL["CAL-001 入力摂動・滞空時間正本ログへ格納"]
+```
+
+### 図 2: 実機実験プロトコルと引退・予備機・3 系統解析（`REQ-EXP-001`〜`004`）
+
+```mermaid
+flowchart TD
+  SET["REQ-EXP-001/003: 定番6機体・24h静置・同一ブロック割付・最小スレート(REQ-EXP-004)"] --> TRIM["別枠トリム (最大3投)"]
+  TRIM --> MEAS["本計測 (最大8投/機・0.2sブラインド bad_release 記録)"]
+  MEAS --> DRIFT{"後縁高さドリフト超過 or 構造損傷?"}
+  DRIFT -- "はい" --> RET["早期引退 (既存有効データは保持・削除禁止)"]
+  RET --> SPARE{"予備機投入 <= +50% 上限?"}
+  SPARE -- "上限内" --> NEXT["予備機投入して継続"]
+  SPARE -- "上限超過" --> UNREL["structural_unreliable フラグ付与 (優位性主張から除外)"]
+  DRIFT -- "いいえ" --> ANA["REQ-EXP-002: 3系統解析 (主解析ITT + PP/bounds感度解析)"]
+```
+
 ### REQ-EXP-001
 
 - **ipa_area**: `n/a`

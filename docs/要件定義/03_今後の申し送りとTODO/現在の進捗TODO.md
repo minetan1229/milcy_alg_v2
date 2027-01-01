@@ -5,7 +5,7 @@
 - `updated_at`: `2027-01-01T12:59:00Z`
 - `normative`: `false`
 - `status`: `active`
-- `binding_role`: `guidance`（ユーザー明示指示による `AGENTS.md` L25 例外配置の非規範トラッカー。通常計画は `docs/plans/` 配置、`handoff_*.md` のような TBD 免除対象外。規範正本は [main.md](./main.md) 配下の `01`〜`06`・[traceability_matrix.md](./traceability_matrix.md)・[acceptance_checklist.md](./acceptance_checklist.md)）
+- `binding_role`: `guidance`（ユーザー明示指示による `AGENTS.md` L25 例外配置の非規範トラッカー。通常計画は `docs/plans/` 配置、`handoff_*.md` のような TBD 免除対象外。規範正本は [main.md](../main.md) 配下の `01`〜`06`・[traceability_matrix.md](../02_管理台帳と辞書/要件の依存関係表.md)・[acceptance_checklist.md](../02_管理台帳と辞書/完了チェックリスト.md)）
 - `baseline_commit`: `573580d`（`master` 時点）
 - `data_zone`: `provisional`（設計・進捗管理メモ。実測データおよび `holdout_final` 非含有）
 - `source_requirements`: `REQ-SCP-001`〜`008`, `REQ-DOM-001`〜`007`, `REQ-PHY-001`〜`005`, `REQ-EXP-001`〜`006`, `REQ-PRT-001`〜`002`, `REQ-ENV-001`〜`002`, `REQ-RES-001`〜`006`, `REQ-DAT-001`〜`005`, `REQ-OPS-001`〜`008`, `REQ-SEC-001`, `CAL-001`〜`003`
@@ -43,9 +43,9 @@ pie showData
 
 ## 3. 終わっているところ（実在成果物）
 
-- **要件定義・追跡・引き継ぎ（`docs/要件定義/`）**: [main.md](./main.md)（v1.2.2 `in_review`）、規範 6 分冊（[01](./01_scope_and_roadmap.md)〜[06](./06_data_operations_security.md)、監査 14 PR 反映済み）、[traceability_matrix.md](./traceability_matrix.md)（全 53 ID 非循環 DAG）、[calibration_parameters.md](./calibration_parameters.md)（`CAL-001`〜`003`）、[glossary.md](./glossary.md)、[acceptance_checklist.md](./acceptance_checklist.md)、[handoff_basic_design.md](./handoff_basic_design.md)、[handoff_experiment_protocol.md](./handoff_experiment_protocol.md)。
-- **開発規約・文書ガイド・初回 ADR**: [AGENTS.md](../../AGENTS.md)、[CONTRIBUTING.md](../../CONTRIBUTING.md)、[.agents/projects.md](../../.agents/projects.md)、[docs/documentation_guide.md](../documentation_guide.md)、[ADR テンプレート](../templates/adr.md)、[設計・計画テンプレート](../templates/design_or_plan.md)、[docs/adr/README.md](../adr/README.md)（初回 ADR 5 本: `20270101-01`〜`05`）、[pyproject.toml](../../pyproject.toml)、[.coderabbit.yaml](../../.coderabbit.yaml)、[.gitattributes](../../.gitattributes)。
-- **検証基盤・CI・PR 運用 CLI（`tools/`・`.github/workflows/`）**: [tools/verify.py](../../tools/verify.py)、[.github/workflows/verify.yml](../../.github/workflows/verify.yml)（`verify-ci`）、[tools/pr_ops.py](../../tools/pr_ops.py)＋[tools/github_pr/merge_guard.py](../../tools/github_pr/merge_guard.py)（評価系・規範パス自動マージ fail-closed 拒否）、[tools/knowledge.py](../../tools/knowledge.py)、[tools/README.md](../../tools/README.md)、および `tests/tools/`（214 テスト合格）。
+- **要件定義・追跡・引き継ぎ（`docs/要件定義/`）**: [main.md](../main.md)（v1.2.2 `in_review`）、規範 6 分冊（[01](../01_要件本体/01_目的とロードマップ.md)〜[06](../01_要件本体/06_データ管理と安全ガード.md)、監査 14 PR 反映済み）、[traceability_matrix.md](../02_管理台帳と辞書/要件の依存関係表.md)（全 53 ID 非循環 DAG）、[calibration_parameters.md](../02_管理台帳と辞書/実測で決める校正値一覧.md)（`CAL-001`〜`003`）、[glossary.md](../02_管理台帳と辞書/用語と記号の辞書.md)、[acceptance_checklist.md](../02_管理台帳と辞書/完了チェックリスト.md)、[handoff_basic_design.md](./基本設計への申し送り.md)、[handoff_experiment_protocol.md](./実機実験への申し送り.md)。
+- **開発規約・文書ガイド・初回 ADR**: [AGENTS.md](../../../AGENTS.md)、[CONTRIBUTING.md](../../../CONTRIBUTING.md)、[.agents/projects.md](../../../.agents/projects.md)、[docs/documentation_guide.md](../../documentation_guide.md)、[ADR テンプレート](../../templates/adr.md)、[設計・計画テンプレート](../../templates/design_or_plan.md)、[docs/adr/README.md](../../adr/README.md)（初回 ADR 5 本: `20270101-01`〜`05`）、[pyproject.toml](../../../pyproject.toml)、[.coderabbit.yaml](../../../.coderabbit.yaml)、[.gitattributes](../../../.gitattributes)。
+- **検証基盤・CI・PR 運用 CLI（`tools/`・`.github/workflows/`）**: [tools/verify.py](../../../tools/verify.py)、[.github/workflows/verify.yml](../../../.github/workflows/verify.yml)（`verify-ci`）、[tools/pr_ops.py](../../../tools/pr_ops.py)＋[tools/github_pr/merge_guard.py](../../../tools/github_pr/merge_guard.py)（評価系・規範パス自動マージ fail-closed 拒否）、[tools/knowledge.py](../../../tools/knowledge.py)、[tools/README.md](../../../tools/README.md)、および `tests/tools/`（214 テスト合格）。
 
 ## 4. アーキテクチャ検証 18 項目の進捗マトリクス
 
@@ -53,24 +53,24 @@ pie showData
 
 | ID | 検証項目 | 状態 | 実在する根拠（要件・設定・ツール） | 主な不足（未完了） |
 | --- | --- | --- | --- | --- |
-| 1-1 | SLO（応答・稼働率・スループット） | 一部完了 | RTO 5分/30分・RPO 3階層・1か月/60秒目安（[05](./05_runtime_and_compute.md)） | 単機排他ベンチ実測基準・3資源カウンタ実装（※Web型p95/稼働率は非適用） |
-| 1-2 | 運用・法規制・コスト上限 | 一部完了 | 1アカウント運用・SPDX許可リスト・課金安全弁枠組（[01](./01_scope_and_roadmap.md), [05](./05_runtime_and_compute.md)）・秘密スキャン（`verify.py`） | SPDX 推移的依存検査・一次防波堤検証未実装（6上限具体値は Unlock 4/4 で遅延） |
-| 1-3 | 品質特性の優先順位（トレードオフ） | 一部完了 | KISS/YAGNI 優先（[AGENTS.md](../../AGENTS.md)）・初回 ADR（[20270101-01](../adr/20270101-01-quality-attribute-priorities.md)） | 基本設計（`docs/基本設計/main.md`）への設計トレードオフ展開 |
+| 1-1 | SLO（応答・稼働率・スループット） | 一部完了 | RTO 5分/30分・RPO 3階層・1か月/60秒目安（[05](../01_要件本体/05_計算環境とクラウド制御.md)） | 単機排他ベンチ実測基準・3資源カウンタ実装（※Web型p95/稼働率は非適用） |
+| 1-2 | 運用・法規制・コスト上限 | 一部完了 | 1アカウント運用・SPDX許可リスト・課金安全弁枠組（[01](../01_要件本体/01_目的とロードマップ.md), [05](../01_要件本体/05_計算環境とクラウド制御.md)）・秘密スキャン（`verify.py`） | SPDX 推移的依存検査・一次防波堤検証未実装（6上限具体値は Unlock 4/4 で遅延） |
+| 1-3 | 品質特性の優先順位（トレードオフ） | 一部完了 | KISS/YAGNI 優先（[AGENTS.md](../../../AGENTS.md)）・初回 ADR（[20270101-01](../../adr/20270101-01-quality-attribute-priorities.md)） | 基本設計（`docs/基本設計/main.md`）への設計トレードオフ展開 |
 | 2-1 | コンテキスト図・コンテナ構成図 | 未着手 | 外部連携・構成のテキスト記述のみ | C4 コンテキスト図・コンテナ構成図 0 件（`docs/基本設計/main.md` は空） |
-| 2-2 | 単一方向依存・循環依存なし | 一部完了 | 単方向分離（`REQ-SCP-004`）・要件 DAG（[traceability_matrix.md](./traceability_matrix.md)） | 本体 `src/` 未作成・`src/` 向け静的依存グラフ検査の接続 |
-| 2-3 | データの正とライフサイクル | 一部完了 | 4隔離領域・SQLite WAL（`REQ-DAT-002` `should`）・4階層ID・追記専用/削除2区分（[06](./06_data_operations_security.md)）・ADR（[20270101-04](../adr/20270101-04-four-tier-ascii-id-and-immutability.md)） | 最小 SQLite DDL・`schema_version` 移行戦略・バックアップ保持世代数確定・実装 |
-| 2-4 | 公開 API・契約とバージョニング | 一部完了 | CLI 9操作・`mivio`契約・3点一致・Stage 2枠・非互換 Fail Fast（[04](./04_experiment_and_print.md), [05](./05_runtime_and_compute.md)） | 機械可読スキーマ（JSON Schema等）・バンプ時移行/廃止手順・契約テスト |
+| 2-2 | 単一方向依存・循環依存なし | 一部完了 | 単方向分離（`REQ-SCP-004`）・要件 DAG（[traceability_matrix.md](../02_管理台帳と辞書/要件の依存関係表.md)） | 本体 `src/` 未作成・`src/` 向け静的依存グラフ検査の接続 |
+| 2-3 | データの正とライフサイクル | 一部完了 | 4隔離領域・SQLite WAL（`REQ-DAT-002` `should`）・4階層ID・追記専用/削除2区分（[06](../01_要件本体/06_データ管理と安全ガード.md)）・ADR（[20270101-04](../../adr/20270101-04-four-tier-ascii-id-and-immutability.md)） | 最小 SQLite DDL・`schema_version` 移行戦略・バックアップ保持世代数確定・実装 |
+| 2-4 | 公開 API・契約とバージョニング | 一部完了 | CLI 9操作・`mivio`契約・3点一致・Stage 2枠・非互換 Fail Fast（[04](../01_要件本体/04_実機実験と印刷手順.md), [05](../01_要件本体/05_計算環境とクラウド制御.md)） | 機械可読スキーマ（JSON Schema等）・バンプ時移行/廃止手順・契約テスト |
 | 3-1 | 外部通信タイムアウト・リトライ・冪等性 | 一部完了 | Webhook 2秒/429尊重（`REQ-OPS-005`）・チャンク `sha256` 冪等キー（`REQ-RES-003`） | 本体（Vast.ai `destroy`/請求API・Webhook）のバックオフ・冪等性設計と実装 |
-| 3-2 | SPOF と縮退動作 | 一部完了 | 1台完結方針・温度センサ/2台目iPad/Webhook遮断時の縮退要件（[04](./04_experiment_and_print.md), [05](./05_runtime_and_compute.md)） | 意図的受容 SPOF と緩和策・縮退動作の集約一覧表および障害注入テスト |
+| 3-2 | SPOF と縮退動作 | 一部完了 | 1台完結方針・温度センサ/2台目iPad/Webhook遮断時の縮退要件（[04](../01_要件本体/04_実機実験と印刷手順.md), [05](../01_要件本体/05_計算環境とクラウド制御.md)） | 意図的受容 SPOF と緩和策・縮退動作の集約一覧表および障害注入テスト |
 | 3-3 | 脅威モデル・認証認可・暗号化・秘密管理 | 一部完了 | AI バイパス防壁（`REQ-OPS-008`）・`merge_guard.py`・`verify.py` 秘密スキャン・PAT 最小権限 | 軽量脅威対策一覧（Public漏洩/AIバイパス/クラウド鍵）・失効手順・マスク正規表現正本 |
-| 3-4 | RPO/RTO 復旧手順・リストア検証 | 一部完了 | RPO 3階層・RTO 5分/30分・週次ハッシュ照合・月次復元テスト要件（[06](./06_data_operations_security.md)） | 障害シナリオ別復旧ランブック・リストア検証スクリプト・記録様式 |
+| 3-4 | RPO/RTO 復旧手順・リストア検証 | 一部完了 | RPO 3階層・RTO 5分/30分・週次ハッシュ照合・月次復元テスト要件（[06](../01_要件本体/06_データ管理と安全ガード.md)） | 障害シナリオ別復旧ランブック・リストア検証スクリプト・記録様式 |
 | 4-1 | 可観測性（ログ・メトリクス・追跡） | 一部完了 | 構造化ロガー・監査ログ6項目・秘密マスク・既存相関ID群（`run_id`/`chunk_id`/`crn_epoch_id`等） | 全ログ統一スキーマ・主要メトリクス一覧（頻度/保存先）・実装 |
 | 4-2 | SLO 違反アラート・初動ランブック | 一部完了 | 自動停止閾値（GPU 85°C・連続5回エラー・定常100棄却等）・30分クールダウン | アラート種別ごとの原因切り分け・再開/破棄判断の簡易初動ランブック |
-| 4-3 | 安全デプロイ・ロールバック（IaC/DB） | 未着手 | ロックファイル再現・3点一致検証要件および ADR（[20270101-02](../adr/20270101-02-runtime-stack-and-deterministic-build.md)）のみ | 環境再現定義（`uv.lock`/`CMakeLists.txt`/クラウド起動）・ロールバック/移行手順 |
-| 5-1 | ADR（設計判断と不採用案の記録） | 一部完了 | [docs/adr/README.md](../adr/README.md) および初回 ADR 5 本（`20270101-01`〜`05`） | 基本設計・PoC 実測に伴う後続 ADR（必要時追記） |
+| 4-3 | 安全デプロイ・ロールバック（IaC/DB） | 未着手 | ロックファイル再現・3点一致検証要件および ADR（[20270101-02](../../adr/20270101-02-runtime-stack-and-deterministic-build.md)）のみ | 環境再現定義（`uv.lock`/`CMakeLists.txt`/クラウド起動）・ロールバック/移行手順 |
+| 5-1 | ADR（設計判断と不採用案の記録） | 一部完了 | [docs/adr/README.md](../../adr/README.md) および初回 ADR 5 本（`20270101-01`〜`05`） | 基本設計・PoC 実測に伴う後続 ADR（必要時追記） |
 | 5-2 | PoC 実測検証（高リスク技術要素） | 未着手 | Gate A/A+/B・単機ベンチ・`mivio` 1クリップ疎通の計画要件のみ | PoC コード・ベンチマーク・実測ログが 0 件（`src/`・`CMakeLists.txt` 未存在） |
-| 5-3 | 反証レビュー（負荷・障害・要件変更） | 未着手 | 無知サブエージェント規約・[.coderabbit.yaml](../../.coderabbit.yaml)（`chill`）・[tools/knowledge.py](../../tools/knowledge.py) | シナリオ別反証レビュー記録・破綻点追跡表（[KNOWLEDGE.md](../../KNOWLEDGE.md) 知見蓄積） |
-| 5-4 | Fitness Functions（CI 自動検証） | 一部完了 | [tools/verify.py](../../tools/verify.py)・[.github/workflows/verify.yml](../../.github/workflows/verify.yml)・[merge_guard.py](../../tools/github_pr/merge_guard.py)（214 テスト合格） | GitHub Ruleset `RS-2`（`verify-ci` 必須化）確認、`src/` 導入後の単方向依存・SPDX 検査接続 |
+| 5-3 | 反証レビュー（負荷・障害・要件変更） | 未着手 | 無知サブエージェント規約・[.coderabbit.yaml](../../../.coderabbit.yaml)（`chill`）・[tools/knowledge.py](../../../tools/knowledge.py) | シナリオ別反証レビュー記録・破綻点追跡表（[KNOWLEDGE.md](../../../KNOWLEDGE.md) 知見蓄積） |
+| 5-4 | Fitness Functions（CI 自動検証） | 一部完了 | [tools/verify.py](../../../tools/verify.py)・[.github/workflows/verify.yml](../../../.github/workflows/verify.yml)・[merge_guard.py](../../../tools/github_pr/merge_guard.py)（214 テスト合格） | GitHub Ruleset `RS-2`（`verify-ci` 必須化）確認、`src/` 導入後の単方向依存・SPDX 検査接続 |
 
 ## 5. 優先順位付き ToDo（次にやること）
 
@@ -78,27 +78,27 @@ pie showData
 
 - [x] `[AI/実装・人間プッシュ]` `tools/verify.py` と `.github/workflows/verify.yml`（`verify-ci`、`fetch-depth: 0`、`permissions: contents: read`）を実装し `CI-1` を導入する（`REQ-OPS-007`, `REQ-OPS-008`）
 - [x] `[AI/実装]` `tools/pr_ops.py` の `merge` に変更ファイル検査（`tools/github_pr/merge_guard.py`）を追加し、評価系・ロック対象パス変更時の自動マージを fail-closed 拒否する＋単体テストを追加する（`REQ-OPS-007` (2), `REQ-OPS-008` (1)）
-- [ ] `[人間]` `CI-1` 初回 green 後、GitHub Ruleset で必須ステータスチェック `verify-ci`（`RS-2`）を有効化する（[.agents/projects.md](../../.agents/projects.md)）
-- [ ] `[人間]` [acceptance_checklist.md](./acceptance_checklist.md) の Phase 0 移行項目（人間承認による `AGENTS.md` 整合確認、`holdout_final` 物理分離、`git worktree` 稼働確認）を完了する
+- [ ] `[人間]` `CI-1` 初回 green 後、GitHub Ruleset で必須ステータスチェック `verify-ci`（`RS-2`）を有効化する（[.agents/projects.md](../../../.agents/projects.md)）
+- [ ] `[人間]` [acceptance_checklist.md](../02_管理台帳と辞書/完了チェックリスト.md) の Phase 0 移行項目（人間承認による `AGENTS.md` 整合確認、`holdout_final` 物理分離、`git worktree` 稼働確認）を完了する
 
 ### P1（境界 1 開始）：`Sync-1` 最小契約ロック・極小 PoC 実測（机上設計の手戻り防止）
 
-- [x] `[AI/実装]` 初回 ADR 5 本（[docs/adr/README.md](../adr/README.md)・`20270101-01`〜`05`）を固定する（品質特性優先順位、Python 3.12＋C++20/CUDA 12.x 単一ソース、付加質量方式 (b) 固定、4 階層 ASCII ID、3 資源カウンタ・統一停止式・OOS 予算設計）
+- [x] `[AI/実装]` 初回 ADR 5 本（[docs/adr/README.md](../../adr/README.md)・`20270101-01`〜`05`）を固定する（品質特性優先順位、Python 3.12＋C++20/CUDA 12.x 単一ソース、付加質量方式 (b) 固定、4 階層 ASCII ID、3 資源カウンタ・統一停止式・OOS 予算設計）
 - [ ] `[AI/実装]` `Sync-1` 最小契約・環境再現骨格（`uv.lock`・`CMakeLists.txt` 骨格、`4-3`）を先行固定する（`tf32_enabled: false`・FMA 縮約禁止・Eigen 直接依存禁止）
 - [ ] `[AI/実装]` 最小 PoC ①（`REQ-PHY-001`, `REQ-DOM-005`, `REQ-ENV-001`, `REQ-RES-005`）：Python 3.12–C++20/CUDA 最小バインディング＋6×6 ソルバを実装し、Gate A 全項目（保存則・$\Delta t/2$ 収束・慣性テンソル FAIL Fast）・FRD/NED/`mivio` 4 象限座標規約テスト（$I_{xz}=-\int xz\,dm$ 含む）・Gate A+（解析解 4 点・感度符号・独立 2D 剛体 3DoF 検算）・Gate B（FP32/FP64 パリティ＋方式 (b) 非保存仕事分離監視）を実測し、Gate 報告 4 点（実測/閾値/誤差定義/合否）と再現メタデータ（`cal_set_hash`/`git_sha`/`rng_seed`/積分器・`dt`・精度）を記録する
 - [ ] `[AI/実装・人間撮影]` 最小 PoC ②（`REQ-EXP-006`）：白 A4 紙片 1 クリップ（4K 60fps HEVC・実背景・検証用領域隔離）の `mivio` 実出力取込（`schema_version`・単位規約・CFR/実 PTS 単調増加・`scale_px_per_m > 0`・`+y_img = -Z_D`）と Python 側 2 次 OLS（中点正規化 $u \in [-1,1]$・鉛直自由フィット・4 区分判定）＋異常注入 100% 隔離テストを検証する
 
 ### P2（基本設計・境界 1 出口前）：基本設計確定・契約・運用整備（PoC 実測反映）
 
-- [ ] `[AI/実装]` PoC 実測を踏まえ `docs/基本設計/main.md` を [設計・計画テンプレート](../templates/design_or_plan.md) に沿って確定する（C4 コンテキスト/コンテナ Mermaid 図、レイヤー単方向依存図、意図的受容 SPOF 表、統一構造化ログ＆メトリクス表、アラート初動チェックリスト、1 ページ復旧ランブック、`REQ-DAT-002`［`should`］最小 SQLite WAL DDL＋追記専用チャンク中心の移行/ロールバック方針）
+- [ ] `[AI/実装]` PoC 実測を踏まえ `docs/基本設計/main.md` を [設計・計画テンプレート](../../templates/design_or_plan.md) に沿って確定する（C4 コンテキスト/コンテナ Mermaid 図、レイヤー単方向依存図、意図的受容 SPOF 表、統一構造化ログ＆メトリクス表、アラート初動チェックリスト、1 ページ復旧ランブック、`REQ-DAT-002`［`should`］最小 SQLite WAL DDL＋追記専用チャンク中心の移行/ロールバック方針）
 - [ ] `[AI/実装]` CLI・`mivio` サイドカー JSON・チェックポイント・監査ログの機械可読スキーマ（JSON Schema 等）と `schema_version` バンプ時の移行・廃止ルール、および軽量脅威対策一覧（Public 漏洩・AI バイパス・クラウド鍵悪用）・手動失効手順・秘密マスク正規表現正本を確定する
 - [ ] `[AI/実装]` 単機 GPU 排他スロット（`dedicated`＋熱クールダウン）で 4 段結合（① `provisional` 参考スループット → ② `REQ-RES-002` 固定チャンク `<= 60 s` 確定 → ③ `REQ-OPS-003` 誤発火校正 → ④ `REQ-DOM-006` 試行探索・分散実測・FP64 OOS 結合）を実施し、境界 1 出口前必須の復旧検証（`REQ-DAT-005` 月次リストア検証スクリプト/記録様式・`REQ-RES-006` RTO 5 分/30 分実測訓練）を完了する
-- [ ] `[人間・AI]` 実験設備・記録容量の事前点検（iPad 第 10 世代 2 台の光学・照明チェック［`REQ-EXP-005`: チェッカーボード `< 1%`・RSS 不確かさ表・DC フリッカーレス照明・AF/AWB/EIS OFF］、外付け SSD 容量確保［`REQ-DAT-005`: 4K 60fps 約 400 MB/分/台・2 世代 0.36〜2.72 TB］）と、代表シナリオ反証レビュー記録・[KNOWLEDGE.md](../../KNOWLEDGE.md) 反映を実施する
+- [ ] `[人間・AI]` 実験設備・記録容量の事前点検（iPad 第 10 世代 2 台の光学・照明チェック［`REQ-EXP-005`: チェッカーボード `< 1%`・RSS 不確かさ表・DC フリッカーレス照明・AF/AWB/EIS OFF］、外付け SSD 容量確保［`REQ-DAT-005`: 4K 60fps 約 400 MB/分/台・2 世代 0.36〜2.72 TB］）と、代表シナリオ反証レビュー記録・[KNOWLEDGE.md](../../../KNOWLEDGE.md) 反映を実施する
 
 ### P3：境界 2〜3 実機検証・`CAL-*` 確定・条件付きクラウドバースト
 
 - [ ] `[人間]` A4 100% 印刷パック検品（`REQ-PRT-001`/`002`, `100.0 mm ± 0.5 mm`）→ 境界 2 Smoke Gate（定番 4 機 12〜24 投、`smoke_only` 隔離）→ 境界 3-a 本計測（24 時間順化・定番 6 機）を実施する
-- [ ] `[AI/実装・人間]` 境界 3-a 実測解析（`REQ-PHY-002`: 2 層/4 層 $n \ge 3$ の $I_{\text{eff}}$ 校正・地面効果 3 成分オフライン感度、`REQ-PHY-004`: Morris→Sobol・$\sigma_{t,\text{floor}}$ 打ち切り、`REQ-PHY-005`: $k_{\text{fit}} \le 2$・リークなし 6-fold LOAO・レバレッジ $h_{ii}$/条件数検査・正式再オープン $N_{\text{specimen}} \ge 5$）を実行し、`CAL-001`（3-a 凍結時）・`CAL-002`（3-a 完了〜3-b 開始前：SESOI 整合の相対改善率目標＋最小絶対秒ガード）・`CAL-003`（3-a/3-c 各実機テスト完了時）を確定する（[calibration_parameters.md](./calibration_parameters.md)）
+- [ ] `[AI/実装・人間]` 境界 3-a 実測解析（`REQ-PHY-002`: 2 層/4 層 $n \ge 3$ の $I_{\text{eff}}$ 校正・地面効果 3 成分オフライン感度、`REQ-PHY-004`: Morris→Sobol・$\sigma_{t,\text{floor}}$ 打ち切り、`REQ-PHY-005`: $k_{\text{fit}} \le 2$・リークなし 6-fold LOAO・レバレッジ $h_{ii}$/条件数検査・正式再オープン $N_{\text{specimen}} \ge 5$）を実行し、`CAL-001`（3-a 凍結時）・`CAL-002`（3-a 完了〜3-b 開始前：SESOI 整合の相対改善率目標＋最小絶対秒ガード）・`CAL-003`（3-a/3-c 各実機テスト完了時）を確定する（[calibration_parameters.md](../02_管理台帳と辞書/実測で決める校正値一覧.md)）
 - [ ] `[AI/実装・人間]` **境界 3-b 条件付き（`REQ-RES-004` クラウドバースト発動時のみ。単機完走時はスキップ可）**：`calibrated` 再ベンチマークで `usd_cap` 等 6 上限（Unlock 4/4 ③）を確定し、一次防波堤（プリペイド残高/課金ハード上限/デッドマン TTL）・最短 TTL 自動 `destroy` 実動作スモーク（Unlock 4/4 ④）・`usd_spent`/資源カウンタ巻き戻り防止テスト・Vast.ai `destroy`/請求 API および Webhook（`REQ-OPS-005`）のバックオフ/冪等性/障害注入テスト・クラウド起動定義（`4-3`）を整備する
 
 ## 6. 個人研究・物理バッチ基盤としての YAGNI 線引きと未検証事項

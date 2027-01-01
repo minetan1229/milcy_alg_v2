@@ -45,7 +45,7 @@
   - **再発防止メモとの分離**: 一度発生したミスや環境固有の罠は [KNOWLEDGE.md](../KNOWLEDGE.md) に 1 行形式で追記し、恒久的な仕様や検証基準は [KNOWLEDGE.md](../KNOWLEDGE.md) ではなく正本（`docs/要件定義/`・契約ファイル）へ反映する。
 - **追記 vs 新設の判断**: ADR を除き、まず既存文書への追記・改訂で責務を収められるかを確認する。新規作成する場合は役割が一目でわかるファイル名をつける（[AGENTS.md](../AGENTS.md) 準拠）。
 - **命名規則とディレクトリ保護**: 既存日本語ディレクトリ（`docs/要件定義/`, `docs/基本設計/`）はリネームしない。新規ファイル・新規英語ディレクトリは原則 `snake_case` とし、例外は `README.md`（`docs/adr/README.md` 等）および ADR の `YYYYMMDD-NN-<kebab-case>.md` のみとする。
-- **編集ロック境界と承認要件**: 保護対象パスの単一正本は [06_data_operations_security.md](./要件定義/06_data_operations_security.md) の `REQ-OPS-007`（および段階拡張を規定する `REQ-OPS-008`）とする。`AGENTS.md`・`.agents/**`・`CONTRIBUTING.md`・`.github/workflows/**`・規範要件文書（`handoff_*.md` 例外を除く）は明示的な依頼・人間専用承認なしに編集しない。AI と同一権限で付与可能な PR ラベル・本文・コミットメッセージ単独での承認は認められない。
+- **編集ロック境界と承認要件**: 保護対象パスの単一正本は [06_data_operations_security.md](./要件定義/01_要件本体/06_データ管理と安全ガード.md) の `REQ-OPS-007`（および段階拡張を規定する `REQ-OPS-008`）とする。`AGENTS.md`・`.agents/**`・`CONTRIBUTING.md`・`.github/workflows/**`・規範要件文書（`handoff_*.md` 例外を除く）は明示的な依頼・人間専用承認なしに編集しない。AI と同一権限で付与可能な PR ラベル・本文・コミットメッセージ単独での承認は認められない。
 
 ## 3. ハーネス準拠の制作・レビュー・提出ワークフロー（DOC-FLOW）
 
@@ -66,7 +66,7 @@
   - 文書冒頭に `document_version`・`created_at`・`updated_at`・`status`・`binding_role` 等のメタデータを `snake_case` キーで配置し、日時は ISO8601 UTC（`YYYY-MM-DDTHH:MM:SSZ`）で記録する（改訂時は `created_at` を保持し、`updated_at` と必要に応じて `document_version` を更新する）。
   - 本文は 2W1H（`why` / `what` / `how_verify`）とフラット構造（箇条書き最大 2 階層：トップレベル `-` または `1.` と、1 段字下げ `  -` / `   -` まで）を徹底し、3 段目以降のネストを作らない。
 - **相対リンクとアンカー**: リポジトリ内リンクは生 UTF-8 の相対パスかつ追跡ファイルとの大文字小文字・NFC 完全一致とする。未作成ディレクトリ（`docs/adr/`・`docs/plans/` 等）や空ファイル内アンカーへリンクを張らない。外部 URL は非ブロッキング扱いとする。
-- **未定項目・プレースホルダ厳密ルール**: 機械検査はメタデータ/frontmatter の自己申告を参照せず、厳密パス許可リスト（`docs/要件定義/handoff_*.md` 全文、および [calibration_parameters.md](./要件定義/calibration_parameters.md) の `CAL-*` 構造化未定欄）のみ免除する（正本は `REQ-OPS-007`）。それ以外の文書（テンプレート含む）ではインラインコード内であっても禁止プレースホルダを書かず、禁止例は必ずフェンスドコードブロック内に隔離する。
+- **未定項目・プレースホルダ厳密ルール**: 機械検査はメタデータ/frontmatter の自己申告を参照せず、厳密パス許可リスト（`docs/要件定義/handoff_*.md` 全文、および [calibration_parameters.md](./要件定義/02_管理台帳と辞書/実測で決める校正値一覧.md) の `CAL-*` 構造化未定欄）のみ免除する（正本は `REQ-OPS-007`）。それ以外の文書（テンプレート含む）ではインラインコード内であっても禁止プレースホルダを書かず、禁止例は必ずフェンスドコードブロック内に隔離する。
 
 ```text
 禁止される記載例（フェンスドコードブロック外での使用不可）:
@@ -81,13 +81,13 @@
 
 | 対象領域（参照条件） | 単一正本（SSoT） | 文書執筆時の必須境界 |
 | --- | --- | --- |
-| 物理記号・変数・単位（数式・指標記載時） | [glossary.md](./要件定義/glossary.md) | SI 単位（内部式/コードは `rad`、図表 `deg` は単位明示）、無次元係数は参照量（$S, c, b, \rho$）を正本リンク、`CVaR_10` は単位 `s` と 5 速度重み参照を併記 |
-| 座標系・符号・機体前提（物理モデル記載時） | [02_aircraft_domain.md](./要件定義/02_aircraft_domain.md) | FRD/NED 単一規約・回転順序・重力軸・$C_{m\alpha}$ 符号・カメラ座標変換は正本参照とし、符号が曖昧な定性表現を禁止 |
-| Gate A/A+/B・Stage 境界（検証・モデル記載時） | [03_physics_and_gates.md](./要件定義/03_physics_and_gates.md) | Stage 1 / Stage 2 適用範囲・除外現象（フル 2-Way FSI 除外等）および Gate 報告の 4 点（実測/閾値/誤差定義/合否）を明記 |
-| 実機実験・`mivio` 計測（実験データ記載時） | [04_experiment_and_print.md](./要件定義/04_experiment_and_print.md) | `mivio` 由来データは生座標/PTS/CFR 検査ステータス・除外基準、および標本数 $n$・不確かさ指標を併記 |
-| 再現性・数値解法条件（定量結果記載時） | [05_runtime_and_compute.md](./要件定義/05_runtime_and_compute.md) | `cal_set_hash`・`git_sha`・`rng_seed`・数値解法条件（積分器/`dt`/精度）を記録またはアーティファクト参照で明記 |
-| 意図的 TBD（校正項目参照時） | [calibration_parameters.md](./要件定義/calibration_parameters.md) | `CAL-001`〜`003` は他文書では ID 参照のみ許可し、仮数値の複製・埋め込みを禁止 |
-| データ隔離・JSON/ログ契約（データ扱い時） | [06_data_operations_security.md](./要件定義/06_data_operations_security.md) | JSON/ログキーは `snake_case`、データゾーン分離と `holdout_final` 遮断を遵守 |
+| 物理記号・変数・単位（数式・指標記載時） | [glossary.md](./要件定義/02_管理台帳と辞書/用語と記号の辞書.md) | SI 単位（内部式/コードは `rad`、図表 `deg` は単位明示）、無次元係数は参照量（$S, c, b, \rho$）を正本リンク、`CVaR_10` は単位 `s` と 5 速度重み参照を併記 |
+| 座標系・符号・機体前提（物理モデル記載時） | [02_aircraft_domain.md](./要件定義/01_要件本体/02_紙飛行機ルールと評価指標.md) | FRD/NED 単一規約・回転順序・重力軸・$C_{m\alpha}$ 符号・カメラ座標変換は正本参照とし、符号が曖昧な定性表現を禁止 |
+| Gate A/A+/B・Stage 境界（検証・モデル記載時） | [03_physics_and_gates.md](./要件定義/01_要件本体/03_物理モデルと検証ゲート.md) | Stage 1 / Stage 2 適用範囲・除外現象（フル 2-Way FSI 除外等）および Gate 報告の 4 点（実測/閾値/誤差定義/合否）を明記 |
+| 実機実験・`mivio` 計測（実験データ記載時） | [04_experiment_and_print.md](./要件定義/01_要件本体/04_実機実験と印刷手順.md) | `mivio` 由来データは生座標/PTS/CFR 検査ステータス・除外基準、および標本数 $n$・不確かさ指標を併記 |
+| 再現性・数値解法条件（定量結果記載時） | [05_runtime_and_compute.md](./要件定義/01_要件本体/05_計算環境とクラウド制御.md) | `cal_set_hash`・`git_sha`・`rng_seed`・数値解法条件（積分器/`dt`/精度）を記録またはアーティファクト参照で明記 |
+| 意図的 TBD（校正項目参照時） | [calibration_parameters.md](./要件定義/02_管理台帳と辞書/実測で決める校正値一覧.md) | `CAL-001`〜`003` は他文書では ID 参照のみ許可し、仮数値の複製・埋め込みを禁止 |
+| データ隔離・JSON/ログ契約（データ扱い時） | [06_data_operations_security.md](./要件定義/01_要件本体/06_データ管理と安全ガード.md) | JSON/ログキーは `snake_case`、データゾーン分離と `holdout_final` 遮断を遵守 |
 
 - **データゾーン運用**: 数値・表・図には `[provisional]` / `[calibrated]` / `[holdout_final]` を明示し、混在派生結果は最弱ゾーン（`provisional` 優先）を継承する。`holdout_final` は最終合否など最小サマリのみ許可し、探索・調整に転用可能な生誤差や失敗傾向の記載を禁止する。
 

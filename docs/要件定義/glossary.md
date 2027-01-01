@@ -42,6 +42,7 @@
 | $\Delta t_{\text{step}}$ vs $\Delta t_{\text{ols}}$ vs $\Delta T_{\max}$ | 積分刻み vs OLS 計測窓幅 vs 滞空時間差最大値 | `[s]` |
 | $\nu_{\text{air}}$ vs $\boldsymbol{\nu}$ vs $\nu_{\text{eff}}, \nu_{\text{sim}}$ | 空気動粘度 vs 6D 速度ベクトル vs 近似自由度・RQMC 自由度 | $\nu_{\text{air}}$ `[m²/s]` vs $\boldsymbol{\nu} = [\mathbf{v}^T, \boldsymbol{\omega}^T]^T$ vs $\nu_{\text{eff}}$, $\nu_{\text{sim}} = R - 1$ |
 | $L$ vs $L_{\text{wing}}$ | 揚力 vs 片持ち梁代表長 | $L$ `[N]` vs $L_{\text{wing}}$ `[m]` |
+| $S_{\text{suth}}$ vs $S$ | Sutherland 定数 vs 基準翼面積 | $S_{\text{suth}} = 110.4\text{ K}$ `[K]` vs $S$ `[m²]` |
 | $h/b$ vs $b_{\text{strip}}, h_{\text{paper}}$ | 地面効果比（対地高さ/翼幅） vs 梁試験片幅・紙厚 | $h/b$ 無次元 vs $b_{\text{strip}}, h_{\text{paper}}$ `[m]` |
 | $\delta_{\text{tip}}$ vs $\delta_L, \delta_R$ | 片持ち梁先端たわみ vs 左右開き角 | $\delta_{\text{tip}}$ `[m]` vs $\delta_L, \delta_R$ `[rad]` |
 | $\mathbf{v}_{\text{rel}}$ | 相対対気速度ベクトル | `[m/s]`（抗力仕事 $\mathbf{v}_{\text{rel}}^T\mathbf{F}_{\text{drag}} \le 0$） |

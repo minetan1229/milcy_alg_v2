@@ -32,6 +32,7 @@
 | --- | --- | --- |
 | 機体座標系 **FRD** | 右手機体固定座標（`+x` 機首・`+y` 右翼・`+z` 腹側下向き） | ピッチ上げ角速度 $q > 0$；小迎え角・$C_{L\alpha} > 0$・$\Delta z_{\text{CG}} = 0$ で $\Delta x_{\text{CG}} > 0 \Rightarrow \Delta C_{m\alpha} < 0$ |
 | ワールド座標系 **NED** | 右手地上固定 3D 座標（`+X_N` 進行・`+Y_E` 右手/画面手前［左→右飛行時］・`+Z_D` 鉛直下向き） | 重力は $+Z_D$ 方向；高度 $h_{\text{CG}} = -Z_D$ |
+| 姿勢クォータニオン **$\mathbf{q}$** | Hamilton 規約スカラー先行単位クォータニオン $\mathbf{q} = [q_w, q_x, q_y, q_z]^T$（$\|\mathbf{q}\|_2 = 1$） | 機体→地上回転 $\mathbf{R}_{\text{FRD}\to\text{NED}}(\mathbf{q})$・運動学 $\dot{\mathbf{q}} = \frac{1}{2}\mathbf{q} \otimes [0, \boldsymbol{\omega}_{\text{FRD}}^T]^T$・二重被覆 $\mathbf{q} \equiv -\mathbf{q}$（ピッチ角速度 $q$・動圧 $q_{\text{dyn}}$ と分離） |
 | `(x_img, +y_img)` | `mivio` 2D 側面計測座標（SAR 補正済） | `(x_img, +y_img) ↦ (X_N, -Z_D)`（鉛直上向き $y_{\text{img}}$） |
 | $d_{\text{CG}}$ vs $x_{\text{CG}}$ | 機首先端からの後方重心距離 vs FRD 機軸重心座標 | `[mm]` または `[m]`；$d_{\text{CG}} \ge 0$、機首先端原点 FRD 取込時は $x_{\text{CG}} = -d_{\text{CG}}$ へ符号変換（`REQ-PRT-002`） |
 | $\gamma, \gamma_{\text{desc}}, \theta, \alpha$ | 飛行経路仰角・降下角・ピッチ姿勢角・迎角 | $\gamma$ は上向き正、降下時 $\gamma_{\text{desc}} = -\gamma > 0$、無風・2D 縦運動前提で $\alpha = \theta - \gamma$（有風時は対気経路角 $\gamma_{\text{air}}$） |

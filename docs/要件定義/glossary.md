@@ -44,6 +44,7 @@
 | $L$ vs $L_{\text{wing}}$ | 揚力 vs 片持ち梁代表長 | $L$ `[N]` vs $L_{\text{wing}}$ `[m]` |
 | $h/b$ vs $b_{\text{strip}}, h_{\text{paper}}$ | 地面効果比（対地高さ/翼幅） vs 梁試験片幅・紙厚 | $h/b$ 無次元 vs $b_{\text{strip}}, h_{\text{paper}}$ `[m]` |
 | $\delta_{\text{tip}}$ vs $\delta_L, \delta_R$ | 片持ち梁先端たわみ vs 左右開き角 | $\delta_{\text{tip}}$ `[m]` vs $\delta_L, \delta_R$ `[rad]` |
+| $\phi$ | 符号付き折り角（2D→3D 投影規約） | `[rad]`；展開平坦 $\phi = 0$・谷折り $\phi > 0$・山折り $\phi < 0$・完全平折り $|\phi| = \pi$（`REQ-DOM-002`） |
 | $\mathbf{v}_{\text{rel}}$ | 相対対気速度ベクトル | `[m/s]`（抗力仕事 $\mathbf{v}_{\text{rel}}^T\mathbf{F}_{\text{drag}} \le 0$） |
 | $p_{\text{obs},b}, p_{\text{design}}$ | ブロック別観測収束次数 vs 積分器設計次数 | $p_{\text{obs},b} = \log_2(e_b(\Delta t)/e_b(\Delta t/2))$（4 状態ブロック別 $L_\infty$ 相対誤差 $e_b(\Delta t) = \|x_b(\Delta t)-x_{b,\text{ref}}\|_\infty/\max(\|x_{b,\text{ref}}\|_\infty, 1)$、姿勢クォータニオンは二重被覆のため $\mathbf{q}\cdot\mathbf{q}_{\text{ref}} < 0$ 時に $-\mathbf{q}$ へ符号整合、$\log_2$ 前に `isfinite`・非負を必須検査し $\min(e_b(\Delta t), e_b(\Delta t/2)) > 10^{-12}$ 域で評価） |
 

@@ -1,10 +1,9 @@
 """tools/verify.py の違反サンプル fixture に対する自己テストおよび境界値テスト。
-秘密/衛生・LF/BOM/衝突・文書ゲート・docs_fast 判定・skipped 検知を検証する。
+秘密/衛生・LF/BOM/衝突・文書ゲート・docs_fast 判定・JUnit 構造化集計を検証する。
 """
 
 from __future__ import annotations
 
-import shutil
 import subprocess
 import sys
 import unicodedata
@@ -16,13 +15,16 @@ import pytest
 from tools import verify
 
 
-def test_check_text_and_paths_detects_bom_crlf_utf8_nfd_and_collision(
+def test_check_text_and_paths_detects_bom_crlf_utf8_nfd_symlink_and_collision(
     tmp_path: Path,
 ) -> None:
     (tmp_path / "bom.txt").write_bytes(b"\xef\xbb\xbfhello\n")
     (tmp_path / "crlf.txt").write_bytes(b"a\r\nb\r\n")
+    (tmp_path / "win.bat").write_bytes(b"echo ok\r\n")
     (tmp_path / "bad_utf8.txt").write_bytes(b"\xff\xfe\xfd")
+    (tmp_path / "utf16.txt").write_bytes(b"\xff\xfeh\x00i\x00")
     (tmp_path / "ok.txt").write_text("clean\n", encoding="utf-8")
+    (tmp_path / "link.txt").symlink_to(tmp_path / "ok.txt")
 
     nfd_name = unicodedata.normalize("NFD", "が.txt")
     errors = verify.check_text_and_paths(
@@ -30,26 +32,36 @@ def test_check_text_and_paths_detects_bom_crlf_utf8_nfd_and_collision(
         [
             "bom.txt",
             "crlf.txt",
+            "win.bat",
             "bad_utf8.txt",
+            "utf16.txt",
             "ok.txt",
+            "link.txt",
             "Dup.txt",
             "dup.txt",
             nfd_name,
+            "CON.txt",
         ],
     )
     joined = "\n".join(errors)
     assert "UTF-8 BOM" in joined
     assert "non-LF" in joined
+    assert "win.bat" not in joined
     assert "invalid UTF-8" in joined
+    assert "utf16.txt" in joined
+    assert "symlink is not allowed" in joined
     assert "case collision" in joined
     assert "not NFC" in joined
+    assert "Windows reserved" in joined
 
 
-def test_check_secrets_and_hygiene_detects_leaks_and_abs_paths(tmp_path: Path) -> None:
+def test_check_secrets_and_hygiene_detects_leaks_even_with_nul_byte(
+    tmp_path: Path,
+) -> None:
     fake_pat = "github_pat_" + "A" * 24
     fake_home = "/" + "Users/alice/repo"
     fake_uri = "file" + ":///tmp/a.txt"
-    (tmp_path / "leak.txt").write_text(f"token={fake_pat}\n", encoding="utf-8")
+    (tmp_path / "leak.txt").write_bytes(f"\x00token={fake_pat}\n".encode())
     (tmp_path / "path.txt").write_text(f"{fake_home}\n{fake_uri}\n", encoding="utf-8")
     (tmp_path / "clean.txt").write_text("relative/path.md\n", encoding="utf-8")
 
@@ -62,22 +74,47 @@ def test_check_secrets_and_hygiene_detects_leaks_and_abs_paths(tmp_path: Path) -
     assert not any("clean.txt" in e for e in errors)
 
 
-def test_check_docs_gate_links_placeholders_and_allowlist(tmp_path: Path) -> None:
+def test_check_docs_gate_links_fences_inline_escape_and_cal_allowlist(
+    tmp_path: Path,
+) -> None:
     req_dir = tmp_path / "docs" / "要件定義"
     req_dir.mkdir(parents=True)
-    (req_dir / "target.md").write_text("# Target\n", encoding="utf-8")
+    (req_dir / "target_(1).md").write_text("# Target\n", encoding="utf-8")
+    (req_dir / "space file.md").write_text("# Space\n", encoding="utf-8")
+    (req_dir / "bad.md").write_bytes(b"\xff\xfe\xfd")
     (req_dir / "normal.md").write_text(
-        "[ok](./target.md)\n[bad](./missing.md)\n[TBD]\n`[TBD]`\n```\n[TODO]\n```\n",
+        '[ok](./target_(1).md "Title")\n'
+        "[sp](./space%20file.md)\n"
+        "[bad](./missing.md)\n"
+        "[esc](../../../../etc/passwd)\n"
+        "[abs](/etc/passwd)\n"
+        "[TBD]\n"
+        "``[TBD]``\n"
+        "~~~\n"
+        "[TODO]\n"
+        "~~~\n"
+        "````\n"
+        "```\n"
+        "[FIXME]\n"
+        "````\n",
         encoding="utf-8",
     )
     (req_dir / "handoff_basic_design.md").write_text(
-        "[ok](./target.md)\n[TBD]\n", encoding="utf-8"
+        "[ok](./target_(1).md)\n[TBD]\n", encoding="utf-8"
     )
     (req_dir / "calibration_parameters.md").write_text(
-        "[ok](./target.md)\n[TBD]\n", encoding="utf-8"
+        "# Title\n"
+        "body [TBD]\n"
+        "### CAL-001\n"
+        "- **what_tbd**: [TBD]\n"
+        "- **what_tbd**: [TODO]\n",
+        encoding="utf-8",
     )
+
     (req_dir / "main.md").write_text(
-        "- [t](./target.md)\n"
+        "- [t](./target_(1).md)\n"
+        "- [sp](./space%20file.md)\n"
+        "- [b](./bad.md)\n"
         "- [n](./normal.md)\n"
         "- [h](./handoff_basic_design.md)\n"
         "- [c](./calibration_parameters.md)\n",
@@ -86,17 +123,26 @@ def test_check_docs_gate_links_placeholders_and_allowlist(tmp_path: Path) -> Non
 
     rel_paths = [
         "docs/要件定義/main.md",
-        "docs/要件定義/target.md",
+        "docs/要件定義/target_(1).md",
+        "docs/要件定義/space file.md",
+        "docs/要件定義/bad.md",
         "docs/要件定義/normal.md",
         "docs/要件定義/handoff_basic_design.md",
         "docs/要件定義/calibration_parameters.md",
     ]
     errors = verify.check_docs_gate(tmp_path, rel_paths)
     assert any("missing.md" in e for e in errors)
-    assert any("normal.md:3" in e and "[TBD]" in e for e in errors)
+    assert any("escapes repo root" in e for e in errors)
+    assert any("absolute markdown link" in e for e in errors)
+    assert any("non-UTF-8 markdown" in e for e in errors)
+    assert any("normal.md:6" in e and "[TBD]" in e for e in errors)
+    assert not any("normal.md:7" in e for e in errors)
+    assert not any("normal.md:9" in e for e in errors)
+    assert not any("normal.md:13" in e for e in errors)
     assert not any("handoff_basic_design.md" in e for e in errors)
-    assert not any("calibration_parameters.md" in e for e in errors)
-    assert not any("normal.md:4" in e or "normal.md:6" in e for e in errors)
+    assert any("calibration_parameters.md:2" in e and "[TBD]" in e for e in errors)
+    assert not any("calibration_parameters.md:4" in e for e in errors)
+    assert any("calibration_parameters.md:5" in e and "[TODO]" in e for e in errors)
 
 
 def _init_git_repo(tmp_path: Path) -> None:
@@ -107,47 +153,93 @@ def _init_git_repo(tmp_path: Path) -> None:
     subprocess.run(["git", "config", "user.name", "Test"], cwd=tmp_path, check=True)
 
 
-def test_is_docs_fast_only_enforces_locked_docs_and_fail_closed(tmp_path: Path) -> None:
+def test_is_unlocked_doc_path_blocks_bypass_and_normative_docs() -> None:
+    assert verify._is_unlocked_doc_path("docs/plans/roadmap.md") is True
+    assert verify._is_unlocked_doc_path("docs/要件定義/handoff_basic_design.md") is True
+    assert verify._is_unlocked_doc_path("docs/要件定義/todo.md") is True
+    assert verify._is_unlocked_doc_path("docs/evil.py") is False
+    assert verify._is_unlocked_doc_path("docs/holdout_final/note.md") is False
+    assert (
+        verify._is_unlocked_doc_path("docs/要件定義/01_scope_and_roadmap.md") is False
+    )
+    assert verify._is_unlocked_doc_path("docs/要件定義/main.md") is False
+    assert verify._is_unlocked_doc_path("docs/要件定義/traceability_matrix.md") is False
+    assert verify._is_unlocked_doc_path("docs/要件定義/glossary.md") is False
+    assert (
+        verify._is_unlocked_doc_path("docs/要件定義/acceptance_checklist.md") is False
+    )
+    assert (
+        verify._is_unlocked_doc_path("docs/要件定義/calibration_parameters.md") is False
+    )
+    assert verify._is_unlocked_doc_path("tools/verify.py") is False
+
+
+def test_is_docs_fast_only_enforces_locked_case_dirty_and_injection(
+    tmp_path: Path,
+) -> None:
     _init_git_repo(tmp_path)
     (tmp_path / "docs" / "plans").mkdir(parents=True)
     (tmp_path / "docs" / "要件定義").mkdir(parents=True)
     (tmp_path / "docs" / "plans" / "a.md").write_text("# A\n", encoding="utf-8")
-    (tmp_path / "docs" / "要件定義" / "01_scope.md").write_text(
+    (tmp_path / "docs" / "要件定義" / "01_Scope.MD").write_text(
         "# S\n", encoding="utf-8"
     )
     subprocess.run(["git", "add", "."], cwd=tmp_path, check=True)
     subprocess.run(["git", "commit", "-q", "-m", "base"], cwd=tmp_path, check=True)
     subprocess.run(["git", "branch", "-M", "master"], cwd=tmp_path, check=True)
 
-    # Unlocked docs change -> docs_fast True
     subprocess.run(["git", "checkout", "-q", "-b", "docs/ok"], cwd=tmp_path, check=True)
     (tmp_path / "docs" / "plans" / "a.md").write_text("# A2\n", encoding="utf-8")
     subprocess.run(
         ["git", "commit", "-q", "-am", "edit plan"], cwd=tmp_path, check=True
     )
     assert verify.is_docs_fast_only(tmp_path, "master") is True
+    assert verify.is_docs_fast_only(tmp_path, "-n") is False
     assert verify.is_docs_fast_only(tmp_path, "nonexistent-ref") is False
 
-    # Locked normative doc change -> docs_fast False
-    (tmp_path / "docs" / "要件定義" / "01_scope.md").write_text(
+    (tmp_path / "untracked.py").write_text("x = 1\n", encoding="utf-8")
+    assert verify.is_docs_fast_only(tmp_path, "master") is False
+    (tmp_path / "untracked.py").unlink()
+
+    (tmp_path / "docs" / "要件定義" / "01_Scope.MD").write_text(
         "# S2\n", encoding="utf-8"
     )
     subprocess.run(["git", "commit", "-q", "-am", "edit req"], cwd=tmp_path, check=True)
     assert verify.is_docs_fast_only(tmp_path, "master") is False
 
 
-def test_check_python_quality_fails_on_skipped_tests(
+def test_check_python_quality_uses_junit_xml_without_stdout_false_positive(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     (tmp_path / "tools").mkdir()
-    monkeypatch.setattr(shutil, "which", lambda name: f"/usr/bin/{name}")
+    monkeypatch.setattr(verify, "_resolve_tool", lambda name: f"/usr/bin/{name}")
 
-    def _fake_run(cmd: Any, repo_root: Path) -> tuple[int, str]:
-        if "-m" in cmd and "pytest" in cmd:
-            return 0, "10 passed, 1 skipped in 0.10s"
+    def _run_with_fake_stdout(cmd: Any, repo_root: Path) -> tuple[int, str]:
+        for arg in cmd:
+            if isinstance(arg, str) and arg.startswith("--junitxml="):
+                xml_path = Path(arg.split("=", 1)[1])
+                xml_path.write_text(
+                    '<testsuite tests="5" skipped="0" failures="0" errors="0"/>',
+                    encoding="utf-8",
+                )
+                return 0, "note: 1 skipped fixture string\n5 passed in 0.05s"
         return 0, "ok"
 
-    monkeypatch.setattr(verify, "_run_tool", _fake_run)
+    monkeypatch.setattr(verify, "_run_tool", _run_with_fake_stdout)
+    assert verify.check_python_quality(tmp_path) == []
+
+    def _run_with_real_skip(cmd: Any, repo_root: Path) -> tuple[int, str]:
+        for arg in cmd:
+            if isinstance(arg, str) and arg.startswith("--junitxml="):
+                xml_path = Path(arg.split("=", 1)[1])
+                xml_path.write_text(
+                    '<testsuite tests="5" skipped="1" failures="0" errors="0"/>',
+                    encoding="utf-8",
+                )
+                return 0, "4 passed, 1 skipped in 0.05s"
+        return 0, "ok"
+
+    monkeypatch.setattr(verify, "_run_tool", _run_with_real_skip)
     errors = verify.check_python_quality(tmp_path)
     assert len(errors) == 1
     assert "unapproved skipped/xfail" in errors[0]
@@ -160,48 +252,111 @@ def test_verify_cli_isolated_mode_passes_on_clean_repo(tmp_path: Path) -> None:
         [sys.executable, "-I", str(script), "--repo-root", str(tmp_path)],
         capture_output=True,
         text=True,
+        encoding="utf-8",
+        errors="replace",
         check=False,
     )
     assert proc.returncode == 0
     assert "ALL CHECKS PASSED" in proc.stdout
 
 
-def test_is_unlocked_doc_path_blocks_bypass_and_normative_docs() -> None:
-    assert verify._is_unlocked_doc_path("docs/plans/a.md") is True
-    assert verify._is_unlocked_doc_path("docs/要件定義/handoff_basic_design.md") is True
-    assert verify._is_unlocked_doc_path("docs/要件定義/todo.md") is True
-    assert verify._is_unlocked_doc_path("Docs/要件定義/01_scope.md") is False
-    assert (
-        verify._is_unlocked_doc_path("DOCS/要件定義/calibration_parameters.md") is False
+def test_docs_gate_checks_bullet_depth_anchors_case_and_inline_triple_backticks(
+    tmp_path: Path,
+) -> None:
+    (tmp_path / "my file.md").write_text("# Target Heading\n", encoding="utf-8")
+    (tmp_path / "doc.md").write_text(
+        "# Top\n"
+        "- level 1\n"
+        "  - level 2\n"
+        "    - level 3 invalid\n"
+        '```inline code``` [ok](<./my file.md> "Title")\n'
+        "[good-anchor](<./my file.md#target-heading>)\n"
+        "[bad-anchor](<./my file.md#missing-heading>)\n"
+        "[bad-self](#nope)\n"
+        "[good-self](#top)\n",
+        encoding="utf-8",
     )
-    assert verify._is_unlocked_doc_path("docs/要件定義/glossary.md") is False
-    assert verify._is_unlocked_doc_path("docs/evil.py") is False
+    errors = verify.check_docs_gate(tmp_path, ["doc.md", "my file.md"])
+    assert any("max 2 levels" in e for e in errors)
+    assert any("broken anchor link" in e and "missing-heading" in e for e in errors)
+    assert any("broken anchor link" in e and "#nope" in e for e in errors)
+    assert not any("my file.md" in e and "broken relative" in e for e in errors)
+    assert not any("target-heading" in e for e in errors)
+    assert not any("#top" in e for e in errors)
 
 
-def test_check_docs_gate_handles_invalid_utf8_and_repo_escape(tmp_path: Path) -> None:
-    (tmp_path / "docs").mkdir()
-    (tmp_path / "docs" / "bad.md").write_bytes(b"\xff\xfe\xfd")
-    (tmp_path / "docs" / "escape.md").write_text(
-        "[outside](../../../../../../etc/passwd)\n", encoding="utf-8"
-    )
-    errors = verify.check_docs_gate(tmp_path, ["docs/bad.md", "docs/escape.md"])
-    assert any("invalid UTF-8" in e and "docs/bad.md" in e for e in errors)
-    assert any("broken relative link" in e and "docs/escape.md" in e for e in errors)
+def test_parse_nul_name_status_handles_rename_copy_and_invalid_utf8() -> None:
+    raw = b"R100\x00docs/old.md\x00docs/new.md\x00C090\x00a.md\x00b.md\x00"
+    assert verify._parse_nul_name_status(raw) == [
+        "docs/old.md",
+        "docs/new.md",
+        "a.md",
+        "b.md",
+    ]
+    assert verify._parse_nul_name_status(b"M\x00\xff\xfe\x00") is None
 
 
-def test_check_python_quality_ignores_zero_skipped(
+def test_inspect_junit_xml_edge_cases_and_deselected(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    (tmp_path / "tools").mkdir()
-    monkeypatch.setattr(shutil, "which", lambda name: f"/usr/bin/{name}")
+    assert verify._inspect_junit_xml(tmp_path / "missing.xml") == [
+        "pytest did not produce junitxml report"
+    ]
+    bad_xml = tmp_path / "bad.xml"
+    bad_xml.write_text("<testsuite", encoding="utf-8")
+    assert any(
+        "invalid pytest JUnit XML" in e for e in verify._inspect_junit_xml(bad_xml)
+    )
+    zero_xml = tmp_path / "zero.xml"
+    zero_xml.write_text(
+        '<testsuite tests="0" skipped="0" failures="0" errors="0"/>',
+        encoding="utf-8",
+    )
+    assert verify._inspect_junit_xml(zero_xml) == ["pytest collected 0 tests"]
+    wrapped_ok = tmp_path / "wrapped_ok.xml"
+    wrapped_ok.write_text(
+        "<testsuites>"
+        '<testsuite tests="2" skipped="0" failures="0" errors="0"/>'
+        "</testsuites>",
+        encoding="utf-8",
+    )
+    assert verify._inspect_junit_xml(wrapped_ok) == []
+    wrapped_fail = tmp_path / "wrapped_fail.xml"
+    wrapped_fail.write_text(
+        "<testsuites>"
+        '<testsuite tests="2" skipped="0" failures="1" errors="0"/>'
+        "</testsuites>",
+        encoding="utf-8",
+    )
+    assert verify._inspect_junit_xml(wrapped_fail) == [
+        "pytest reported failures=1, errors=0"
+    ]
+    wrapped_err = tmp_path / "wrapped_err.xml"
+    wrapped_err.write_text(
+        "<testsuites>"
+        '<testsuite tests="2" skipped="0" failures="0" errors="1"/>'
+        "</testsuites>",
+        encoding="utf-8",
+    )
+    assert verify._inspect_junit_xml(wrapped_err) == [
+        "pytest reported failures=0, errors=1"
+    ]
 
-    def _fake_run(cmd: Any, repo_root: Path) -> tuple[int, str]:
-        if "-m" in cmd and "pytest" in cmd:
-            return 0, "10 passed, 0 skipped in 0.10s"
+    (tmp_path / "tools").mkdir()
+    monkeypatch.setattr(verify, "_resolve_tool", lambda name: f"/usr/bin/{name}")
+
+    def _run_deselected(cmd: Any, repo_root: Path) -> tuple[int, str]:
+        for arg in cmd:
+            if isinstance(arg, str) and arg.startswith("--junitxml="):
+                Path(arg.split("=", 1)[1]).write_text(
+                    '<testsuite tests="2" skipped="0" failures="0" errors="0"/>',
+                    encoding="utf-8",
+                )
+                return 0, "2 passed, 1 deselected in 0.05s"
         return 0, "ok"
 
-    monkeypatch.setattr(verify, "_run_tool", _fake_run)
-    assert verify.check_python_quality(tmp_path) == []
+    monkeypatch.setattr(verify, "_run_tool", _run_deselected)
+    assert any("deselected" in e for e in verify.check_python_quality(tmp_path))
 
 
 def test_check_docs_gate_enforces_requirements_toc_completeness(tmp_path: Path) -> None:
@@ -209,7 +364,7 @@ def test_check_docs_gate_enforces_requirements_toc_completeness(tmp_path: Path) 
     sub_dir = req_dir / "sub"
     sub_dir.mkdir(parents=True)
     (req_dir / "01_scope.md").write_text("# Scope\n", encoding="utf-8")
-    (req_dir / "todo.md").write_text("# Todo\n", encoding="utf-8")
+    (req_dir / "todo.md").write_text("# Todo\n## section\n", encoding="utf-8")
     (req_dir / "unlisted.md").write_text("# Unlisted\n", encoding="utf-8")
     (sub_dir / "nested.md").write_text("# Nested\n", encoding="utf-8")
     (req_dir / "main.md").write_text(
@@ -271,13 +426,11 @@ def test_check_docs_gate_requirements_toc_rejects_case_mismatch_and_missing_inde
     req_dir.mkdir(parents=True)
     (req_dir / "01_scope.md").write_text("# Scope\n", encoding="utf-8")
 
-    # Missing main.md -> fail-closed
     missing_errors = verify.check_docs_gate(tmp_path, ["docs/要件定義/01_scope.md"])
     assert any(
         "missing required TOC index: docs/要件定義/main.md" in e for e in missing_errors
     )
 
-    # Case-mismatched link must not satisfy TOC entry
     (req_dir / "main.md").write_text("- [scope](./01_SCOPE.md)\n", encoding="utf-8")
     case_errors = verify.check_docs_gate(
         tmp_path, ["docs/要件定義/main.md", "docs/要件定義/01_scope.md"]

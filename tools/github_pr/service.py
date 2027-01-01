@@ -44,7 +44,7 @@ def _validate_repo(repo: str) -> str:
 
 
 def _validate_pr_number(pr_number: int) -> int:
-    if pr_number < 1:
+    if isinstance(pr_number, bool) or pr_number < 1:
         raise ValueError(f"PR number must be >= 1, got {pr_number}.")
     return pr_number
 
@@ -162,6 +162,11 @@ def list_open_prs(
             item["changed_files"] = [
                 {
                     "filename": str(f.get("filename", "")),
+                    **(
+                        {"previous_filename": str(f["previous_filename"])}
+                        if f.get("previous_filename")
+                        else {}
+                    ),
                     "status": str(f.get("status", "")),
                     "additions": int(f.get("additions", 0)),
                     "deletions": int(f.get("deletions", 0)),

@@ -46,8 +46,8 @@
 | `REQ-RES-004` | NFR | `conditional_must` | `stage_1` | `boundary_3b` | `REQ-RES-003`, `REQ-PHY-005`, `REQ-SEC-001` | `CAL-002` | 境界 3-b 任意クラウドバースト時のみ発火 |
 | `REQ-RES-005` | NFR | `must` | `both` | `boundary_1` | `REQ-RES-003`, `REQ-PHY-001` | `-` | 再現性 4 ルール・TOST 許容基準 |
 | `REQ-RES-006` | NFR | `must` | `both` | `boundary_1` | `REQ-OPS-004`, `REQ-DAT-001` | `-` | RTO（クラッシュ 5 分・軽量コピー 30 分） |
-| `REQ-DAT-001` | NFR | `must` | `both` | `boundary_1` | `-` | `-` | 可搬データルート・4 領域隔離・標準ライブラリ `is_symlink`/`isjunction` 境界検査 |
-| `REQ-DAT-002` | NFR | `should` | `both` | `boundary_1` | `REQ-DAT-001`, `REQ-DAT-003` | `-` | オフライン SQLite WAL カタログ（インデックス照会） |
+| `REQ-DAT-001` | NFR | `must` | `both` | `boundary_1` | `-` | `-` | 可搬データルート・4 領域隔離・リンク/ルート脱出多段拒否検査 |
+| `REQ-DAT-002` | NFR | `should` | `both` | `boundary_1` | `REQ-DAT-001`, `REQ-DAT-003` | `-` | オフライン ACID データカタログ（インデックス照会・スキーマ移行） |
 | `REQ-DAT-003` | NFR | `must` | `both` | `boundary_1` | `REQ-DAT-001` | `-` | 4 階層小文字固定 ASCII ID 正規表現（`\Z` 終端） |
 | `REQ-DAT-004` | NFR | `must` | `both` | `boundary_1` | `REQ-DAT-003` | `-` | 追記専用・安全削除 2 区分（`REQ-OPS-002` は逆辺回避） |
 | `REQ-DAT-005` | NFR | `must` | `both` | `boundary_1` | `REQ-DAT-001`, `REQ-DAT-004` | `-` | PC 外 2 世代・iPad 退避（2 TB 級目安）・復元テスト |

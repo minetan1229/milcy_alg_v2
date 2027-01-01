@@ -15,6 +15,7 @@ import pytest
 
 from tools import pr_ops
 from tools.github_pr.api import GitHubApiError
+from tools.github_pr.merge_guard import ProtectedPathMergeError
 
 
 def test_cli_direct_script_help_runs() -> None:
@@ -279,7 +280,7 @@ def test_cli_merge_returns_exit_1_when_protected_path_blocked(
     monkeypatch.setenv("GITHUB_TOKEN", "tok_secret_merge")
 
     def _fail_merge(*args: Any, **kwargs: Any) -> dict[str, Any]:
-        raise ValueError(
+        raise ProtectedPathMergeError(
             "Refused automated merge of PR #5: protected/evaluation path(s) modified "
             "(tools/pr_ops.py [evaluation_or_governance])."
         )

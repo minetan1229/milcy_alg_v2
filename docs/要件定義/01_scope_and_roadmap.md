@@ -11,9 +11,9 @@
   - 境界 3-a の MVP ゲート（定番 6 機体）は Spearman $\rho \ge 0.80$・MAE $\le 0.45\text{ s}$・対称誤差 $\text{sMAPE}_{100} = \frac{100}{n}\sum \frac{\lvert\hat{T}_i - T_i\rvert}{\max((\lvert\hat{T}_i\rvert + \lvert T_i\rvert)/2,\, T_{\text{floor}})} \le 25\%$ を満たすこと。全誤差指標の算出前に $n \ge 1$・$T_{\text{floor}} > 0$・全要素 `isfinite(T̂_i) && isfinite(T_i) && T_i >= 0 && T̂_i >= 0` を必須とし、違反時は即不合格とする。Spearman $\rho$ は平均順位ベクトル間の Pearson 相関係数（同順位で誤る簡便式禁止）で算出し、`var <= eps`（定数配列含む）または `!isfinite(ρ)` は不合格とする。
   - ゼロ割ガード $T_{\text{floor}} = 0.05\text{ s}$ は、$\text{CVaR}_{10}$ 本体をクランプせず、`REQ-SCP-001`（$\text{sMAPE}_{100}$・単機最大相対誤差）および `REQ-EXP-002`（境界 2 相対誤差）の分母ゼロ割ガード、ならびに `REQ-DOM-006`（OOS ゲートの Fail-Safe 下限判定 $S_{\text{search}} \le T_{\text{floor}}$）に限り共通適用する。
   - 境界 3-c の論文ゲート（独立ホールドアウト設計：目標 $n \ge 15$ 設計、最低 $n \ge 10$ 設計を層別抽出；$n < 10$ は $\rho$ 算出前に Fail Fast 不合格）は $\rho \ge 0.90$・MAE $\le 0.30\text{ s}$・$\text{sMAPE}_{100} \le 15\%$・単機最大相対誤差 $\max_i \frac{\lvert\hat{T}_i - T_i\rvert}{\max(\lvert T_i\rvert, T_{\text{floor}})} \le 0.25$ を満たすこと。
-  - 補助指標として RMSE（秒）・MAPE・$\rho$ のブートストラップ 95% CI に加え、エラーキャンセル検知のため **水平到達距離または滑空角・離散飛行モード（安定直線滑空／ポーポイズ／スパイラル／フリップ・宙返り）の一致率** を必須併記する。
-- **how_verify**: Analysis: 境界 3-a 定番 6 機体および境界 3-c 独立ホールドアウト設計（$n \ge 10$）の実測・予測照合レポートで全数値ゲート（`NaN`/非負事前検査・平均順位 Pearson Spearman・$n < 10$ Fail Fast）、95% CI、および副指標併記を確認する。
-- **updated_at**: `2026-12-31T09:20:00Z`
+  - 補助指標として RMSE（秒）・MAPE・$\rho$ のブートストラップ 95% CI に加え、エラーキャンセル検知のため **水平到達距離または滑空角・離散飛行モード（安定直線滑空／ポーポイズ／スパイラル／フリップ・宙返り）の一致率** を必須併記する（副指標はエラーキャンセル検知用の必須診断指標であり単独のハード合否ゲートとは分離するが、離散飛行モード 4 区分の定量判定基準［ピッチ角振幅・バンク/ヨー角変化・転覆条件等］は境界 3-a 本計測開始前までに [handoff_experiment_protocol.md](./handoff_experiment_protocol.md) で事前登録凍結する）。
+- **how_verify**: Analysis: 境界 3-a 定番 6 機体および境界 3-c 独立ホールドアウト設計（$n \ge 10$）の実測・予測照合レポートで全数値ゲート（`NaN`/非負事前検査・平均順位 Pearson Spearman・$n < 10$ Fail Fast）、95% CI、および副指標併記（事前登録凍結済みの離散飛行モード 4 区分基準に基づく一致率含む）を確認する。
+- **updated_at**: `2026-12-31T21:10:00Z`
 
 ### REQ-SCP-002
 

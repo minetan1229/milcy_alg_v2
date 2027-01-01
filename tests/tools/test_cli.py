@@ -1,3 +1,7 @@
+"""tools/pr_ops.py CLI エントリポイントの動作および境界値テスト。
+直接起動・例外時の秘密マスク・標準入力読込・部分成功時の出力契約を検証する。
+"""
+
 from __future__ import annotations
 
 import io
@@ -11,10 +15,11 @@ import pytest
 
 from tools import pr_ops
 from tools.github_pr.api import GitHubApiError
+from tools.github_pr.merge_guard import ProtectedPathMergeError
 
 
 def test_cli_direct_script_help_runs() -> None:
-    repo_root = Path(__file__).resolve().parent.parent
+    repo_root = Path(__file__).resolve().parents[2]
     proc = subprocess.run(
         [sys.executable, str(repo_root / "tools" / "pr_ops.py"), "--help"],
         capture_output=True,
@@ -52,7 +57,11 @@ def test_cli_body_file_stdin_and_file(
 
     def _fake_comment(client: Any, repo: str, pr: int, body: str) -> dict[str, Any]:
         captured_bodies.append(body)
-        return {"id": 1, "html_url": "https://github.com/o/r/pull/1", "created_at": "Z"}
+        return {
+            "id": 1,
+            "html_url": "https://github.com/o/r/pull/1",
+            "created_at": "2026-12-30T00:00:00Z",
+        }
 
     monkeypatch.setattr(pr_ops, "comment_pr", _fake_comment)
     monkeypatch.setattr(sys, "stdin", io.StringIO("from stdin"))
@@ -121,7 +130,7 @@ def test_cli_close_partial_success_and_invalid_timeout(
         return {
             "id": 77,
             "html_url": "https://github.com/o/r/pull/3#c77",
-            "created_at": "Z",
+            "created_at": "2026-12-30T00:00:00Z",
         }
 
     def _fail_close(*args: Any, **kwargs: Any) -> dict[str, Any]:
@@ -263,3 +272,23 @@ def test_cli_create_partial_success_when_coderabbit_comment_fails(
     assert "#44" in captured.err
     assert "https://github.com/o/r/pull/44" in captured.err
     assert "CodeRabbit" in captured.err
+
+
+def test_cli_merge_returns_exit_1_when_protected_path_blocked(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setenv("GITHUB_TOKEN", "tok_secret_merge")
+
+    def _fail_merge(*args: Any, **kwargs: Any) -> dict[str, Any]:
+        raise ProtectedPathMergeError(
+            "Refused automated merge of PR #5: protected/evaluation path(s) modified "
+            "(tools/pr_ops.py [evaluation_or_governance])."
+        )
+
+    monkeypatch.setattr(pr_ops, "merge_pr", _fail_merge)
+    code = pr_ops.main(["--repo", "o/r", "merge", "--pr", "5", "--sha", "a" * 40])
+    captured = capsys.readouterr()
+    assert code == 1
+    assert "Refused automated merge" in captured.err
+    assert "Traceback" not in captured.err
+    assert "tok_secret_merge" not in captured.err

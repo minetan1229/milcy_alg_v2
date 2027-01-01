@@ -51,8 +51,7 @@
 
 | boundary | data_zone | phase_tag | scenario_mode | cloud_burst |
 | --- | --- | --- | --- | --- |
-| Phase 0a（`phase_0a`：本流着手前ゲート） | `n/a` | `n/a` | `n/a` | 禁止（実行拒否） |
-| Phase 0b（`phase_0b`：境界 1 出口前補強） | `n/a` | `n/a` | `n/a` | 禁止（実行拒否） |
+| Phase 0（境界 0：`phase_0a`＝機械的ガードレール・CI 基盤整備、`phase_0b`＝多層封じ込めハーネス・出口ハードゲート完了） | `n/a`（本流データ未生成） | `phase_0` | `n/a` | 禁止（実行拒否） |
 | 境界 1（Offline / Provisional） | `provisional` | `provisional` | `provisional` | 禁止（実行拒否） |
 | 境界 2（Smoke Gate） | `smoke_only` | `smoke_checked` | `smoke_provisional` | 禁止（実行拒否） |
 | 境界 3-a（Calibrated 確立） | `calibrated_fit` | `calibrated` | `calibrated` | 未解禁（Unlock 準備） |

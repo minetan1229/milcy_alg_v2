@@ -37,9 +37,11 @@
 
 ## 文書構成インデックス（非規範・引き継ぎ退避文書）
 
-以下 2 ファイルは `normative: false`・`status: deferred_handover` であり、要件定義の凍結ロック対象外とする。後続の基本設計および実験計画フェーズで参照・確定する。
+以下 4 ファイルは `normative: false` とする。`handoff_*.md` は後続の基本設計および実験計画フェーズで参照・確定する文書で、編集ロックの対象外とする。ただし `handoff_experiment_protocol.md` の第 1 節は、計測開始前に登録した版（コミットまたはタグのハッシュで特定する）だけが拘束力を持つ。
 
 | file | role | contents |
 | --- | --- | --- |
 | [handoff_basic_design.md](./handoff_basic_design.md) | 非規範（基本設計退避） | リファレンス検証環境例、物理・最適化・ソフトウェア・CI・運用詳細の基本設計申し送り事項 |
 | [handoff_experiment_protocol.md](./handoff_experiment_protocol.md) | 非規範（実験計画退避） | 計測開始前事前登録凍結項目（統計検定・初速レンジ・共分散等）および現場運用参考手順 |
+| [open_issues.md](./open_issues.md) | 非規範（未決事項・リスクの台帳） | オーナーの判断が必要な未決事項と仮に決めた事項（`OI-xx`）・判断材料・後の工程で決める値（`DV-xx`）・前提・規模の見積もり・リスク |
+| [todo.md](./todo.md) | 非規範（進捗の記録） | 完了・未着手の一覧と次の作業 |

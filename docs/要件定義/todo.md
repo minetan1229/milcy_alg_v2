@@ -2,7 +2,7 @@
 
 - `document_version`: `0.2.1`
 - `created_at`: `2027-01-01T01:37:00Z`
-- `updated_at`: `2027-01-01T13:20:00Z`
+- `updated_at`: `2027-01-01T18:48:53Z`
 - `normative`: `false`
 - `status`: `active`
 - `binding_role`: `guidance`（ユーザー明示指示による `AGENTS.md` L25 例外配置の非規範トラッカー。通常計画は `docs/plans/` 配置、`handoff_*.md` のような TBD 免除対象外。規範正本は [main.md](./main.md) 配下の `01`〜`06`・[traceability_matrix.md](./traceability_matrix.md)・[acceptance_checklist.md](./acceptance_checklist.md)）
@@ -43,7 +43,7 @@ pie showData
 
 ## 3. 終わっているところ（実在成果物）
 
-- **要件定義・追跡・引き継ぎ（`docs/要件定義/`）**: [main.md](./main.md)（v1.2.2 `in_review`）、規範 6 分冊（[01](./01_scope_and_roadmap.md)〜[06](./06_data_operations_security.md)、監査 14 PR 反映済み）、[traceability_matrix.md](./traceability_matrix.md)（全 53 ID 非循環 DAG）、[calibration_parameters.md](./calibration_parameters.md)（`CAL-001`〜`003`）、[glossary.md](./glossary.md)、[acceptance_checklist.md](./acceptance_checklist.md)、[handoff_basic_design.md](./handoff_basic_design.md)、[handoff_experiment_protocol.md](./handoff_experiment_protocol.md)。
+- **要件定義・追跡・引き継ぎ（`docs/要件定義/`）**: [main.md](./main.md)（v1.3.0 `in_review`）、規範 6 分冊（[01](./01_scope_and_roadmap.md)〜[06](./06_data_operations_security.md)、監査 14 PR 反映済み）、[traceability_matrix.md](./traceability_matrix.md)（全 53 ID 非循環 DAG）、[calibration_parameters.md](./calibration_parameters.md)（`CAL-001`〜`003`）、[glossary.md](./glossary.md)、[acceptance_checklist.md](./acceptance_checklist.md)、[handoff_basic_design.md](./handoff_basic_design.md)、[handoff_experiment_protocol.md](./handoff_experiment_protocol.md)。
 - **開発規約・文書ガイド・初回 ADR**: [AGENTS.md](../../AGENTS.md)、[CONTRIBUTING.md](../../CONTRIBUTING.md)、[.agents/projects.md](../../.agents/projects.md)、[docs/documentation_guide.md](../documentation_guide.md)、[ADR テンプレート](../templates/adr.md)、[設計・計画テンプレート](../templates/design_or_plan.md)、[docs/adr/README.md](../adr/README.md)（初回 ADR 5 本: `20270101-01`〜`05`）、[pyproject.toml](../../pyproject.toml)、[.coderabbit.yaml](../../.coderabbit.yaml)、[.gitattributes](../../.gitattributes)。
 - **基本設計引き継ぎ（`docs/基本設計/`）**: [docs/基本設計/future.md](../基本設計/future.md)（要件定義から基本設計以降の How・5 設計領域・段階的確定順を分離し託した設計インプット文書。`docs/基本設計/main.md` 本体は PoC 実測後に確定予定）。
 - **検証基盤・CI・PR 運用 CLI（`tools/`・`.github/workflows/`）**: [tools/verify.py](../../tools/verify.py)、[.github/workflows/verify.yml](../../.github/workflows/verify.yml)（`verify-ci`）、[tools/pr_ops.py](../../tools/pr_ops.py)＋[tools/github_pr/merge_guard.py](../../tools/github_pr/merge_guard.py)（評価系・規範パス自動マージ fail-closed 拒否）、[tools/knowledge.py](../../tools/knowledge.py)、[tools/README.md](../../tools/README.md)、および `tests/tools/`（214 テスト合格）。
@@ -60,7 +60,7 @@ pie showData
 | 2-1 | コンテキスト図・コンテナ構成図 | 未着手 | 外部連携・構成のテキスト記述のみ | C4 コンテキスト図・コンテナ構成図 0 件（`docs/基本設計/main.md` は空） |
 | 2-2 | 単一方向依存・循環依存なし | 一部完了 | 単方向分離（`REQ-SCP-004`）・要件 DAG（[traceability_matrix.md](./traceability_matrix.md)） | 本体 `src/` 未作成・`src/` 向け静的依存グラフ検査の接続 |
 | 2-3 | データの正とライフサイクル | 一部完了 | 4隔離領域・SQLite WAL（`REQ-DAT-002` `should`）・4階層ID・追記専用/削除2区分（[06](./06_data_operations_security.md)）・ADR（[20270101-04](../adr/20270101-04-four-tier-ascii-id-and-immutability.md)） | 最小 SQLite DDL・`schema_version` 移行戦略・バックアップ保持世代数確定・実装 |
-| 2-4 | 公開 API・契約とバージョニング | 一部完了 | CLI 9操作・`mivio`契約・3点一致・Stage 2枠・非互換 Fail Fast（[04](./04_experiment_and_print.md), [05](./05_runtime_and_compute.md)） | 機械可読スキーマ（JSON Schema等）・バンプ時移行/廃止手順・契約テスト |
+| 2-4 | 公開 API・契約とバージョニング | 一部完了 | CLI 12操作・`mivio`契約・3点一致・Stage 2枠・非互換 Fail Fast（[04](./04_experiment_and_print.md), [05](./05_runtime_and_compute.md)） | 機械可読スキーマ（JSON Schema等）・バンプ時移行/廃止手順・契約テスト |
 | 3-1 | 外部通信タイムアウト・リトライ・冪等性 | 一部完了 | Webhook 2秒/429尊重（`REQ-OPS-005`）・チャンク `sha256` 冪等キー（`REQ-RES-003`） | 本体（Vast.ai `destroy`/請求API・Webhook）のバックオフ・冪等性設計と実装 |
 | 3-2 | SPOF と縮退動作 | 一部完了 | 1台完結方針・温度センサ/2台目iPad/Webhook遮断時の縮退要件（[04](./04_experiment_and_print.md), [05](./05_runtime_and_compute.md)） | 意図的受容 SPOF と緩和策・縮退動作の集約一覧表および障害注入テスト |
 | 3-3 | 脅威モデル・認証認可・暗号化・秘密管理 | 一部完了 | AI バイパス防壁（`REQ-OPS-008`）・`merge_guard.py`・`verify.py` 秘密スキャン・PAT 最小権限 | 軽量脅威対策一覧（Public漏洩/AIバイパス/クラウド鍵）・失効手順・マスク正規表現正本 |

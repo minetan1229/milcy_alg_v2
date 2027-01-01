@@ -19,6 +19,8 @@ GITHUB_EXTRAHEADER_KEY = "http.https://github.com/.extraheader"
 PROTECTED_BRANCHES = frozenset({"master", "main", "develop"})
 _SCP_GITHUB_RE = re.compile(r"^(?:[^@\s]+@)?github\.com:([^/\s]+)/([^/\s]+)$")
 _REPO_SEGMENT_RE = re.compile(r"^[A-Za-z0-9._-]+$")
+_FORBIDDEN_BRANCH_SUBSTRINGS = ("..", "@{", "//")
+_FORBIDDEN_BRANCH_CHARS = frozenset("^~*?[]\\:")
 
 
 class GitOpsError(RuntimeError):
@@ -85,16 +87,82 @@ def _validate_remote_name(remote: str) -> str:
 
 
 def _validate_push_branch(branch: str) -> str:
-    if not branch or any(ch.isspace() for ch in branch):
-        raise GitOpsError("Branch name must not be empty or contain whitespace.")
+    if not branch or any(
+        ch.isspace() or ord(ch) < 0x20 or ch == "\x7f" for ch in branch
+    ):
+        raise GitOpsError(
+            "Branch name must not be empty or contain whitespace or control characters."
+        )
     if branch.startswith(("-", "+")) or ":" in branch:
         raise GitOpsError(
             "Unsafe refspec or option-like branch name is forbidden for push."
         )
+    if branch.startswith("refs/") and not branch.startswith("refs/heads/"):
+        raise GitOpsError(
+            "Only local branch names or refs/heads/<name> are allowed for push."
+        )
     normalized = branch.removeprefix("refs/heads/")
-    if normalized in PROTECTED_BRANCHES:
+    if not normalized or normalized.startswith("/") or normalized.endswith("/"):
+        raise GitOpsError(f"Invalid branch name for push: '{branch}'.")
+    if any(sub in normalized for sub in _FORBIDDEN_BRANCH_SUBSTRINGS) or any(
+        ch in _FORBIDDEN_BRANCH_CHARS for ch in normalized
+    ):
+        raise GitOpsError(f"Forbidden Git ref characters in branch name: '{branch}'.")
+    for segment in normalized.split("/"):
+        if (
+            not segment
+            or segment.startswith(".")
+            or segment.endswith(".")
+            or segment.endswith(".lock")
+        ):
+            raise GitOpsError(f"Invalid branch path segment in '{branch}'.")
+    lowered = normalized.lower()
+    if lowered in PROTECTED_BRANCHES:
         raise GitOpsError(f"Direct push to protected branch '{branch}' is forbidden.")
-    return branch
+    if (
+        lowered == "head"
+        or lowered.startswith("head/")
+        or normalized == "@"
+        or normalized.startswith("@/")
+    ):
+        raise GitOpsError(f"Symbolic ref '{branch}' is forbidden for push.")
+    return normalized
+
+
+def _verify_local_branch_ref(
+    normalized: str,
+    *,
+    runner: GitRunner,
+    timeout: float,
+    token: str = "",
+) -> str:
+    expected_ref = f"refs/heads/{normalized}"
+    env = dict(os.environ)
+    env["GIT_TERMINAL_PROMPT"] = "0"
+    result = runner(
+        [
+            "rev-parse",
+            "--verify",
+            "--symbolic-full-name",
+            "--end-of-options",
+            expected_ref,
+        ],
+        env=env,
+        timeout=timeout,
+    )
+    if result.returncode != 0:
+        masked = _truncate_and_mask(result.stderr, token)
+        raise GitOpsError(
+            f"Local branch '{normalized}' could not be resolved: {masked}"
+        )
+    resolved = result.stdout.strip()
+    if resolved != expected_ref:
+        raise GitOpsError(
+            f"Branch '{normalized}' resolved to unexpected ref '{resolved}'."
+        )
+    if resolved.removeprefix("refs/heads/").lower() in PROTECTED_BRANCHES:
+        raise GitOpsError(f"Direct push to protected branch '{resolved}' is forbidden.")
+    return expected_ref
 
 
 def _validate_refspec(refspec: str) -> str:
@@ -191,10 +259,28 @@ def _require_https_github_remote(
     token: str = "",
 ) -> None:
     remote_url = _get_remote_url(remote, runner=runner, timeout=timeout, token=token)
+    if (
+        not remote_url
+        or any(ch.isspace() or ord(ch) < 0x20 or ch == "\x7f" for ch in remote_url)
+        or "?" in remote_url
+        or "#" in remote_url
+    ):
+        raise GitOpsError(
+            f"Remote '{remote}' must use a clean https://github.com/ URL "
+            "without query, fragment, or control characters."
+        )
     parsed = urllib.parse.urlsplit(remote_url)
+    try:
+        port = parsed.port
+    except ValueError as exc:
+        raise GitOpsError(f"Remote '{remote}' URL has an invalid port.") from exc
     if (
         parsed.scheme.lower() != "https"
         or (parsed.hostname or "").lower() != "github.com"
+        or port not in (None, 443)
+        or parsed.username is not None
+        or parsed.password is not None
+        or "@" in parsed.netloc
     ):
         raise GitOpsError(
             f"Remote '{remote}' must use https://github.com/ for token authentication."
@@ -249,12 +335,16 @@ def push_branch(
         if branch is None
         else branch
     )
-    _validate_push_branch(target)
+    normalized = _validate_push_branch(target)
+    local_ref = _verify_local_branch_ref(
+        normalized, runner=active_runner, timeout=timeout, token=token
+    )
+    refspec = f"{local_ref}:{local_ref}"
 
     args = ["push"]
     if set_upstream:
         args.append("-u")
-    args.extend(["--", remote, target])
+    args.extend(["--", remote, refspec])
 
     env = build_authenticated_git_env(token)
     result = active_runner(args, env=env, timeout=timeout)

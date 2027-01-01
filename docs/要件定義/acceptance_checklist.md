@@ -36,7 +36,7 @@
 - [ ] `REQ-EXP-003`（[04](./04_experiment_and_print.md#req-exp-003)）: 境界 3 の 24h 静置・ロット開封時繊維方向確認・セッション 10 分静置＋気流確認・計測前 15〜30 分機体調湿・温湿度記録（ブロック内ドリフト警告/ハード中断→`imbalanced_block`・ブロック間 LMM 共変量投入）・同一ブロック割付・離手共変量バランス表（SMD 主診断・MWU $p$ 参考）＆`Threats to Validity` 記載・直線折りトリム制限確認
 - [ ] `REQ-EXP-004`（[04](./04_experiment_and_print.md#req-exp-004)）: 無効試行欠番ゼロ・`0.2 s` ブラインド `bad_release`・`REQ-DAT-003` 準拠 `specimen_id` 直接スレート提示（盲検限界の `Threats to Validity` 記載含む）確認
 - [ ] `REQ-EXP-005`（[04](./04_experiment_and_print.md#req-exp-005)）: iPad 2 台＋DC フリッカーレス照明運用（1 台目背面 4K 60fps CFR・チェッカーボード歪み `< 1%`＆簡易 RSS 不確かさ表・AF/AWB/EIS OFF・PTS `±1 ms`・視覚クラップ同期・層化再ラベリング $t_0/t_1$ 個別誤差＆`ICC(A,1)`＆$\le 0.034\text{ s}$・2 台目欠損時画角外ブロック隔離）確認
-- [ ] `REQ-EXP-006`（[04](./04_experiment_and_print.md#req-exp-006)）: 白 A4 紙片 1 クリップ `mivio` 疎通（`schema_version` Fail Fast）・Python 2 次 OLS 4 区分（`+y_img = -Z_D` 写像・`scale_px_per_m > 0`・`ols_low_dof_warning`・`n>=14` 窓＋`0 <= frame_idx - t0_idx <= 12` 切り出し＆切り出し後 $\Delta t_{\text{ols}}$ 再検証）＆全 10 異常注入パターン（必須欠損・形式不正・`schema_version` 不一致・単位規約違反・VFR［`cfr_valid=false`］・PTS 非単調・`!isfinite(T) || T <= 0`・必須数値非有限値・$\theta_0$ 算出元欠損/縮退・加速度異常）100% 隔離合格
+- [ ] `REQ-EXP-006`（[04](./04_experiment_and_print.md#req-exp-006)）: 白 A4 紙片 1 クリップ `mivio` 疎通（`schema_version` Fail Fast）・Python 2 次 OLS 離手前フレーム共通除外（`PTS_sec >= PTS_t0_sec`）＋4 区分（`+y_img = -Z_D` 写像・`scale_px_per_m > 0`・`ols_low_dof_warning`・`n_post>=14` 窓＋`0 <= frame_idx - t0_idx <= 12` 切り出し＆切り出し後 $\Delta t_{\text{ols}}$ 再検証）＆全 10 異常注入パターン（必須欠損・形式不正・`schema_version` 不一致・単位規約違反・VFR［`cfr_valid=false`］・PTS 非単調・`!isfinite(T) || T <= 0`・必須数値非有限値・$\theta_0$ 算出元欠損/縮退・加速度異常）100% 隔離合格
 - [ ] `REQ-PRT-001`（[04](./04_experiment_and_print.md#req-prt-001)）: 探索機・定番 6 機体の A4 100% 実寸 PDF 印刷パック（スケール実測 $\le 0.5\text{ mm}$）検品合格
 - [ ] `REQ-PRT-002`（[04](./04_experiment_and_print.md#req-prt-002)）: 一意手順書・検品寸法表（機首先端からの後方重心距離 $d_{\text{CG}} \ge 0$ 実測欄および FRD $x_{\text{CG}} = -d_{\text{CG}}$ 変換注記含む）同梱確認（ブラウザ 3D ビューアは `could` のため任意）
 - [ ] `REQ-ENV-001`（[05](./05_runtime_and_compute.md#req-env-001)）: Python 3.12＋C++20/CUDA 単一ソース・Eigen 直接依存禁止・CUDA 12.4 以上 13.0 未満（12.x 系）・`tf32_enabled: false`・FMA 縮約禁止・ビルド定義必須フラグ検査＆丸め差回帰テスト（同一環境厳密一致 vs クロスプラットフォーム `rtol`/`atol` 分離）合格
@@ -46,12 +46,12 @@
 - [ ] `REQ-RES-003`（[05](./05_runtime_and_compute.md#req-res-003)）: 1 台完結・単一ライター・チェックポイント 3 点一致検証＆`provisional` クラウド投入拒否テスト合格
 - [ ] `REQ-RES-005`（[05](./05_runtime_and_compute.md#req-res-005)）: 基準軌道誤差（同一ビルド bit-exact/`<= 4 ULP`・FP32/FP64）・シード空間分離・`cvar_10` 許容差・paired/unpaired TOST 検証合格
 - [ ] `REQ-RES-006`（[05](./05_runtime_and_compute.md#req-res-006)）: RTO 計測合格（クラッシュ再開 $\le 5\text{ 分}$・別端末軽量コピー再開 $\le 30\text{ 分}$）
-- [ ] `REQ-DAT-001`（[06](./06_data_operations_security.md#req-dat-001)）: 可搬データルート・4 領域隔離・`..`/UNC/ADS 拒否＆`resolve()` 前全要素 `is_symlink()`/`os.path.isjunction()`＋`resolve().is_relative_to()` 境界検査・二層マニフェスト・相対パス 120 UTF-16 コード単位以内・別 OS 再開合格
+- [ ] `REQ-DAT-001`（[06](./06_data_operations_security.md#req-dat-001)）: 可搬データルート・4 領域隔離・`..`/UNC/ADS 拒否＆正規化前全構成要素のシンボリックリンク／Windows ジャンクション拒否＋許可ルート境界内検査・二層マニフェスト・相対パス 120 UTF-16 コード単位以内・別 OS 再開合格
 - [ ] `REQ-DAT-003`（[06](./06_data_operations_security.md#req-dat-003)）: 4 階層小文字固定 ASCII ID 正規表現（`\Z` / `re.fullmatch`）・無効書式/大小文字混在/末尾改行拒否・衝突 0 件テスト合格
 - [ ] `REQ-DAT-004`（[06](./06_data_operations_security.md#req-dat-004)）: 永久追記専用（`holdout_final` 含む）保護テストおよび退避検証済み動画安全削除テスト合格
 - [ ] `REQ-DAT-005`（[06](./06_data_operations_security.md#req-dat-005)）: PC 外 2 世代バックアップ・RPO 3 階層・iPad 退避（2 TB 級外部 SSD × 2 目安）・週次ハッシュ照合・月次復元テスト記録確認
 - [ ] `REQ-OPS-001`（[06](./06_data_operations_security.md#req-ops-001)）: ユーザー操作 9 種 CLI 結合テスト・ドライラン非汚染・終了コード 3 区分テスト合格
-- [ ] `REQ-OPS-002`（[06](./06_data_operations_security.md#req-ops-002)）: 同時実行制御（標準ライブラリ境界・リンク拒否検査含む）・危険操作 5 種ガード＆`agent:*` 実行拒否・監査ログ 6 項目（`actor` 識別含む）出力・秘密マスクテスト合格
+- [ ] `REQ-OPS-002`（[06](./06_data_operations_security.md#req-ops-002)）: 同時実行制御（多段パス境界・リンク拒否検査含む）・危険操作 5 種ガード＆`agent:*` 実行拒否・監査ログ 6 項目（`actor` 識別含む）出力・秘密マスクテスト合格
 - [ ] `REQ-OPS-003`（[06](./06_data_operations_security.md#req-ops-003)）: 異常 3 レーン・暫定 `L/D > 18`（$Re, AR$ 連動）ハード自動棄却・`max(robust_upper, 1.25×実機最高値)`・`MAD == 0` フォールバック・同一 `crn_epoch_id` 直近 200 評価の定数出力退化（`degenerate_constant_output`：異設計入力前提の全監視成分 AND `ptp` 判定）自動停止・ローカル停止＆クラウド異常親凍結→TTL 超過 `destroy` 合格
 - [ ] `REQ-OPS-004`（[06](./06_data_operations_security.md#req-ops-004)）: RPO 3 階層復旧（`os.replace` 含む）・エラー種別分離（未充填 `len(err_window) < 20` 抑止）・簡易全滅ガード（初期 1,000 評価/10 分・定常連続 100 棄却停止）・再開時リセット＆復元時保持テスト合格
 - [ ] `REQ-SEC-001`（[06](./06_data_operations_security.md#req-sec-001)）: ISO8601 UTC・論理クロック順序保証・クラウド暗号化通信・資格情報分離テスト合格

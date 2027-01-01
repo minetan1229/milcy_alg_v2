@@ -357,3 +357,99 @@ def test_atomic_write_cleans_up_temp_file_on_replace_failure(
 
     assert not target.exists()
     assert list(tmp_path.iterdir()) == []
+
+
+@pytest.mark.parametrize("bad_sep", ["\u2028", "\u2029", "\x85", "\x0b", "\x0c"])
+def test_add_rejects_unicode_line_separators(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], bad_sep: str
+) -> None:
+    target = tmp_path / "KNOWLEDGE.md"
+    assert knowledge.main(["init", "--file", str(target)]) == 0
+    capsys.readouterr()
+
+    rc = knowledge.main(
+        [
+            "add",
+            "--file",
+            str(target),
+            "--incident",
+            f"line1{bad_sep}line2",
+            "--cause",
+            "unicode sep",
+            "--prevention",
+            "reject sep",
+        ]
+    )
+    assert rc == 1
+    assert "single-line" in capsys.readouterr().err
+
+
+def test_atomic_write_cleans_up_temp_file_on_write_error(tmp_path: Path) -> None:
+    target = tmp_path / "KNOWLEDGE.md"
+    with pytest.raises(UnicodeEncodeError):
+        knowledge.atomic_write_utf8_lf(target, "bad surrogate \ud800\n")
+    assert not target.exists()
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_init_refuses_broken_symlink_without_force(tmp_path: Path) -> None:
+    link = tmp_path / "KNOWLEDGE.md"
+    link.symlink_to(tmp_path / "nonexistent_target.md")
+    with pytest.raises(ValueError, match="already exists"):
+        knowledge.init_knowledge(link, force=False)
+
+
+def test_load_tag_empty_rejected_and_multi_tag_or(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    target = tmp_path / "KNOWLEDGE.md"
+    assert knowledge.main(["init", "--file", str(target)]) == 0
+    assert (
+        knowledge.main(
+            [
+                "add",
+                "--file",
+                str(target),
+                "--tags",
+                "alpha",
+                "--incident",
+                "inc alpha",
+                "--cause",
+                "cause a",
+                "--prevention",
+                "prev a",
+            ]
+        )
+        == 0
+    )
+    assert (
+        knowledge.main(
+            [
+                "add",
+                "--file",
+                str(target),
+                "--tags",
+                "beta",
+                "--incident",
+                "inc beta",
+                "--cause",
+                "cause b",
+                "--prevention",
+                "prev b",
+            ]
+        )
+        == 0
+    )
+    capsys.readouterr()
+
+    assert knowledge.main(["load", "--file", str(target), "--tag", ""]) == 1
+    assert "valid tag" in capsys.readouterr().err
+
+    assert (
+        knowledge.main(
+            ["load", "--file", str(target), "--tag", "alpha,beta", "--format", "json"]
+        )
+        == 0
+    )
+    out = capsys.readouterr().out
+    assert "inc alpha" in out and "inc beta" in out

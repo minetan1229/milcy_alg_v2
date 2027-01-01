@@ -174,7 +174,21 @@ def normalize_tags(raw_tags: str | Sequence[str] | None) -> tuple[str, ...]:
 
 def validate_field(field_name: str, value: str) -> str:
     """1 行テキスト項目を検証し、前後空白を除いた文字列を返す。"""
-    if "\n" in value or "\r" in value:
+    if any(
+        ch in value
+        for ch in (
+            "\n",
+            "\r",
+            "\x0b",
+            "\x0c",
+            "\x1c",
+            "\x1d",
+            "\x1e",
+            "\x85",
+            "\u2028",
+            "\u2029",
+        )
+    ):
         raise ValueError(f"Field '{field_name}' must be single-line (no newlines).")
     if "|" in value:
         raise ValueError(f"Field '{field_name}' must not contain '|'.")
@@ -284,7 +298,20 @@ def filter_entries(
     """タグ（OR 一致）・キーワード（部分一致）・末尾件数でエントリを絞り込む。"""
     if limit is not None and limit <= 0:
         raise ValueError("--limit must be a positive integer.")
-    tag_set = set(normalize_tags(tags)) if tags else None
+    tag_set: set[str] | None = None
+    if tags:
+        parsed_tags: set[str] = set()
+        for item in tags:
+            for piece in item.split(","):
+                tag = piece.strip().lower()
+                if not tag:
+                    continue
+                if not _TAG_RE.match(tag):
+                    raise ValueError(f"Invalid tag {tag!r}: use [a-z0-9][a-z0-9_-]*")
+                parsed_tags.add(tag)
+        if not parsed_tags:
+            raise ValueError("--tag must specify at least one valid tag.")
+        tag_set = parsed_tags
     needle = query.strip().casefold() if query else ""
 
     matched: list[KnowledgeEntry] = []
@@ -367,8 +394,10 @@ def atomic_write_utf8_lf(path: Path, content: str) -> None:
             suffix=".tmp",
             delete=False,
         ) as handle:
-            handle.write(content)
             tmp_path = Path(handle.name)
+            handle.write(content)
+            handle.flush()
+            os.fsync(handle.fileno())
         os.replace(tmp_path, path)
     except BaseException:
         if tmp_path is not None:
@@ -378,7 +407,7 @@ def atomic_write_utf8_lf(path: Path, content: str) -> None:
 
 def init_knowledge(path: Path, *, force: bool = False) -> Path:
     """標準テンプレートで KNOWLEDGE.md を初期化する（既存時は --force 必須）。"""
-    if path.exists() and not force:
+    if (path.exists() or path.is_symlink()) and not force:
         raise ValueError(
             f"Knowledge file already exists: {path.name} (pass --force to overwrite)."
         )

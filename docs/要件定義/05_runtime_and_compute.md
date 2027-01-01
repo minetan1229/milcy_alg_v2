@@ -2,6 +2,27 @@
 
 上位目次: [main.md](./main.md) / 追跡: [traceability_matrix.md](./traceability_matrix.md) / 用語・記号正本: [glossary.md](./glossary.md)
 
+
+## 全体構成図（視覚ガイド）
+
+本節の図は全体把握のための非規範視覚ガイドであり、条件・数値の単一正本は各 `REQ-ENV-*` / `REQ-RES-*` 本文とする。
+
+### 図 1: 単一ソース基盤・絶対安全床・クラウドバースト制御（`REQ-ENV-001/002`, `REQ-RES-001`〜`006`）
+
+```mermaid
+flowchart TB
+  SRC["REQ-ENV-001/002: Python 3.12 + C++20/CUDA 単一ソース (tf32=false, fmad=false, Eigen直接依存禁止)"] --> ROLE["REQ-RES-001: 汎用ロール (interactive / dedicated)"]
+  ROLE --> FLOOR["REQ-RES-002: 絶対安全床 4項目 (GPU 85C/75C・OOM床・SSD床・AC抜去チャンク停止)"]
+  FLOOR --> LOCAL["REQ-RES-003: ローカル1台完結・単一ライター・チェックポイント3点一致"]
+  LOCAL --> UNLOCK{"REQ-RES-004: クラウド解禁 Unlock 4/4 達成?"}
+  UNLOCK -- "未達 (provisional/smoke)" --> DENY["クラウド投入拒否 (ローカル継続)"]
+  UNLOCK -- "達成 (境界 3-b calibrated)" --> CLOUD["単一ノード クラウドバースト (外部同期 RPO<=30分)"]
+  CLOUD --> STOP{"ソフト/ハード停止式 OR !isfinite OR TTL超過?"}
+  STOP -- "ソフト停止" --> DRAIN["ドレイン・チェックポイント退避"]
+  STOP -- "ハード停止" --> DESTROY["即時 destroy (課金停止最優先・usd_spent巻き戻り禁止)"]
+  LOCAL & CLOUD -. "REQ-RES-005/006" .-> VER["再現性検証 (bit-exact/TOST) & RTO (再開<=5分 / 別端末<=30分)"]
+```
+
 ### REQ-ENV-001
 
 - **ipa_area**: `environment`

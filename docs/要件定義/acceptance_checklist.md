@@ -17,7 +17,7 @@
 - [ ] `REQ-SCP-004`（[01](./01_scope_and_roadmap.md#req-scp-004)）: 単方向依存・単一評価器・フラグ 0 件・校正定数外部化＆Fail Fast・モック禁止・本番はりぼて 0 件監査合格
 - [ ] `REQ-SCP-005`（[01](./01_scope_and_roadmap.md#req-scp-005)）: 分離予算カウンタ（バッチ・軌道換算・GPU 時間論理和）・`1 <= W_min <= 10_000` および `epoch_length_evals - epoch_warmup_evals >= 2 * W_min` 起動時 Fail Fast・3-a MVP 通過後の同一 `crn_epoch_id` 窓解禁ゲート確認
 - [ ] `REQ-SCP-006`（[01](./01_scope_and_roadmap.md#req-scp-006)）: 旧 `Milcy-algorithm`（v1）からのクリーンルーム非複製確認・引用出典記録完了
-- [ ] `REQ-SCP-007`（[01](./01_scope_and_roadmap.md#req-scp-007)）: Python＋C++20/CUDA 推移的依存 SPDX・Eigen 直接依存 0 件・C++20/CUDA 全翻訳単位への `-DEIGEN_MPL2_ONLY` 無条件常時付与・`MPL-2.0` 例外台帳・ライセンス通知生成合格
+- [ ] `REQ-SCP-007`（[01](./01_scope_and_roadmap.md#req-scp-007)）: Python＋C++20/CUDA 推移的依存 SPDX・Eigen 直接依存 0 件・C++20/CUDA 全翻訳単位への MPL2 限定ビルド防御常時適用・`MPL-2.0` 例外台帳・ライセンス通知生成合格
 - [ ] `REQ-SCP-008`（[01](./01_scope_and_roadmap.md#req-scp-008)）: 論文再現パッケージ二段階公開（境界 3-c 完了時の再現スクリプト通し実行＆自動秘密スキャン 0 件［再現メタデータ保持］、および論文投稿時の公開ライセンス切替＆DOI 付与）合格
 - [ ] `REQ-DOM-001`（[02](./02_aircraft_domain.md#req-dom-001)）: ISO A4・`80 g/m²` 隔離・Y 目・無切断・おもり `0.0 g`・全個体 0.01 g 質量検品ログ合格
 - [ ] `REQ-DOM-002`（[02](./02_aircraft_domain.md#req-dom-002)）: 直線折り・対称・後縁曲面カール禁止・自動トポロジー/自己交差/層貫通/2D→3D 投影バリデータ 100% 合格
@@ -46,14 +46,14 @@
 - [ ] `REQ-RES-003`（[05](./05_runtime_and_compute.md#req-res-003)）: 1 台完結・単一ライター・チェックポイント 3 点一致検証＆`provisional` クラウド投入拒否テスト合格
 - [ ] `REQ-RES-005`（[05](./05_runtime_and_compute.md#req-res-005)）: 基準軌道誤差（同一ビルド bit-exact/`<= 4 ULP`・FP32/FP64）・シード空間分離・`cvar_10` 許容差・paired/unpaired TOST 検証合格
 - [ ] `REQ-RES-006`（[05](./05_runtime_and_compute.md#req-res-006)）: RTO 計測合格（クラッシュ再開 $\le 5\text{ 分}$・別端末軽量コピー再開 $\le 30\text{ 分}$）
-- [ ] `REQ-DAT-001`（[06](./06_data_operations_security.md#req-dat-001)）: 可搬データルート・4 領域隔離・`..`/UNC/ADS 拒否＆`resolve()` 前全要素 `is_symlink()`/`os.path.isjunction()`＋`resolve().is_relative_to()` 境界検査・二層マニフェスト・相対パス 120 UTF-16 コード単位以内・別 OS 再開合格
-- [ ] `REQ-DAT-003`（[06](./06_data_operations_security.md#req-dat-003)）: 4 階層小文字固定 ASCII ID 正規表現（`\Z` / `re.fullmatch`）・無効書式/大小文字混在/末尾改行拒否・衝突 0 件テスト合格
+- [ ] `REQ-DAT-001`（[06](./06_data_operations_security.md#req-dat-001)）: 可搬データルート・4 領域隔離・`..`/UNC/ADS 拒否＆シンボリックリンク／Windows ジャンクション拒否＆許可ルート外脱出拒否境界検査・二層マニフェスト・相対パス 120 UTF-16 コード単位以内・別 OS 再開合格
+- [ ] `REQ-DAT-003`（[06](./06_data_operations_security.md#req-dat-003)）: 4 階層小文字固定 ASCII ID 正規表現（末尾改行非許容の完全一致）・無効書式/大小文字混在/末尾改行拒否・衝突 0 件テスト合格
 - [ ] `REQ-DAT-004`（[06](./06_data_operations_security.md#req-dat-004)）: 永久追記専用（`holdout_final` 含む）保護テストおよび退避検証済み動画安全削除テスト合格
 - [ ] `REQ-DAT-005`（[06](./06_data_operations_security.md#req-dat-005)）: PC 外 2 世代バックアップ・RPO 3 階層・iPad 退避（2 TB 級外部 SSD × 2 目安）・週次ハッシュ照合・月次復元テスト記録確認
 - [ ] `REQ-OPS-001`（[06](./06_data_operations_security.md#req-ops-001)）: ユーザー操作 9 種 CLI 結合テスト・ドライラン非汚染・終了コード 3 区分テスト合格
-- [ ] `REQ-OPS-002`（[06](./06_data_operations_security.md#req-ops-002)）: 同時実行制御（標準ライブラリ境界・リンク拒否検査含む）・危険操作 5 種ガード＆`agent:*` 実行拒否・監査ログ 6 項目（`actor` 識別含む）出力・秘密マスクテスト合格
+- [ ] `REQ-OPS-002`（[06](./06_data_operations_security.md#req-ops-002)）: 同時実行制御（リンク拒否・許可ルート外脱出拒否検査含む）・危険操作 5 種ガード＆`agent:*` 実行拒否・監査ログ 6 項目（`actor` 識別含む）出力・秘密マスクテスト合格
 - [ ] `REQ-OPS-003`（[06](./06_data_operations_security.md#req-ops-003)）: 異常 3 レーン・暫定 `L/D > 18`（$Re, AR$ 連動）ハード自動棄却・`max(robust_upper, 1.25×実機最高値)`・`MAD == 0` フォールバック・同一 `crn_epoch_id` 直近 200 評価の定数出力退化（`degenerate_constant_output`：異設計入力前提の全監視成分 AND `ptp` 判定）自動停止・ローカル停止＆クラウド異常親凍結→TTL 超過 `destroy` 合格
-- [ ] `REQ-OPS-004`（[06](./06_data_operations_security.md#req-ops-004)）: RPO 3 階層復旧（`os.replace` 含む）・エラー種別分離（未充填 `len(err_window) < 20` 抑止）・簡易全滅ガード（初期 1,000 評価/10 分・定常連続 100 棄却停止）・再開時リセット＆復元時保持テスト合格
+- [ ] `REQ-OPS-004`（[06](./06_data_operations_security.md#req-ops-004)）: RPO 3 階層復旧（アトミック置換含む）・エラー種別分離（窓未充填時のエラー率判定抑止）・簡易全滅ガード（初期 1,000 評価/10 分・定常連続 100 棄却停止）・再開時リセット＆復元時保持テスト合格
 - [ ] `REQ-SEC-001`（[06](./06_data_operations_security.md#req-sec-001)）: ISO8601 UTC・論理クロック順序保証・クラウド暗号化通信・資格情報分離テスト合格
 - [ ] `REQ-OPS-006`（[06](./06_data_operations_security.md#req-ops-006)）: `README.md` / `CONTRIBUTING.md`（`#premise`・LF 統一維持） / `.gitignore` / テンプレート / `.agents/projects.md`（作成済・最新維持）整合監査合格
 - [ ] `REQ-OPS-007`（[06](./06_data_operations_security.md#req-ops-007)）: Phase 0 `tools/` 横断検証（決定論的記述規約・許可リスト型テスト配置・Tier 別累積 `collect-only`＆承認付き退役契約含む）・`handoff_*.md`＋登録済み `CAL-*` TBD 許可・3 点ロック＆`RS-1`/`CI-1`/`RS-2`・1 アカウント運用防壁（PAT 権限剥奪＋評価系/ロックパス変更時 `tools/pr_ops.py` 自動マージ拒否＋人間手動マージ）・LF 統一・AI サーキットブレーカー・CI グリーン確認
@@ -65,5 +65,5 @@
 ## Conditional Must / Should（条件発火または任意拡張ゲート；単独 `could` 要件は 0 件）
 
 - [ ] `REQ-RES-004`（`conditional_must` / [05](./05_runtime_and_compute.md#req-res-004)）: 境界 3-b 任意クラウドバースト時に Unlock 4/4（最短 TTL 自動 `destroy` 実動作スモークテスト含む）・一次防波堤（プリペイド/ハード上限/デッドマン TTL）＋二次安全弁（ソフトドレイン／ハード即時 `destroy`）・巻き戻り防止・統一停止式（`!isfinite` 即時停止含む）検証合格（単機完走時は正当スキップ記録）
-- [ ] `REQ-DAT-002`（`should` / [06](./06_data_operations_security.md#req-dat-002)）: SQLite WAL モード＋主要キーインデックスによるオフラインカタログ ID 一致・複合フィルタ照会テスト合格
+- [ ] `REQ-DAT-002`（`should` / [06](./06_data_operations_security.md#req-dat-002)）: 単一ファイル型 ACID オフラインデータストア（実装例：SQLite WAL＋主要キーインデックス）によるカタログ ID 一致・複合フィルタ照会テスト合格
 - [ ] `REQ-OPS-005`（`should`［クラウドバースト時は `conditional_must`］ / [06](./06_data_operations_security.md#req-ops-005)）: 外部 Webhook 通知・非ブロッキング・429 バックオフ・秘密分離・日次サマリテスト合格

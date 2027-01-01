@@ -16,7 +16,7 @@
 | `REQ-SCP-004` | CON | `must` | `both` | `phase_0a` | `-` | `-` | 構造分離 5 原則（境界 1 以降で実コード静的検査有効化） |
 | `REQ-SCP-005` | CON | `must` | `stage_1` | `boundary_3b` | `REQ-SCP-001`, `REQ-DOM-006` | `CAL-002` | 2 系統予算カウンタ・同一エポック停滞不変条件・高度手法解禁 |
 | `REQ-SCP-006` | CON | `must` | `both` | `phase_0a` | `-` | `-` | v1 クリーンルーム移行境界 |
-| `REQ-SCP-007` | CON | `must` | `both` | `phase_0a` | `-` | `-` | SPDX 許可リスト・Eigen 直接依存禁止・全 TU `-DEIGEN_MPL2_ONLY` |
+| `REQ-SCP-007` | CON | `must` | `both` | `phase_0a` | `-` | `-` | SPDX 許可リスト・Eigen 直接依存禁止・全 TU MPL2 限定ビルド防御 |
 | `REQ-SCP-008` | FR | `must` | `stage_1` | `boundary_3c` | `REQ-SCP-007`, `REQ-DAT-003` | `-` | 論文再現パッケージ二段階公開（3-c 再現＋秘密スキャン必須、投稿時ライセンス/DOI） |
 | `REQ-DOM-001` | CON | `must` | `both` | `boundary_1` | `-` | `-` | ISO A4・80 g/m² 隔離・無切断 |
 | `REQ-DOM-002` | FR | `must` | `both` | `boundary_1` | `REQ-DOM-001` | `-` | 直線折り・対称・曲面カール禁止 |
@@ -46,8 +46,8 @@
 | `REQ-RES-004` | NFR | `conditional_must` | `stage_1` | `boundary_3b` | `REQ-RES-003`, `REQ-PHY-005`, `REQ-SEC-001` | `CAL-002` | 境界 3-b 任意クラウドバースト時のみ発火 |
 | `REQ-RES-005` | NFR | `must` | `both` | `boundary_1` | `REQ-RES-003`, `REQ-PHY-001` | `-` | 再現性 4 ルール・TOST 許容基準 |
 | `REQ-RES-006` | NFR | `must` | `both` | `boundary_1` | `REQ-OPS-004`, `REQ-DAT-001` | `-` | RTO（クラッシュ 5 分・軽量コピー 30 分） |
-| `REQ-DAT-001` | NFR | `must` | `both` | `boundary_1` | `-` | `-` | 可搬データルート・4 領域隔離・標準ライブラリ `is_symlink`/`isjunction` 境界検査 |
-| `REQ-DAT-002` | NFR | `should` | `both` | `boundary_1` | `REQ-DAT-001`, `REQ-DAT-003` | `-` | オフライン SQLite WAL カタログ（インデックス照会） |
+| `REQ-DAT-001` | NFR | `must` | `both` | `boundary_1` | `-` | `-` | 可搬データルート・4 領域隔離・リンク拒否・許可ルート境界検査 |
+| `REQ-DAT-002` | NFR | `should` | `both` | `boundary_1` | `REQ-DAT-001`, `REQ-DAT-003` | `-` | オフライン単一ファイル型 ACID カタログ（実装例：SQLite WAL） |
 | `REQ-DAT-003` | NFR | `must` | `both` | `boundary_1` | `REQ-DAT-001` | `-` | 4 階層小文字固定 ASCII ID 正規表現（`\Z` 終端） |
 | `REQ-DAT-004` | NFR | `must` | `both` | `boundary_1` | `REQ-DAT-003` | `-` | 追記専用・安全削除 2 区分（`REQ-OPS-002` は逆辺回避） |
 | `REQ-DAT-005` | NFR | `must` | `both` | `boundary_1` | `REQ-DAT-001`, `REQ-DAT-004` | `-` | PC 外 2 世代・iPad 退避（2 TB 級目安）・復元テスト |

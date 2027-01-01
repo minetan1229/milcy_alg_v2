@@ -2,6 +2,39 @@
 
 上位目次: [main.md](./main.md) / 追跡: [traceability_matrix.md](./traceability_matrix.md) / 用語・記号正本: [glossary.md](./glossary.md)
 
+
+## 全体構成図（視覚ガイド）
+
+本節の図は全体把握のための非規範視覚ガイドであり、条件・数値の単一正本は各 `REQ-SCP-*` 本文とする。
+
+### 図 1: Phase 0〜境界 3-c の進行ゲートと学術検証フロー（`REQ-SCP-001`〜`003`）
+
+```mermaid
+flowchart LR
+  P0A["phase_0a: 必須先行・出口ゲート (OPS-006/007/008)"] --> P0B["phase_0b: 追補ゲート (未割当時は省略可)"]
+  P0B --> B1["境界 1 (provisional): 機能・Gate A/A+/B 貫通"]
+  B1 --> B2["境界 2 (smoke_only): 定番4機 スモーク確認"]
+  B2 --> B3A["境界 3-a: 定番6機 MVP 物理適合ゲート"]
+  B3A --> B3B["境界 3-b: 単一進化的/QD 本探索"]
+  B3B --> B3C["境界 3-c: 独立ホールドアウト + スカイキング対決 (REQ-SCP-002)"]
+  B3C --> PUB["REQ-SCP-008: 二段階再現パッケージ公開"]
+```
+
+### 図 2: 2 系統予算カウンタと高度手法（MCTS/サロゲート）解禁ゲート（`REQ-SCP-005`）
+
+```mermaid
+flowchart TD
+  EV["候補評価実行"] --> C1["通算カウンタ (リセット不可): eval_total / trajectory_equiv / gpu_wall_hours"]
+  EV --> C2["停滞カウンタ (物理・校正更新時リセット): eval_since_cal_reset"]
+  C1 --> LIM{"通算資源上限到達?"}
+  LIM -- "はい" --> STOP["探索終了 (REQ-RES-004 連動)"]
+  LIM -- "いいえ" --> MVP{"境界 3-a MVP 通過済?"}
+  MVP -- "いいえ" --> BASE["初期単一探索族を継続"]
+  MVP -- "はい" --> GATE{"eval >= 100k & CAL-002未達 OR eval >= 25k & 同一CRNエポック停滞?"}
+  GATE -- "はい" --> ADV["高度手法 (MCTS / サロゲート) の導入検討を解禁"]
+  GATE -- "いいえ" --> BASE
+```
+
 ### REQ-SCP-001
 
 - **ipa_area**: `n/a`

@@ -2,7 +2,7 @@
 
 - `document_version`: `1.2.2`
 - `created_at`: `2026-12-21T15:54:00Z`
-- `updated_at`: `2026-12-31T13:30:00Z`
+- `updated_at`: `2027-01-01T12:58:00Z`
 - `status`: `in_review`
 - `scope`: 要件定義のみ（内部クラス設計・データストア実装・数値ソルバ詳細設計・実験手順細則は非規範の引き継ぎ文書へ分離。実行環境制約・機械的検証境界・外部連携契約のみ規範文書に含める）
 - `target_repository`: `https://github.com/minetan1229/milcy_alg_v2`
@@ -15,7 +15,7 @@
 本書は ISO/IEC/IEEE 29148 および IPA 非機能要求グレード 6 分野（`availability`・`performance`・`operations`・`migration`・`security`・`environment`）に基づき、`milcy_alg_v2` の全要件（50 `REQ-*`＋3 `CAL-*`）を **1 要件＝1 テスト単位** の粒度で定義する目次ハブである。
 
 - 各要件は 2W1H（`why`＝理由・背景、`what`＝検証可能な必須仕様、`how_verify`＝検証手段と定量的合格基準）のフラットな見出し＋箇条書き形式で記述する（原則 1 項目 1 行、3 サブ項目以上のみ 2 段目展開、最大ネスト 2 段）。
-- 機能要件・研究制約には `ipa_area: n/a` を付与し、非機能要件のみ IPA 6 分野へ分類する。種別・優先度・対象 Stage・初回必須通過境界（`exit_boundary`）・実装依存 DAG（`depends_on`）・校正凍結依存（`cal_depends_on`）は [traceability_matrix.md](./traceability_matrix.md) に集約する。
+- 機能要件（`FR`）・研究課題（`RES`）・純粋ドメイン制約には `ipa_area: n/a` を付与し、非機能要件（`NFR`）および IPA 6 分野の非機能観点を主責務とする制約（`CON`）にのみ IPA 6 分野を付与する。種別・優先度・対象 Stage・初回必須通過境界（`exit_boundary`）・実装依存 DAG（`depends_on`）・校正凍結依存（`cal_depends_on`）は [traceability_matrix.md](./traceability_matrix.md) に集約する。
 - プロパティ名・設定キー・ログフィールドは `snake_case` を原則とする。ただし **要件 ID（`REQ-*`）・校正項目 ID（`CAL-*`）・標準物理/数式記号（例：$\text{CVaR}_{10}$, $C_{m\alpha}$, $L/D$, $T_{\text{floor}}$）および固有名詞** は表記上の例外とする（JSON/ログ上のキー名は `cvar_10` 等の `snake_case` を使用）。
 - ツール名やハードウェア名に「例：〜」と記した箇所は非義務の推奨参照例（informative）とする。
 - 実測前に机上で確定すると検証基準そのものが歪む 3 項目は Category B（意図的 `TBD`）として [calibration_parameters.md](./calibration_parameters.md) に分離する。
@@ -37,9 +37,10 @@
 
 ## 文書構成インデックス（非規範・引き継ぎ退避文書）
 
-以下 2 ファイルは `normative: false`・`status: deferred_handover` であり、要件定義の凍結ロック対象外とする。後続の基本設計および実験計画フェーズで参照・確定する。
+以下 3 ファイルは `normative: false` であり、要件定義の凍結ロック対象外とする（`handoff_*.md` の 2 件は `status: deferred_handover` の引き継ぎ退避文書、[`todo.md`](./todo.md) は `AGENTS.md` L25 例外配置の進捗トラッカー［TBD 免除対象外］）。
 
 | file | role | contents |
 | --- | --- | --- |
 | [handoff_basic_design.md](./handoff_basic_design.md) | 非規範（基本設計退避） | リファレンス検証環境例、物理・最適化・ソフトウェア・CI・運用詳細の基本設計申し送り事項 |
 | [handoff_experiment_protocol.md](./handoff_experiment_protocol.md) | 非規範（実験計画退避） | 計測開始前事前登録凍結項目（統計検定・初速レンジ・共分散等）および現場運用参考手順 |
+| [todo.md](./todo.md) | 非規範（進捗・検証 ToDo） | `master` 時点の実在成果物・アーキテクチャ検証 18 項目・優先順位付き ToDo（TBD 免除対象外） |

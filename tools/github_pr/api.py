@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import http.client
 import json
 import math
 import re
@@ -20,6 +21,7 @@ DEFAULT_PER_PAGE = 100
 USER_AGENT = "milcy-alg-v2-pr-ops/1.0"
 _NEXT_LINK_RE = re.compile(r'<([^>]+)>\s*;\s*rel="next"')
 _MAX_ERROR_BODY_CHARS = 400
+_MAX_ERROR_READ_BYTES = 65536
 
 
 class GitHubApiError(RuntimeError):
@@ -59,13 +61,68 @@ class UrlOpener(Protocol):
     ) -> Any: ...
 
 
-def _origin(url: str) -> tuple[str, str]:
+def _origin(url: str) -> tuple[str, str, int]:
     parsed = urllib.parse.urlsplit(url)
-    return parsed.scheme.lower(), parsed.netloc.lower()
+    scheme = parsed.scheme.lower()
+    hostname = (parsed.hostname or "").lower()
+    if (
+        not scheme
+        or not hostname
+        or parsed.username is not None
+        or parsed.password is not None
+        or "@" in parsed.netloc
+    ):
+        raise GitHubApiError("Invalid or unsafe URL origin.")
+    try:
+        port = parsed.port
+    except ValueError as exc:
+        raise GitHubApiError("Invalid port in URL.") from exc
+    if port is not None:
+        effective_port = port
+    elif scheme == "https":
+        effective_port = 443
+    elif scheme == "http":
+        effective_port = 80
+    else:
+        raise GitHubApiError("Unsupported URL scheme.")
+    return scheme, hostname, effective_port
+
+
+def _validate_api_base(api_base: str) -> tuple[str, tuple[str, str, int]]:
+    if (
+        not api_base
+        or any(ch.isspace() or ord(ch) < 0x20 or ch == "\x7f" for ch in api_base)
+        or "?" in api_base
+        or "#" in api_base
+    ):
+        raise ValueError(
+            "api_base must be a clean https URL without whitespace, "
+            "control characters, query, or fragment."
+        )
+    parsed = urllib.parse.urlsplit(api_base)
+    try:
+        port = parsed.port
+    except ValueError as exc:
+        raise ValueError("api_base contains an invalid port.") from exc
+    hostname = (parsed.hostname or "").lower()
+    if (
+        parsed.scheme.lower() != "https"
+        or not hostname
+        or parsed.username is not None
+        or parsed.password is not None
+        or "@" in parsed.netloc
+    ):
+        raise ValueError(
+            "api_base must use https with a valid hostname and no userinfo."
+        )
+    if port is not None and not (1 <= port <= 65535):
+        raise ValueError("api_base port must be between 1 and 65535.")
+    cleaned = api_base.rstrip("/")
+    return cleaned, ("https", hostname, port or 443)
 
 
 class _SameOriginRedirectHandler(urllib.request.HTTPRedirectHandler):
-    def __init__(self, allowed_origin: tuple[str, str]) -> None:
+    def __init__(self, allowed_origin: tuple[str, str, int]) -> None:
         self._allowed_origin = allowed_origin
 
     def redirect_request(
@@ -92,23 +149,41 @@ def _extract_next_url(link_header: str | None) -> str | None:
 
 
 def _format_http_error(exc: urllib.error.HTTPError, token: str) -> GitHubApiError:
-    raw_body = ""
+    raw_bytes = b""
     try:
-        raw_body = exc.read().decode("utf-8", errors="replace")
-    except OSError:
-        raw_body = ""
+        raw_bytes = exc.read(_MAX_ERROR_READ_BYTES + 1)
+    except (OSError, http.client.HTTPException):
+        raw_bytes = b""
+    finally:
+        exc.close()
+    oversized = len(raw_bytes) > _MAX_ERROR_READ_BYTES
+    raw_body = (
+        raw_bytes[:_MAX_ERROR_READ_BYTES].decode("utf-8", errors="replace")
+        if raw_bytes
+        else ""
+    )
     detail = ""
     if raw_body:
-        try:
-            parsed = json.loads(raw_body)
-            if isinstance(parsed, dict):
-                msg = str(parsed.get("message", "")).strip()
-                errors = parsed.get("errors")
-                detail = f"{msg} ({errors})" if errors else msg
-            else:
-                detail = raw_body[:_MAX_ERROR_BODY_CHARS]
-        except json.JSONDecodeError:
-            detail = raw_body[:_MAX_ERROR_BODY_CHARS]
+        if oversized:
+            detail = raw_body
+        else:
+            try:
+                parsed = json.loads(raw_body)
+                if isinstance(parsed, dict):
+                    msg = str(parsed.get("message", "")).strip()
+                    errors = parsed.get("errors")
+                    if msg and errors:
+                        detail = f"{msg} ({errors})"
+                    elif errors:
+                        detail = f"({errors})"
+                    else:
+                        detail = msg
+                else:
+                    detail = raw_body
+            except json.JSONDecodeError:
+                detail = raw_body
+    if detail:
+        detail = mask_secrets(detail, token)[:_MAX_ERROR_BODY_CHARS]
 
     headers: dict[str, str] = (
         {k.lower(): v for k, v in exc.headers.items()}
@@ -125,7 +200,8 @@ def _format_http_error(exc: urllib.error.HTTPError, token: str) -> GitHubApiErro
         )
         suffix = f" [rate_limit: {hint}]"
 
-    text = f"GitHub API HTTP {exc.code}: {detail or exc.reason}{suffix}"
+    summary = detail or mask_secrets(str(exc.reason), token)[:_MAX_ERROR_BODY_CHARS]
+    text = f"GitHub API HTTP {exc.code}: {summary}{suffix}"
     return GitHubApiError(
         mask_secrets(text, token), status=exc.code, retry_after=retry_after
     )
@@ -145,11 +221,12 @@ class GitHubClient:
     ) -> None:
         if not math.isfinite(timeout) or timeout <= 0:
             raise ValueError("timeout must be a finite number > 0.")
-        if max_pages < 1:
+        if isinstance(max_pages, bool) or max_pages < 1:
             raise ValueError("max_pages must be >= 1.")
+        cleaned_base, allowed_origin = _validate_api_base(api_base)
         self._token = token
-        self._api_base = api_base.rstrip("/")
-        self._allowed_origin = _origin(self._api_base)
+        self._api_base = cleaned_base
+        self._allowed_origin = allowed_origin
         self._timeout = timeout
         self._max_pages = max_pages
         if opener is not None:
@@ -206,6 +283,23 @@ class GitHubClient:
         except urllib.error.URLError as exc:
             safe = mask_secrets(f"GitHub API network error: {exc.reason}", self._token)
             raise GitHubApiError(safe) from None
+        except http.client.IncompleteRead as exc:
+            safe = mask_secrets(
+                f"GitHub API incomplete response ({len(exc.partial)} bytes read).",
+                self._token,
+            )
+            raise GitHubApiError(safe) from None
+        except (http.client.HTTPException, OSError) as exc:
+            safe = mask_secrets(
+                f"GitHub API transport error ({type(exc).__name__}): {exc}",
+                self._token,
+            )
+            raise GitHubApiError(safe) from None
+        except UnicodeDecodeError as exc:
+            safe = mask_secrets(
+                f"GitHub API invalid UTF-8 response: {exc.reason}", self._token
+            )
+            raise GitHubApiError(safe) from None
         except json.JSONDecodeError as exc:
             safe = mask_secrets(f"GitHub API invalid JSON: {exc.msg}", self._token)
             raise GitHubApiError(safe) from None
@@ -232,7 +326,9 @@ class GitHubClient:
     ) -> list[dict[str, Any]]:
         """Fetch paginated list items with origin, cycle, page, and item guards."""
         limit = self._max_pages if max_pages is None else max_pages
-        if max_items is not None and max_items < 1:
+        if isinstance(limit, bool) or limit < 1:
+            raise ValueError("max_pages must be >= 1.")
+        if max_items is not None and (isinstance(max_items, bool) or max_items < 1):
             raise ValueError("max_items must be >= 1.")
         merged_params: dict[str, str | int] = {"per_page": DEFAULT_PER_PAGE}
         if params:
@@ -258,7 +354,9 @@ class GitHubClient:
             if max_items is not None and len(items) >= max_items:
                 return items[:max_items]
             pages += 1
-            next_url = _extract_next_url(
-                resp_headers.get("Link") or resp_headers.get("link")
+            link_header = next(
+                (v for k, v in resp_headers.items() if k.lower() == "link" and v),
+                None,
             )
+            next_url = _extract_next_url(link_header)
         return items

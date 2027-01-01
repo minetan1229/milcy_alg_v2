@@ -96,7 +96,7 @@ flowchart LR
 
 - **PR 分割方針（コンフリクト回避・保護境界分離）**:
   - **PR-A（`docs/req-audit-medium-fixes`）**: 規範要件定義書 4 件（`H-A3`〜`H-A6`）を 1 コミット = 1 項目で計 4 コミット。保護対象パスを含むため人間手動レビュー・マージ必須。
-  - **PR-B（`docs/alg-improvement-plan-and-adr`）**: [ADR-20270101-06](../adr/20270101-06-solver-prefactorization-cvar-and-ols-mitigation.md)・[docs/adr/README.md](../adr/README.md)・[handoff_experiment_protocol.md](../要件定義/handoff_experiment_protocol.md)・本書（`docs/plans/req_and_alg_improvement_plan.md`）を計 3 コミット。PR-A と編集ファイル重複ゼロ。
+  - **PR-B（`docs/alg-improvement-plan-and-adr`）**: [ADR-20270101-06](../adr/20270101-06-solver-prefactorization-cvar-and-ols-mitigation.md)・[docs/adr/README.md](../adr/README.md)・[handoff_experiment_protocol.md](../要件定義/03_今後の申し送りとTODO/実機実験への申し送り.md)・本書（`docs/plans/req_and_alg_improvement_plan.md`）を計 3 コミット。PR-A と編集ファイル重複ゼロ。
 - **ロールバック条件**:
   - `H-B2`: Gate B の FP32/FP64 パリティ誤差が許容上限を超過した場合、FP64 事前 Cholesky 保持＋前進後退代入のみ FP64 昇格（または対角ピボット LDLT）へ切り戻す。
   - `H-B1`: 2 段階レーシングで定番 6 機体＋LHS サンプル群に順位逆転・偽陰性が生じた場合は固定 $N=128 \times 5$ へ留め、統合 $N=128$ 推定＋$R \ge 8$ の SE 安定化のみを維持する。
@@ -106,8 +106,8 @@ flowchart LR
 
 - `data_zone`: `provisional`（境界 1）→ `smoke_only`（境界 2）→ `calibrated_fit`（境界 3-a/3-b）。設計・探索での `holdout_final` 利用禁止。
 - `stage_scope`: Stage 1 対象（剛体 6DoF＋付加質量方式 (b)・低 Re 薄板空力・片持ち梁剛性；フル 2-Way FSI 除外）。
-- `reproducibility`: `cal_set_hash`・`git_sha`・`rng_seed`・積分器/`dt`/精度条件を全ベンチマーク・比較ログへ記録（正本: [05_runtime_and_compute.md](../要件定義/05_runtime_and_compute.md)）。
-- `ssot_and_tbd`: 記号・座標は [glossary.md](../要件定義/glossary.md) および [02_aircraft_domain.md](../要件定義/02_aircraft_domain.md) に準拠し、`CAL-001`〜`003` は ID 参照のみとする。
+- `reproducibility`: `cal_set_hash`・`git_sha`・`rng_seed`・積分器/`dt`/精度条件を全ベンチマーク・比較ログへ記録（正本: [05_runtime_and_compute.md](../要件定義/01_要件本体/05_計算環境とクラウド制御.md)）。
+- `ssot_and_tbd`: 記号・座標は [glossary.md](../要件定義/02_管理台帳と辞書/用語と記号の辞書.md) および [02_aircraft_domain.md](../要件定義/01_要件本体/02_紙飛行機ルールと評価指標.md) に準拠し、`CAL-001`〜`003` は ID 参照のみとする。
 - `uncertainty_and_gate`: Gate A/A+/B の実測・閾値・誤差定義・合否の 4 点報告を必須とする。
 - `mivio_check`: 生座標・PTS 単調性・CFR ステータスおよび `PTS_sec >= PTS_t0_sec` 前段除外ログを記録する。
 

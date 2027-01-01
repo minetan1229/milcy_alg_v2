@@ -6,8 +6,8 @@
 
 ## Phase 0 移行チェックリスト（53 ID 外の 1 回限りセットアップゲート）
 
-- [ ] 人間承認による現行 `AGENTS.md` の整合確認（作成済み `.agents/projects.md` との参照整合・未記入実行コマンドプレースホルダの確定）
-- [ ] 単一検証エントリポイント（`tools/`）、3 点編集ロック（空疎通）、物理単方向依存検査（違反サンプル FAIL 確認）、はりぼて禁止検査、軽量ネガティブテスト骨格、および `REQ-OPS-008` Phase 0 最小 AI バイパス防壁（`RS-1`/`RS-2`・AI 用 PAT `workflows:write = None`・評価系パス変更時 `tools/pr_ops.py` 自動マージ拒否＋人間手動レビュー/マージ・基本 CI・`holdout_final` 物理分離・`git worktree` 分離）の本流着手前稼働確認
+- [x] 人間承認による現行 `AGENTS.md` の整合確認（作成済み `.agents/projects.md` との参照整合・未記入実行コマンドプレースホルダの確定）
+- [x] 単一検証エントリポイント（`tools/`）、3 点編集ロック（空疎通）、物理単方向依存検査（違反サンプル FAIL 確認）、はりぼて禁止検査、軽量ネガティブテスト骨格、および `REQ-OPS-008` Phase 0 最小 AI バイパス防壁（`RS-1`/`RS-2`・AI 用 PAT `workflows:write = None`・評価系パス変更時 `tools/pr_ops.py` 自動マージ拒否＋人間手動レビュー/マージ・基本 CI・`holdout_final` 物理分離・`git worktree` 分離）の本流着手前稼働確認
 
 ## Must（第 1 論文提出の必須ゲート）
 

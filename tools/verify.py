@@ -118,7 +118,9 @@ _HEADING_RE = re.compile(r"^\s{0,3}#{1,6}\s+(.+?)(?:\s+#+\s*)?$")
 _ANCHOR_STRIP_RE = re.compile(r"[^\w\s-]", re.UNICODE)
 _HTML_ID_RE = re.compile(r"""\b(?:id|name)\s*=\s*["']([^"']+)["']""")
 _INLINE_CODE_RE = re.compile(r"(`+)(?!`)(.+?)(?<!`)\1(?!`)")
-_HANDOFF_ALLOW_RE = re.compile(r"^docs/要件定義/handoff_[^/]+\.md$")
+_HANDOFF_ALLOW_RE = re.compile(
+    r"^docs/要件定義/(?:handoff_[^/]+|03_今後の申し送りと(?:todo|TODO)/[^/]+への申し送り)\.md$"
+)
 _CAL_HEADING_RE = re.compile(r"^###\s+CAL-\d+\b")
 _CAL_WHAT_TBD_RE = re.compile(r"^\s*-\s+\*\*what_tbd\*\*:")
 _DESELECTED_RE = re.compile(r"\b(\d+)\s+deselected\b")
@@ -432,7 +434,10 @@ def _check_placeholders_in_doc(
     norm = unicodedata.normalize("NFC", rel)
     if _HANDOFF_ALLOW_RE.match(norm):
         return []
-    is_cal_doc = norm == "docs/要件定義/calibration_parameters.md"
+    is_cal_doc = norm in (
+        "docs/要件定義/calibration_parameters.md",
+        "docs/要件定義/02_管理台帳と辞書/実測で決める校正値一覧.md",
+    )
     in_cal_section = False
     errors: list[str] = []
     for line_no, stripped in stripped_lines:
@@ -508,7 +513,13 @@ def _is_unlocked_doc_path(rel_posix: str) -> bool:
         return False
     if lowered.startswith("docs/要件定義/"):
         return bool(
-            _HANDOFF_ALLOW_RE.match(lowered) or lowered == "docs/要件定義/todo.md"
+            _HANDOFF_ALLOW_RE.match(lowered)
+            or lowered
+            in (
+                "docs/要件定義/todo.md",
+                "docs/要件定義/03_今後の申し送りとtodo/現在の進捗todo.md",
+                "docs/要件定義/03_今後の申し送りとtodo/readme.md",
+            )
         )
     return True
 

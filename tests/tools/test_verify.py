@@ -146,6 +146,30 @@ def test_is_unlocked_doc_path_blocks_bypass_and_normative_docs() -> None:
     assert verify._is_unlocked_doc_path("docs/plans/roadmap.md") is True
     assert verify._is_unlocked_doc_path("docs/要件定義/handoff_basic_design.md") is True
     assert verify._is_unlocked_doc_path("docs/要件定義/todo.md") is True
+    assert (
+        verify._is_unlocked_doc_path(
+            "docs/要件定義/03_今後の申し送りとTODO/現在の進捗TODO.md"
+        )
+        is True
+    )
+    assert (
+        verify._is_unlocked_doc_path(
+            "docs/要件定義/03_今後の申し送りとTODO/基本設計への申し送り.md"
+        )
+        is True
+    )
+    assert (
+        verify._is_unlocked_doc_path(
+            "docs/要件定義/01_要件本体/01_目的とロードマップ.md"
+        )
+        is False
+    )
+    assert (
+        verify._is_unlocked_doc_path(
+            "docs/要件定義/02_管理台帳と辞書/用語と記号の辞書.md"
+        )
+        is False
+    )
     assert verify._is_unlocked_doc_path("docs/evil.py") is False
     assert verify._is_unlocked_doc_path("docs/holdout_final/note.md") is False
     assert (

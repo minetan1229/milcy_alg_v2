@@ -14,7 +14,7 @@ if TYPE_CHECKING:
 
 _DRIVE_PREFIX_RE = re.compile(r"^[A-Za-z]:")
 _SHA_RE = re.compile(r"^[0-9a-fA-F]{40}$")
-_NORMATIVE_REQ_RE = re.compile(r"^docs/要件定義/0[1-6]_[^/]+\.md$")
+_NORMATIVE_REQ_RE = re.compile(r"^docs/要件定義/(?:01_要件本体/)?0[1-6]_[^/]+\.md$")
 _INVISIBLE_OR_BIDI_RE = re.compile(r"[\u200b-\u200d\ufeff\u202a-\u202e\u2066-\u2069]")
 
 _EXACT_PROTECTED_FILES: Mapping[str, str] = {
@@ -31,6 +31,14 @@ _EXACT_PROTECTED_FILES: Mapping[str, str] = {
     "docs/要件定義/glossary.md": "normative_requirement",
     "docs/要件定義/acceptance_checklist.md": "normative_requirement",
     "docs/要件定義/calibration_parameters.md": "calibration_parameters",
+    "docs/要件定義/01_要件本体/readme.md": "normative_requirement",
+    "docs/要件定義/02_管理台帳と辞書/readme.md": "normative_requirement",
+    "docs/要件定義/02_管理台帳と辞書/要件の依存関係表.md": "normative_requirement",
+    "docs/要件定義/02_管理台帳と辞書/用語と記号の辞書.md": "normative_requirement",
+    "docs/要件定義/02_管理台帳と辞書/完了チェックリスト.md": "normative_requirement",
+    "docs/要件定義/02_管理台帳と辞書/実測で決める校正値一覧.md": (
+        "calibration_parameters"
+    ),
 }
 
 _PROTECTED_BASENAMES: Mapping[str, str] = {

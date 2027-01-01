@@ -2,7 +2,7 @@
 
 - `document_version`: `1.2.2`
 - `created_at`: `2026-12-21T15:54:00Z`
-- `updated_at`: `2026-12-31T13:30:00Z`
+- `updated_at`: `2027-01-01T13:20:00Z`
 - `status`: `in_review`
 - `scope`: 要件定義のみ（内部クラス設計・データストア実装・数値ソルバ詳細設計・実験手順細則は非規範の引き継ぎ文書へ分離。実行環境制約・機械的検証境界・外部連携契約のみ規範文書に含める）
 - `target_repository`: `https://github.com/minetan1229/milcy_alg_v2`
@@ -43,3 +43,38 @@
 | --- | --- | --- |
 | [handoff_basic_design.md](./handoff_basic_design.md) | 非規範（基本設計退避） | リファレンス検証環境例、物理・最適化・ソフトウェア・CI・運用詳細の基本設計申し送り事項 |
 | [handoff_experiment_protocol.md](./handoff_experiment_protocol.md) | 非規範（実験計画退避） | 計測開始前事前登録凍結項目（統計検定・初速レンジ・共分散等）および現場運用参考手順 |
+
+## 全体構成図（視覚ガイド）
+
+本節の図は全体把握のための非規範視覚ガイドであり、数値・条件・契約の単一正本は各規範文書および `REQ-*` / `CAL-*` 本文とする。
+
+### 図 1: 要件定義書の全体マップ（6 分割文書 × 横断台帳 × 非規範申し送り）
+
+```mermaid
+flowchart TB
+  HUB["main.md (目次ハブ・表記規約)"] --> D1["01_scope_and_roadmap.md (REQ-SCP-001..008)"]
+  HUB --> D2["02_aircraft_domain.md (REQ-DOM-001..007)"]
+  HUB --> D3["03_physics_and_gates.md (REQ-PHY-001..005)"]
+  HUB --> D4["04_experiment_and_print.md (REQ-EXP-001..006 / PRT-001..002)"]
+  HUB --> D5["05_runtime_and_compute.md (REQ-ENV-001..002 / RES-001..006)"]
+  HUB --> D6["06_data_operations_security.md (REQ-DAT-001..005 / OPS-001..008 / SEC-001)"]
+
+  D1 & D2 & D3 & D4 & D5 & D6 -. "記号・座標正本" .-> GL["glossary.md"]
+  D1 & D2 & D3 & D4 & D5 & D6 -. "依存DAG・境界追跡" .-> TR["traceability_matrix.md"]
+  D1 & D2 & D3 & D4 & D5 & D6 -. "受入チェック" .-> AC["acceptance_checklist.md"]
+  D3 & D4 -. "Category B 校正3項目" .-> CAL["calibration_parameters.md (CAL-001..003)"]
+
+  D1 & D2 & D3 & D5 & D6 -. "基本設計詳細の退避" .-> HB["handoff_basic_design.md (非規範)"]
+  D4 -. "計測細則・事前登録退避" .-> HE["handoff_experiment_protocol.md (非規範)"]
+```
+
+### 図 2: プロジェクト全体ライフサイクルとデータ隔離ゾーン
+
+```mermaid
+flowchart LR
+  P0["Phase 0 (phase_0a / 0b): 最小AI防壁・CI基盤"] --> B1["境界 1 (provisional): 実機0投・垂直スライス検収"]
+  B1 --> B2["境界 2 (smoke_only): 定番4機 12-24投 構造異常確認"]
+  B2 --> B3A["境界 3-a (calibrated_fit): 定番6機 本計測・CAL-001..003凍結・MVP"]
+  B3A --> B3B["境界 3-b (calibrated_fit): 本探索・Unlock 4/4でクラウド解禁"]
+  B3B --> B3C["境界 3-c (holdout_final): 独立検証・スカイキング最終対決"]
+```

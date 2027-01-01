@@ -2,7 +2,7 @@
 
 - `document_version`: `1.2.2`
 - `created_at`: `2026-12-21T15:54:00Z`
-- `updated_at`: `2026-12-30T16:45:00Z`
+- `updated_at`: `2026-12-31T13:30:00Z`
 - `status`: `in_review`
 - `scope`: 要件定義のみ（内部クラス設計・データストア実装・数値ソルバ詳細設計・実験手順細則は非規範の引き継ぎ文書へ分離。実行環境制約・機械的検証境界・外部連携契約のみ規範文書に含める）
 - `target_repository`: `https://github.com/minetan1229/milcy_alg_v2`
@@ -15,7 +15,7 @@
 本書は ISO/IEC/IEEE 29148 および IPA 非機能要求グレード 6 分野（`availability`・`performance`・`operations`・`migration`・`security`・`environment`）に基づき、`milcy_alg_v2` の全要件（50 `REQ-*`＋3 `CAL-*`）を **1 要件＝1 テスト単位** の粒度で定義する目次ハブである。
 
 - 各要件は 2W1H（`why`＝理由・背景、`what`＝検証可能な必須仕様、`how_verify`＝検証手段と定量的合格基準）のフラットな見出し＋箇条書き形式で記述する（原則 1 項目 1 行、3 サブ項目以上のみ 2 段目展開、最大ネスト 2 段）。
-- 機能要件・研究制約には `ipa_area: n/a` を付与し、非機能要件のみ IPA 6 分野へ分類する。種別・優先度・対象 Stage・依存関係（DAG）は [traceability_matrix.md](./traceability_matrix.md) に集約する。
+- 機能要件・研究制約には `ipa_area: n/a` を付与し、非機能要件のみ IPA 6 分野へ分類する。種別・優先度・対象 Stage・初回必須通過境界（`exit_boundary`）・実装依存 DAG（`depends_on`）・校正凍結依存（`cal_depends_on`）は [traceability_matrix.md](./traceability_matrix.md) に集約する。
 - プロパティ名・設定キー・ログフィールドは `snake_case` を原則とする。ただし **要件 ID（`REQ-*`）・校正項目 ID（`CAL-*`）・標準物理/数式記号（例：$\text{CVaR}_{10}$, $C_{m\alpha}$, $L/D$, $T_{\text{floor}}$）および固有名詞** は表記上の例外とする（JSON/ログ上のキー名は `cvar_10` 等の `snake_case` を使用）。
 - ツール名やハードウェア名に「例：〜」と記した箇所は非義務の推奨参照例（informative）とする。
 - 実測前に机上で確定すると検証基準そのものが歪む 3 項目は Category B（意図的 `TBD`）として [calibration_parameters.md](./calibration_parameters.md) に分離する。
@@ -24,13 +24,13 @@
 
 | file | role | contents |
 | --- | --- | --- |
-| [01_scope_and_roadmap.md](./01_scope_and_roadmap.md) | 要件（スコープ） | `REQ-SCP-001`〜`008`（8 件）：学術貢献・Phase 0＋3 層境界・構造分離・予算カウンタ・クリーンルーム移行・ライセンス・公開パッケージ |
+| [01_scope_and_roadmap.md](./01_scope_and_roadmap.md) | 要件（スコープ） | `REQ-SCP-001`〜`008`（8 件）：学術貢献・Phase 0＋3 層境界・構造分離・予算カウンタ・クリーンルーム移行・ライセンス・二段階公開パッケージ（`must`） |
 | [02_aircraft_domain.md](./02_aircraft_domain.md) | 要件（機体ドメイン） | `REQ-DOM-001`〜`007`（7 件）：A4 80 g/m² 固定・直線折りトポロジー・製作性上限・スプリングバック分離・単一座標規約・主目的 $\text{CVaR}_{10}$・CG/AC 方針 |
 | [03_physics_and_gates.md](./03_physics_and_gates.md) | 要件（物理・ゲート） | `REQ-PHY-001`〜`005`（5 件）：Gate A/A+/B・Stage 1 IN/OUT 境界・Stage 2 拡張契約・感度分析/アブレーション・2 段階フリーズ |
-| [04_experiment_and_print.md](./04_experiment_and_print.md) | 要件（実機・印刷） | `REQ-EXP-001`〜`006`, `REQ-PRT-001`〜`002`（8 件）：定番 6 機体・反復試行/引退・環境統制・無効試行/スレート・iPad 撮影・`mivio`＋2 次 OLS・A4 印刷パック |
+| [04_experiment_and_print.md](./04_experiment_and_print.md) | 要件（実機・印刷） | `REQ-EXP-001`〜`006`, `REQ-PRT-001`〜`002`（8 件）：定番 6 機体・反復試行/引退・環境統制・無効試行/最小スレート・iPad 撮影・`mivio`＋2 次 OLS・A4 印刷パック |
 | [05_runtime_and_compute.md](./05_runtime_and_compute.md) | 要件（環境・計算） | `REQ-ENV-001`〜`002`, `REQ-RES-001`〜`006`（8 件）：Python 3.12＋C++20/CUDA 単一ソース・汎用ロール・絶対安全床・チェックポイント引き継ぎ・クラウドバースト・再現性・RTO |
-| [06_data_operations_security.md](./06_data_operations_security.md) | 要件（データ・運用・安全） | `REQ-DAT-001`〜`005`, `REQ-OPS-001`〜`008`, `REQ-SEC-001`（14 件）：可搬データルート・カタログ・ID 規約・追記専用・バックアップ・CLI・監査・異常隔離・RPO・通知・セキュリティ・リポジトリ基盤・Phase 0 CI・多層封じ込めハーネス |
-| [traceability_matrix.md](./traceability_matrix.md) | 横断管理（追跡） | 全 50 `REQ-*`＋3 `CAL-*` の種別・単一 enum `priority`・`stage`・非循環ハード依存（DAG）・`notes` |
+| [06_data_operations_security.md](./06_data_operations_security.md) | 要件（データ・運用・安全） | `REQ-DAT-001`〜`005`, `REQ-OPS-001`〜`008`, `REQ-SEC-001`（14 件）：可搬データルート・カタログ・ID 規約・追記専用・バックアップ・CLI・監査・異常隔離・RPO・通知・セキュリティ・リポジトリ基盤・Phase 0 CI・最小 AI バイパス防壁（Stage 2 完全封じ込め拡張） |
+| [traceability_matrix.md](./traceability_matrix.md) | 横断管理（追跡） | 全 50 `REQ-*`＋3 `CAL-*` の種別・単一 enum `priority`・`stage`・初回必須通過境界 `exit_boundary`・非循環実装依存 `depends_on`（境界単調性）・校正凍結依存 `cal_depends_on`・`notes` |
 | [calibration_parameters.md](./calibration_parameters.md) | 横断管理（校正） | Category B 意図的 `TBD` 3 項目（`CAL-001`〜`003`）と凍結契約 |
 | [glossary.md](./glossary.md) | 横断管理（用語・記号） | 用語定義・物理記号単一正本・`data_zone`×`phase_tag`×`scenario_mode` 対応表・RPO 3 階層 |
 | [acceptance_checklist.md](./acceptance_checklist.md) | 横断管理（受入） | Phase 0＋Stage 1 ゲート別 ID 参照チェックリスト（全 50 `REQ-*`＋3 `CAL-*` 100% 網羅） |

@@ -6,6 +6,8 @@ import re
 from collections.abc import Mapping, Sequence
 from typing import Any, Protocol
 
+from .merge_guard import verify_merge_allowed
+
 _REPO_RE = re.compile(r"^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$")
 _SHA_RE = re.compile(r"^[0-9a-fA-F]{40}$")
 _MERGE_METHODS = frozenset({"merge", "squash", "rebase"})
@@ -252,6 +254,7 @@ def merge_pr(
     valid_sha = _validate_sha(sha)
     if method not in _MERGE_METHODS:
         raise ValueError(f"Unsupported merge method: {method!r}")
+    verify_merge_allowed(client, valid_repo, num, valid_sha)
     payload: dict[str, Any] = {"sha": valid_sha, "merge_method": method}
     if commit_title is not None:
         payload["commit_title"] = commit_title

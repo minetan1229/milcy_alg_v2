@@ -74,7 +74,7 @@ flowchart TB
 flowchart LR
   P0["Phase 0 (phase_0a / 0b): 最小AI防壁・CI基盤"] --> B1["境界 1 (provisional): 実機0投・垂直スライス検収"]
   B1 --> B2["境界 2 (smoke_only): 定番4機 12-24投 構造異常確認"]
-  B2 --> B3A["境界 3-a (calibrated_fit): 定番6機 本計測・CAL-001..003凍結・MVP"]
+  B2 --> B3A["境界 3-a (calibrated_fit): 定番6機 本計測・CAL-001/003凍結・MVP (CAL-002は3-b前確定)"]
   B3A --> B3B["境界 3-b (calibrated_fit): 本探索・Unlock 4/4でクラウド解禁"]
   B3B --> B3C["境界 3-c (holdout_final): 独立検証・スカイキング最終対決"]
 ```

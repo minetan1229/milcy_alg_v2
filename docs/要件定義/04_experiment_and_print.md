@@ -2,7 +2,6 @@
 
 上位目次: [main.md](./main.md) / 追跡: [traceability_matrix.md](./traceability_matrix.md) / 用語・記号正本: [glossary.md](./glossary.md)
 
-
 ## 全体構成図（視覚ガイド）
 
 本節の図は全体把握のための非規範視覚ガイドであり、条件・数値の単一正本は各 `REQ-EXP-*` / `REQ-PRT-*` 本文とする。
@@ -23,13 +22,15 @@ flowchart LR
 ```mermaid
 flowchart TD
   SET["REQ-EXP-001/003: 定番6機体・24h静置・同一ブロック割付・最小スレート(REQ-EXP-004)"] --> TRIM["別枠トリム (最大3投)"]
-  TRIM --> MEAS["本計測 (最大8投/機・0.2sブラインド bad_release 記録)"]
+  TRIM --> MEAS["本計測 (最大8投/機・0.2sブラインド bad_release は感度解析用ラベル記録)"]
   MEAS --> DRIFT{"後縁高さドリフト超過 or 構造損傷?"}
   DRIFT -- "はい" --> RET["早期引退 (既存有効データは保持・削除禁止)"]
   RET --> SPARE{"予備機投入 <= +50% 上限?"}
   SPARE -- "上限内" --> NEXT["予備機投入して継続"]
   SPARE -- "上限超過" --> UNREL["structural_unreliable フラグ付与 (優位性主張から除外)"]
   DRIFT -- "いいえ" --> ANA["REQ-EXP-002: 3系統解析 (主解析ITT + PP/bounds感度解析)"]
+  RET -. "既存有効データ含む" .-> ANA
+  UNREL -. "bounds感度解析で評価" .-> ANA
 ```
 
 ### REQ-EXP-001

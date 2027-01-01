@@ -2,7 +2,6 @@
 
 上位目次: [main.md](./main.md) / 追跡: [traceability_matrix.md](./traceability_matrix.md) / 用語・記号正本: [glossary.md](./glossary.md)
 
-
 ## 全体構成図（視覚ガイド）
 
 本節の図は全体把握のための非規範視覚ガイドであり、条件・数値の単一正本は各 `REQ-DAT-*` / `REQ-OPS-*` / `REQ-SEC-*` 本文とする。
@@ -27,7 +26,7 @@ flowchart TD
   CLI["REQ-OPS-001/002: CLI 9操作 + 危険操作5種ガード (agent:*拒否) + 監査ログ6項目"] --> LANE{"REQ-OPS-003: 評価済み機体 3レーン判定"}
   LANE -- "正常" --> OK["探索アーカイブへ登録"]
   LANE -- "NaN/Inf・Gate B違反・L/D>18" --> REJ["自動棄却レーン (親昇格不可)"]
-  LANE -- "ロバスト上限 or 1.25x実機最高値超過" --> REV["要確認レーン (pending非削除・100件/500MBで停止/凍結->TTL destroy)"]
+  LANE -- "max(ロバスト上限, 1.25x実機最高値) 超過 (実機0件時はロバスト上限単独)" --> REV["要確認レーン (pending非削除・100件/500MBで停止/凍結->TTL destroy)"]
 
   REPO["REQ-OPS-006/007/008: Phase 0 最小AIバイパス防壁"] --> G1["RS-1/RS-2 + PAT workflows:write=None + holdout_final物理分離"]
   REPO --> G2["保護パス変更時 tools/pr_ops.py 自動マージ拒否 -> 人間手動レビュー/マージ必須"]

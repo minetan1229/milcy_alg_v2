@@ -2,7 +2,6 @@
 
 上位目次: [main.md](./main.md) / 追跡: [traceability_matrix.md](./traceability_matrix.md) / 用語・記号正本: [glossary.md](./glossary.md)
 
-
 ## 全体構成図（視覚ガイド）
 
 本節の図は全体把握のための非規範視覚ガイドであり、条件・数値の単一正本は各 `REQ-SCP-*` 本文とする。
@@ -24,13 +23,13 @@ flowchart LR
 
 ```mermaid
 flowchart TD
-  EV["候補評価実行"] --> C1["通算カウンタ (リセット不可): eval_total / trajectory_equiv / gpu_wall_hours"]
+  EV["候補評価実行"] --> C1["通算カウンタ (リセット不可): eval_total_global / trajectory_equiv_count / gpu_wall_hours"]
   EV --> C2["停滞カウンタ (物理・校正更新時リセット): eval_since_cal_reset"]
   C1 --> LIM{"通算資源上限到達?"}
   LIM -- "はい" --> STOP["探索終了 (REQ-RES-004 連動)"]
   LIM -- "いいえ" --> MVP{"境界 3-a MVP 通過済?"}
   MVP -- "いいえ" --> BASE["初期単一探索族を継続"]
-  MVP -- "はい" --> GATE{"eval >= 100k & CAL-002未達 OR eval >= 25k & 同一CRNエポック停滞?"}
+  MVP -- "はい" --> GATE{"eval_since_cal_reset >= 100k & CAL-002未達 OR >= 25k & 同一CRNエポック停滞?"}
   GATE -- "はい" --> ADV["高度手法 (MCTS / サロゲート) の導入検討を解禁"]
   GATE -- "いいえ" --> BASE
 ```

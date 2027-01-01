@@ -2,7 +2,6 @@
 
 上位目次: [main.md](./main.md) / 追跡: [traceability_matrix.md](./traceability_matrix.md) / 用語・記号正本: [glossary.md](./glossary.md)
 
-
 ## 全体構成図（視覚ガイド）
 
 本節の図は全体把握のための非規範視覚ガイドであり、条件・数値の単一正本は各 `REQ-ENV-*` / `REQ-RES-*` 本文とする。
@@ -11,7 +10,7 @@
 
 ```mermaid
 flowchart TB
-  SRC["REQ-ENV-001/002: Python 3.12 + C++20/CUDA 単一ソース (tf32=false, fmad=false, Eigen直接依存禁止)"] --> ROLE["REQ-RES-001: 汎用ロール (interactive / dedicated)"]
+  SRC["REQ-ENV-001/002: Python 3.12 + C++20/CUDA 単一ソース (tf32_enabled: false, fmad=false, Eigen直接依存禁止)"] --> ROLE["REQ-RES-001: 汎用ロール (interactive / dedicated)"]
   ROLE --> FLOOR["REQ-RES-002: 絶対安全床 4項目 (GPU 85C/75C・OOM床・SSD床・AC抜去チャンク停止)"]
   FLOOR --> LOCAL["REQ-RES-003: ローカル1台完結・単一ライター・チェックポイント3点一致"]
   LOCAL --> UNLOCK{"REQ-RES-004: クラウド解禁 Unlock 4/4 達成?"}

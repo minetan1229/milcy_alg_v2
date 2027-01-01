@@ -2,7 +2,6 @@
 
 上位目次: [main.md](./main.md) / 追跡: [traceability_matrix.md](./traceability_matrix.md) / 用語・記号正本: [glossary.md](./glossary.md)
 
-
 ## 全体構成図（視覚ガイド）
 
 本節の図は全体把握のための非規範視覚ガイドであり、条件・数値の単一正本は各 `REQ-DOM-*` 本文とする。

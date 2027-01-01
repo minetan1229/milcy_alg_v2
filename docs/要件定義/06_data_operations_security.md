@@ -2,6 +2,37 @@
 
 上位目次: [main.md](./main.md) / 追跡: [traceability_matrix.md](./traceability_matrix.md) / 用語・記号正本: [glossary.md](./glossary.md)
 
+
+## 全体構成図（視覚ガイド）
+
+本節の図は全体把握のための非規範視覚ガイドであり、条件・数値の単一正本は各 `REQ-DAT-*` / `REQ-OPS-*` / `REQ-SEC-*` 本文とする。
+
+### 図 1: 4 階層不変 ID・4 隔離領域・追記専用＆バックアップ構造（`REQ-DAT-001`〜`005`, `REQ-SEC-001`）
+
+```mermaid
+flowchart LR
+  ID1["design_id (d0001)"] --> ID2["print_batch_id (d0001_b01)"]
+  ID2 --> ID3["specimen_id (d0001_b01_s01)"]
+  ID3 --> ID4["flight_trial_id (..._t01 / _m01)"]
+  ID4 --> CAT["REQ-DAT-002: SQLite WAL オフラインカタログ"]
+  CAT --> ZONES["REQ-DAT-001: 可搬データルート 4隔離領域 (provisional / smoke_only / calibrated_fit / holdout_final)"]
+  ZONES --> APP["REQ-DAT-004: 永久追記専用 (生ログ・監査ログ・holdout_final) vs 安全削除 (退避検証済動画等)"]
+  APP --> BAK["REQ-DAT-005/SEC-001: PC外2世代バックアップ (RPO 3階層) + 暗号化・秘密マスク・ISO8601 UTC"]
+```
+
+### 図 2: 異常機体 3 レーン隔離と Phase 0 最小 AI バイパス防壁（`REQ-OPS-001`〜`008`）
+
+```mermaid
+flowchart TD
+  CLI["REQ-OPS-001/002: CLI 9操作 + 危険操作5種ガード (agent:*拒否) + 監査ログ6項目"] --> LANE{"REQ-OPS-003: 評価済み機体 3レーン判定"}
+  LANE -- "正常" --> OK["探索アーカイブへ登録"]
+  LANE -- "NaN/Inf・Gate B違反・L/D>18" --> REJ["自動棄却レーン (親昇格不可)"]
+  LANE -- "ロバスト上限 or 1.25x実機最高値超過" --> REV["要確認レーン (pending非削除・100件/500MBで停止/凍結->TTL destroy)"]
+
+  REPO["REQ-OPS-006/007/008: Phase 0 最小AIバイパス防壁"] --> G1["RS-1/RS-2 + PAT workflows:write=None + holdout_final物理分離"]
+  REPO --> G2["保護パス変更時 tools/pr_ops.py 自動マージ拒否 -> 人間手動レビュー/マージ必須"]
+```
+
 ### REQ-DAT-001
 
 - **ipa_area**: `migration`

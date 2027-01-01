@@ -1,0 +1,47 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+language: "ja-JP"
+early_access: false
+
+reviews:
+  profile: "chill"
+  high_level_summary: true
+  auto_review:
+    enabled: true
+    auto_incremental_review: true
+    drafts: false
+    base_branches:
+      - "^master$"
+  path_filters:
+    - "!uv.lock"
+    - "!requirements.lock"
+    - "!**/*.stl"
+    - "!**/*.pdf"
+  path_instructions:
+    - path: "**/*.py"
+      instructions: |
+        - AGENTS.md、CONTRIBUTING.md、docs/要件定義/ の仕様を尊重すること。
+        - REQ-SCP-004（コアから周辺ツールへの逆依存禁止、互換/実験フラグ常設禁止、校正定数直書き禁止、Fail Fast・サイレントフォールバック禁止、本番コードはりぼて禁止）と REQ-SCP-006（旧 Milcy-algorithm からのソース複製禁止）への違反を最優先（P0/P1）で指摘すること。
+        - 座標系は機体固定 FRD（+x 機首・+y 右翼・+z 腹側下向き）およびワールド NED（+X_N 進行・+Y_E 右手・+Z_D 鉛直下向き）を正本とし、単位系不整合・isfinite/非負ガード漏れ・ゼロ割ガード（T_floor = 0.05 s）漏れ・数値発散を重点確認すること。
+        - 絶対パス保存・.env や秘密情報混入・データ隔離領域（provisional / smoke_only / calibrated_fit / holdout_final）の混入・symlink/junction 非追従検査漏れを指摘すること。
+        - 過度なスタイル指摘は控え、ruff（pyproject.toml）で機械検知できる軽微な整形指摘より実質的なバグ・仕様逸脱を優先すること。
+    - path: "**/*.{c,cc,cpp,cu,cuh,h,hpp}"
+      instructions: |
+        - REQ-PHY-001（FRD/NED 座標系、クォータニオン正規化、方式 (b) 付加質量二重計上禁止、Gate A/A+/B の不変条件・FP64/FP32 パリティ）と数値安定性を最優先で確認すること。
+        - REQ-SCP-004（純粋計算コアからの周辺依存・I/O・サイレントフォールバック・はりぼて禁止）および REQ-SCP-007（Eigen 直接依存禁止、推移的 Eigen 混入時のみ -DEIGEN_MPL2_ONLY 付与、LGPL/GPL 依存禁止）への違反を指摘すること。
+    - path: ".github/workflows/**"
+      instructions: |
+        - 権限最小化（permissions 明示）、アクションのバージョン固定、シークレット漏洩防止、および不要な paths フィルタによる必須ステータスチェックのスキップ（verify-ci 等）が起きないことを確認すること。
+    - path: "docs/**/*.md"
+      instructions: |
+        - REQ ID・CAL ID・用語/記号正本（docs/要件定義/glossary.md）との整合性、相対リンク切れ、および仕様間の矛盾を優先して指摘すること。
+
+knowledge_base:
+  code_guidelines:
+    enabled: true
+    filePatterns:
+      - "**/AGENTS.md"
+      - "CONTRIBUTING.md"
+      - ".agents/rules.md"
+
+chat:
+  auto_reply: true

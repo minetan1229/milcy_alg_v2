@@ -1,5 +1,10 @@
+"""tools.github_pr.api の GitHub REST API クライアント向け単体テスト。
+ページネーション・リダイレクト制御・HTTP エラー整形と秘密マスクの境界値を検証する。
+"""
+
 from __future__ import annotations
 
+import http.client
 import io
 import json
 import urllib.error
@@ -127,11 +132,15 @@ def test_http_error_masks_token_and_reports_rate_limit() -> None:
 
 
 def test_same_origin_redirect_handler_blocks_cross_origin() -> None:
-    handler = _SameOriginRedirectHandler(("https", "api.github.com"))
+    handler = _SameOriginRedirectHandler(("https", "api.github.com", 443))
     req = urllib.request.Request("https://api.github.com/repos/o/r")
     with pytest.raises(GitHubApiError, match="cross-origin"):
         handler.redirect_request(
             req, None, 302, "Found", {}, "https://evil.example.com/steal"
+        )
+    with pytest.raises(GitHubApiError, match="Invalid port"):
+        handler.redirect_request(
+            req, None, 302, "Found", {}, "https://api.github.com:abc/path"
         )
 
 
@@ -324,3 +333,55 @@ def test_get_paginated_rejects_bool_max_items() -> None:
     for bad_max_items in (True, False):
         with pytest.raises(ValueError, match="max_items"):
             client.get_paginated("/p", max_items=bad_max_items)
+
+
+@pytest.mark.parametrize(
+    "bad_base",
+    [
+        "",
+        "http://api.github.com",
+        "https://",
+        "https://user:pass@api.github.com",
+        "https://@api.github.com",
+        "https://api.github.com?foo=1",
+        "https://api.github.com?",
+        "https://api.github.com#frag",
+        "https://api.github.com#",
+        "https://api.github.com:abc",
+        "https://api.github.com:99999",
+        "https://api.github.com/foo bar",
+        "https://api.github.com/\x00",
+    ],
+)
+def test_client_rejects_invalid_api_base(bad_base: str) -> None:
+    with pytest.raises(ValueError):
+        GitHubClient("tok", api_base=bad_base, opener=FakeOpener([]))
+
+
+def test_client_normalizes_default_https_port_for_origin_checks() -> None:
+    p1 = FakeResponse(
+        json.dumps([{"id": 1}]).encode(),
+        headers={"Link": '<https://api.github.com:443/p?page=2>; rel="next"'},
+    )
+    p2 = FakeResponse(json.dumps([{"id": 2}]).encode())
+    client = GitHubClient("tok", opener=FakeOpener([p1, p2]))
+    assert client.get_paginated("/p") == [{"id": 1}, {"id": 2}]
+
+
+def test_request_raw_catches_incomplete_read_http_exception_and_unicode_error() -> None:
+    token = "pat_transport_secret_42"
+    inc = http.client.IncompleteRead(f"partial-{token}".encode(), expected=100)
+    with pytest.raises(GitHubApiError) as exc_inc:
+        GitHubClient(token, opener=FakeOpener([inc])).request_json("GET", "/p")
+    assert "incomplete response" in str(exc_inc.value)
+    assert token not in str(exc_inc.value)
+    assert "partial-" not in str(exc_inc.value)
+
+    http_exc = http.client.RemoteDisconnected(f"closed for {token}")
+    with pytest.raises(GitHubApiError) as exc_http:
+        GitHubClient(token, opener=FakeOpener([http_exc])).request_json("GET", "/p")
+    assert token not in str(exc_http.value)
+
+    bad_utf8 = FakeResponse(b"\xff\xfe\xfd")
+    with pytest.raises(GitHubApiError, match="UTF-8"):
+        GitHubClient(token, opener=FakeOpener([bad_utf8])).request_json("GET", "/p")

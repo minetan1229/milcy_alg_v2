@@ -122,8 +122,8 @@
   - **(3) `.gitignore`**: `.env`・仮想環境・キャッシュ・ビルド生成物・可搬データルート・大容量動画除外。
   - **(4) テンプレート群**: `.github/PULL_REQUEST_TEMPLATE.md`（Python 3.12＋C++20/CUDA・単一検証コマンド準拠）および `.github/ISSUE_TEMPLATE/*.md`。
   - **(5) `.agents/projects.md` 維持**: 実ブランチ `master`・単一検証コマンド・`git worktree`・`KNOWLEDGE.md` の位置づけを明記（作成済・最新維持）。現行 `AGENTS.md` の参照整合・未記入プレースホルダ確認は [acceptance_checklist.md](./acceptance_checklist.md) の Phase 0 移行チェックリスト（人間承認）で処理する。
-- **how_verify**: Inspection: 全対象ファイルの相対リンク切れ 0 件・LF 統一・不要テンプレート残骸 0 件・`.agents/projects.md` 存在確認で行う。
-- **updated_at**: `2026-12-31T12:51:00Z`
+- **how_verify**: Inspection: 全対象ファイルの相対リンク切れ 0 件・LF 統一・不要テンプレート残骸 0 件（テンプレート由来の未置換見出し・禁止プレースホルダ・空セクション残存 0 件）・`.agents/projects.md` 存在確認で行う。
+- **updated_at**: `2027-01-01T13:06:00Z`
 
 ### REQ-OPS-007
 

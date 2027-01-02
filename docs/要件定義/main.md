@@ -34,7 +34,7 @@
 | [calibration_parameters.md](./calibration_parameters.md) | 横断管理（校正） | Category B 意図的 `TBD` 3 項目（`CAL-001`〜`003`）と凍結契約 |
 | [glossary.md](./glossary.md) | 横断管理（用語・記号） | 用語定義・物理記号単一正本・`data_zone`×`phase_tag`×`scenario_mode` 対応表・RPO 3 階層 |
 | [acceptance_checklist.md](./acceptance_checklist.md) | 横断管理（受入） | Phase 0＋Stage 1 ゲート別 ID 参照チェックリスト（全 50 `REQ-*`＋3 `CAL-*` 100% 網羅） |
-| [open_issues.md](./open_issues.md) | 横断管理（未決・リスク） | 未決事項・仮定事項・リスク管理台帳（分類 B `[仮定/要確認]`・分類 C `[人間判断必須]` の `OI-01`〜`OI-11` 一元管理） |
+| [open_issues.md](./open_issues.md) | 横断管理（未決・リスク） | 未決事項・仮定事項・リスク管理台帳（分類 B `[仮定/要確認]`・分類 C `[人間判断必須]` の `OI-01`〜`OI-11`・`OI-51`〜`OI-53` 一元管理） |
 
 ## 文書構成インデックス（非規範・引き継ぎ退避文書）
 

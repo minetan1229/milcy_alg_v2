@@ -439,3 +439,49 @@ def test_check_docs_gate_requirements_toc_rejects_case_mismatch_and_missing_inde
         "missing TOC entry in docs/要件定義/main.md for: docs/要件定義/01_scope.md" in e
         for e in case_errors
     )
+
+
+def test_check_docs_gate_requirements_toc_handles_nested_badge_escaped_bang_and_nfd(
+    tmp_path: Path,
+) -> None:
+    import unicodedata
+    import urllib.parse
+
+    req_dir = tmp_path / "docs" / "要件定義"
+    req_dir.mkdir(parents=True)
+    (req_dir / "badge_target.md").write_text("# Badge\n", encoding="utf-8")
+    (req_dir / "escaped_target.md").write_text("# Escaped\n", encoding="utf-8")
+    (req_dir / "ガイダンス.md").write_text("# Guide\n", encoding="utf-8")
+    (req_dir / "img.png").write_bytes(b"png")
+
+    nfd_name = unicodedata.normalize("NFD", "ガイダンス.md")
+    nfd_quoted = urllib.parse.quote(nfd_name)
+    (req_dir / "main.md").write_text(
+        "- [![badge](./img.png)](./badge_target.md)\n"
+        "- \\![not-an-image](./escaped_target.md)\n"
+        f"- [guide](./{nfd_quoted})\n",
+        encoding="utf-8",
+    )
+    rel_paths = [
+        "docs/要件定義/main.md",
+        "docs/要件定義/badge_target.md",
+        "docs/要件定義/escaped_target.md",
+        "docs/要件定義/ガイダンス.md",
+    ]
+    assert verify.check_docs_gate(tmp_path, rel_paths) == []
+
+
+def test_check_requirements_toc_fails_closed_when_index_unparsed(
+    tmp_path: Path,
+) -> None:
+    req_dir = tmp_path / "docs" / "要件定義"
+    req_dir.mkdir(parents=True)
+    (req_dir / "main.md").write_text("# Main\n", encoding="utf-8")
+    (req_dir / "01_scope.md").write_text("# Scope\n", encoding="utf-8")
+
+    errors = verify._check_requirements_toc(
+        tmp_path,
+        ["docs/要件定義/main.md", "docs/要件定義/01_scope.md"],
+        parsed_index={},
+    )
+    assert errors == ["failed to parse required TOC index: docs/要件定義/main.md"]

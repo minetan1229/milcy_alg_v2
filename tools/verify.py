@@ -290,9 +290,33 @@ def _strip_fenced_and_inline_code(lines: Sequence[str]) -> list[tuple[int, str]]
     return cleaned
 
 
+def _is_escaped(line: str, pos: int) -> bool:
+    backslashes = 0
+    idx = pos - 1
+    while idx >= 0 and line[idx] == "\\":
+        backslashes += 1
+        idx -= 1
+    return backslashes % 2 == 1
+
+
 def _is_image_link(line: str, close_bracket: int) -> bool:
-    open_bracket = line.rfind("[", 0, close_bracket)
-    return open_bracket > 0 and line[open_bracket - 1] == "!"
+    depth = 0
+    pos = close_bracket - 1
+    while pos >= 0:
+        if not _is_escaped(line, pos):
+            ch = line[pos]
+            if ch == "]":
+                depth += 1
+            elif ch == "[":
+                if depth == 0:
+                    return (
+                        pos > 0
+                        and line[pos - 1] == "!"
+                        and not _is_escaped(line, pos - 1)
+                    )
+                depth -= 1
+        pos -= 1
+    return False
 
 
 def _extract_markdown_targets(line: str, *, include_images: bool = True) -> list[str]:
@@ -487,7 +511,7 @@ def _extract_linked_rel_paths(
                 continue
             rel_target = _resolve_repo_relative_posix(doc_rel, path_part)
             if rel_target is not None:
-                linked.add(rel_target)
+                linked.add(unicodedata.normalize("NFC", rel_target))
     return linked
 
 
@@ -511,7 +535,7 @@ def _check_requirements_toc(
 
     stripped_index = parsed_index.get(_REQ_INDEX_REL)
     if stripped_index is None:
-        return []
+        return [f"failed to parse required TOC index: {_REQ_INDEX_REL}"]
 
     linked_targets = _extract_linked_rel_paths(_REQ_INDEX_REL, stripped_index)
     return [

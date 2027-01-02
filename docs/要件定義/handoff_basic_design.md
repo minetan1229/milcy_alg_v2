@@ -2,7 +2,7 @@
 
 - `normative`: `false`
 - `status`: `deferred_handover`
-- `updated_at`: `2027-01-02T08:52:54Z`
+- `updated_at`: `2027-01-02T09:29:56Z`
 - 上位目次: [main.md](./main.md)
 
 本書は要件定義書（規範文書）から基本設計詳細を分離退避した非規範メモである。基本設計フェーズの開始時に、本書の各項目を `docs/基本設計/` の設計書へ取り込み確定する。委ねられた値の期限・決める条件・決まるまでの扱いは、[open_issues.md](./open_issues.md) 第 4 節（`DV-xx`）にまとめる。どの値も、第 4 節の `Track` が案を作り、オーナーが承認して凍結する。
@@ -13,12 +13,12 @@
 
 - **手元開発・検証機例**: Windows 11 または Linux / `Core i7-13700H` / `RTX 4060 Laptop (8 GB VRAM)` / `32 GB RAM` / 空き SSD（日常併用 `interactive`、単独計算時 `dedicated`）
 - **任意クラウドバースト例（境界 3-b）**: 単一ノード Vast.ai `RTX 4090 (24 GB VRAM)`（チェックポイント引き継ぎ専用）
-- **実機撮影機材例**: iPad（第 10 世代）× 2 台＋DC 駆動フリッカーレス照明（2 台とも背面 4K 60fps。2 台目の記録が使えない投射は、着地した場所によらず主解析から外す）
+- **実機撮影機材例**: iPad（第 10 世代）× 2 台＋DC 駆動フリッカーレス照明（2 台とも背面 4K 60fps。2 台目の記録が使えない投射は、着地した場所によらず主解析から外す；`[仮定/要確認]`［`OI-21`］）
 
 ## 2. 既存要件定義からの移管事項（基本設計で確定）
 
 - **タイブレーク辞書式順序**（元: `REQ-DOM-003`）: 主目的スコア差 `0.05 s` 以内の候補間での優先順序（例：工程数 → 最大層数）。
-- **Top 50 全機 OOS 劣化超過時のフォールバック詳細**（元: `REQ-DOM-006`）: Top 50 枠拡大手順（未使用シード再検証・Top 100 拡大後 0 機時の Fail-Closed 停止・優勝機の決定後に 1 回だけ行う `seed_final_cert` の検証は規範必須）、中点 4 点第 2 段階精検証の $N_{\text{mid,fine}}$・SE ガード係数・多重判定制御、および $N_{\text{oos}}$ 増加時の具体基準。
+- **Top 50 全機 OOS 劣化超過時のフォールバック詳細**（元: `REQ-DOM-006`）: Top 50 枠拡大手順（未使用シード再検証・Top 100 拡大後 0 機時の Fail-Closed 停止・優勝機の決定後に 1 回だけ行う `seed_final_cert` の検証は規範必須；検証を決定の後に行うことは `[仮定/要確認]`［`OI-17`］）、中点 4 点第 2 段階精検証の $N_{\text{mid,fine}}$・SE ガード係数・多重判定制御、および $N_{\text{oos}}$ 増加時の具体基準。
 - **片持ち梁スクリーニング $I_{\text{eff}}$ 補間式・許容たわみ比の確定値**（元: `REQ-PHY-002`）: 境界 3-a 時の代表折り返し試験片（2 層・4 層、各 $n \ge 3$ 試験片の中央値・ばらつき）実測から校正する有界補間経験係数の具体算定式（8〜12 層等への外挿時は必ず $\sum I_i \le I_{\text{eff}} \le I_{\text{bonded}}$ にクランプし、6 層超への外挿時は無接着下界側の保守的適用または外挿不確かさ注記を付与）、射出時 $V_{\max}$ の軽量座屈/折損ガード具体式、および許容たわみ比 $\delta_{\text{tip}}/L_{\text{wing}}$ の基本設計確定値。
 - **ULP の数え方と自由度の計算手順**（元: `REQ-RES-005` (a), `REQ-PHY-005` (3b)）: ULP は $m = \max(|a|, |b|)$ の刻みで数え、FP64 は `math.ulp(m)`、FP32 は binary32 の `ulp_f32(m)` を使う（$m = \pm 0.0$ は最小の正の非正規化数：FP32 $2^{-149}$・FP64 $2^{-1074}$、最大有限値では下位隣接間隔 `m - nextafter(m, 0)`。`np.spacing(FLT_MAX)` が `inf` を返す場合を避ける）。$\nu_{\text{eff}}$ は、二乗で桁があふれないように $s_{\max} = \max(\text{SE}_{\text{sim}}, \text{SE}_{\text{real}})$ で正規化した $r_i = \text{SE}_i / s_{\max},\ u_i = r_i^2$ から $\nu_{\text{eff}} = (u_{\text{sim}} + u_{\text{real}})^2 / (u_{\text{sim}}^2/\nu_{\text{sim}} + u_{\text{real}}^2/\nu_{\text{real}})$ で求める。
 - **離手条件の 2 次 OLS の計算式**（元: `REQ-EXP-006` (3b)）: 中点で正規化した時刻 $u = (t - t_{\text{mid}}) / (\Delta t_{\text{ols}}/2)$（$t_{\text{mid}} = (t_{\min} + t_{\max})/2,\ \Delta t_{\text{ols}} = t_{\max} - t_{\min} > 0,\ u \in [-1, 1]$）で水平・鉛直の 2 次 OLS を解く。離手評価点 $u_0 = (t_0 - t_{\text{mid}})/(\Delta t_{\text{ols}}/2)$ で、速度は $\hat{v}_x(t_0) = \frac{2}{\Delta t_{\text{ols}}}(\hat{\beta}_{x,1} + 2\hat{\beta}_{x,2} u_0)$（$\hat{v}_z(t_0)$ も同様）、加速度は $\hat{a}_z = \frac{8}{\Delta t_{\text{ols}}^2}\hat{\beta}_2,\ \text{SE}(\hat{a}_z) = \frac{8}{\Delta t_{\text{ols}}^2}\text{SE}(\hat{\beta}_2)$（$n \ge 4,\ \nu = n-3 \ge 1$ のとき）とする。`fit_residual_px` は $\text{fit\_residual\_m} \times \text{scale\_px\_per\_m}$ で求める。
@@ -50,7 +50,7 @@
 - **Spearman $\rho$ 算出（FP64 評価前提）の分散下限 `eps > 0` 確定値**（元: `REQ-SCP-001`）: 平均順位ベクトル間の Pearson 相関係数算出時に定数配列や全同順位配列による丸め誤差での誤通過を遮断する `var <= eps` の具体値 `eps > 0`（基本設計で決定し、境界 1 完了前までにオーナー承認により固定する）。
 - **初期主探索アルゴリズム族・外部同期ツール・設計空間構成的表現・QD アーカイブ構造**（元: `REQ-SCP-001`, `REQ-DOM-002`, `REQ-DOM-007`, `REQ-RES-004`）: Stage 1 初期の単一進化的／品質多様性（QD）探索アルゴリズム族 1 系統の具体選定とハイパーパラメータ受け皿、クラウドチェックポイント外部同期ツール選定、折り紙設計空間の具体的パラメータ化、および Quality-Diversity アーカイブ構造（手法の選定とアーカイブの軸は `DV-48`）。
 - **Reward Hacking ソフト閾値・CRN 更新周期・クラウド異常親凍結 TTL の具体値**（元: `REQ-DOM-006`, `REQ-OPS-003`, `REQ-RES-004`）: 暫定ハード上限 `L/D > 18`（対象 $Re, AR$ 確定時に再計算・凍結）未満のソフト要確認閾値（目安 `12`）、CRN スクランブルシードの有限更新周期（世代数または評価数）、瞬時 $L/D$ 判定用の最小対気速度/動圧ガード具体値、およびクラウド実行時に異常親昇格凍結後アイドル／未解消状態から自動 `destroy` へ連動する事前定義 TTL。
-- **停滞判定エポック設定スキーマ・`W_min`・強制 `destroy` 保守上界式**（元: `REQ-SCP-005`, `REQ-RES-004`）: すべて候補バッチ評価回数（`eval_since_cal_reset` 増分）単位で統一する `epoch_length_evals`・`epoch_warmup_evals`（既定 `0`）・`W_min`（`1 <= W_min <= 10_000`、起動時 Fail Fast 不変条件 `epoch_length_evals - epoch_warmup_evals >= 2 * W_min`［比例追従域確保時は `>= 4 * W_min` 推奨］と `epoch_length_evals >= 1_000`）の設定スキーマ、正常評価が 200 に届くまでエポックの切り替えを延ばす処理、エポック境界方針（`reset` 既定／`carry-over` 時同一 CRN シード再評価）と末尾端数エポック非対象ログ仕様、および強制 `destroy` 復旧時の評価カウンタ未反映分保守上界加算式。
+- **停滞判定エポック設定スキーマ・`W_min`・強制 `destroy` 保守上界式**（元: `REQ-SCP-005`, `REQ-RES-004`）: すべてその探索の候補バッチ評価回数（主探索では `eval_since_cal_reset` の増分）単位で統一する `epoch_length_evals`・`epoch_warmup_evals`（既定 `0`）・`W_min`（`1 <= W_min <= 10_000`、起動時 Fail Fast 不変条件 `epoch_length_evals - epoch_warmup_evals >= 2 * W_min`［比例追従域確保時は `>= 4 * W_min` 推奨］と `epoch_length_evals >= 1_000`）の設定スキーマ、正常評価が 200 に届くまでエポックの切り替えを延ばす処理、エポック境界方針（`reset` 既定／`carry-over` 時同一 CRN シード再評価）と末尾端数エポック非対象ログ仕様、および強制 `destroy` 復旧時の評価カウンタ未反映分保守上界加算式。
 - **Phase 0 最小防壁運用詳細（Stage 1）および多層封じ込めハーネス完全版（Stage 2 送り）**（元: `REQ-OPS-008`）: Stage 1 Phase 0 で稼働する最小 AI バイパス防壁（`RS-1`/`RS-2`・AI 用 PAT `workflows:write = None`・評価系パス変更時 `tools/pr_ops.py` 自動マージ拒否＋人間手動マージ・基本 CI・`holdout_final` 物理分離・`git worktree` 分離）の運用設定、ならびに Stage 2 送りとなる完全封じ込め拡張（`blast_radius` 単一設定ファイル、`core.hooksPath` POSIX `sh` hook、二重隔離 `git archive` Trusted Check / Untrusted Test 物理分離、SSH `allowed_signers` CI 照合、Layer 4 フル 6 系統故障注入スイートおよび機械可読出力・段階有効化カタログ詳細）。
 - **テストディレクトリ分類・決定論的記述規約ゲート・退役承認契約の具体仕様**（元: `REQ-OPS-007`, `REQ-OPS-008`）: 許可リスト 3 Tier 6 カテゴリ案（実ファイル発生時に段階有効化；Tier 1 強ロック: `tests/harness/`, `tests/physics/`；Tier 2 通常保護: `tests/tools/`, `tests/core/`［Python 制御コア］, `tests/peripheral/`；Tier 3 時限・原則空: `tests/ephemeral/`［作成時に廃止条件・確認期限・人間承認者メタデータ必須、恒久回帰テスト配置禁止、期限超過時は自動削除せず CI 警告／棚卸し Issue 促し］；ルート直下許可は `tests/conftest.py` および必要時の `tests/__init__.py` のみ；境界 1 以降の C++20/CUDA テストは `ctest -N` 等の別カウンタで監視）、`tools/verify.py` の軽量 AST／ヘッダー検査仕様（`encoding="utf-8"` 明示・BOM なし、Python は shebang/encoding cookie 直後かつ `from __future__ import` 前 docstring・空／再 export のみ `__init__.py` 除外、非 Python 設定／スクリプトは先頭コメント、初回導入時は整備済みディレクトリ＋新規ファイル対象または既存 `.gitignore`/`pyproject.toml` 等の明示除外リストで偽陽性防止）、確定スキーマ／監査ログ必須日時キー（`created_at`, `updated_at`, `submitted_at`, `timestamp_utc` 等）限定の ISO8601 UTC 検査（`tzinfo` 必須・`utcoffset() == 0`・暦日パース、異常系ネガティブテスト入力除外）、および `pytest --collect-only -q` 1 回実行出力の POSIX `/` 正規化による全体＋Tier 別累積件数・`nodeid` 差分比較（`before == 0 && after == 0` の未作成 Tier 許容・Tier 降格を強承認対象扱い・Tier をまたぐ移動は `--no-renames` の差分で $\text{count}(\text{Tier} \le k)$ が減らないことを確認）・独立退役 PR の監査メタデータ書式。
 

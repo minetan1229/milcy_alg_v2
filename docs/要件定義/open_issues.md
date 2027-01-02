@@ -109,7 +109,7 @@
 
 ### OI-07: 外部データ・ツール・会場・クラウドの法務／規約確認（`C`）
 
-- **対象要件**: [REQ-PHY-002](./03_physics_and_gates.md#req-phy-002), [REQ-EXP-003](./04_experiment_and_print.md#req-exp-003), [REQ-EXP-006](./04_experiment_and_print.md#req-exp-006), [REQ-RES-004](./05_runtime_and_compute.md#req-res-004), [REQ-SEC-001](./06_data_operations_security.md#req-sec-001)
+- **対象要件**: [REQ-SCP-008](./01_scope_and_roadmap.md#req-scp-008), [REQ-EXP-001](./04_experiment_and_print.md#req-exp-001), [REQ-PRT-001](./04_experiment_and_print.md#req-prt-001), [REQ-PRT-002](./04_experiment_and_print.md#req-prt-002), [REQ-PHY-002](./03_physics_and_gates.md#req-phy-002), [REQ-EXP-003](./04_experiment_and_print.md#req-exp-003), [REQ-EXP-006](./04_experiment_and_print.md#req-exp-006), [REQ-RES-004](./05_runtime_and_compute.md#req-res-004), [REQ-SEC-001](./06_data_operations_security.md#req-sec-001)
 - **課題**: 低 Re 参照風洞データセットの再配布可否、`mivio` の利用・同梱条件、時間貸し屋内会場の撮影・照明・機体投射（Stage 2 の `15–22 m/s` 含む）規約、およびクラウドプロバイダ（Vast.ai 等）の `destroy` 後データ消去保証・利用規約の確認が未完了である。
 - **折り図**: 定番 6 機体（6 番機を含む）の図面の出典と利用条件も確認する。利用条件が分からない図は、自作図への描き直し、許諾の取得、出典だけを示して図を公開しない、のいずれかを人間オーナーが選ぶ。
 - **対象ごとの期限**: 風洞データ・`mivio`・折り図は `boundary_1`（最初に取得・取込・登録する前）、会場は `boundary_2` の計測前、クラウド規約は `boundary_3b` の最初のクラウド起動（解禁前スモークを含む）の前とする。
@@ -165,7 +165,7 @@
 ### OI-51: 解禁前クラウドスモークの上限額とインスタンス TTL（`C`）
 
 - **対象要件**: [REQ-RES-004](./05_runtime_and_compute.md#req-res-004)
-- **課題**: 解禁条件④は自動 `destroy` の実動作確認を求めるが、確認にはクラウドの起動が要る。解禁前スモークの例外は置いたが、上限額と TTL が決まっていない。異常親凍結後の TTL（`OI-05k`）とは別の値である。
+- **課題**: 解禁条件④は自動 `destroy` の実動作確認を求めるが、確認にはクラウドの起動が要る。解禁前スモークの例外を置くかどうかと、その上限額・TTL は人間オーナーが決める。異常親凍結後の TTL（`OI-05k`）とは別の値である。
 - **選択肢とトレードオフ**:
   - 案 1（推奨）: ③の見積もりで決める `usd_cap` の内数として小さい固定額を先に決め、TTL は確認に必要な最短にする。メリット: 費用の最大値が起動前に分かる。デメリット: 失敗が重なると上限に達し、上限の見直しが要る。
   - 案 2: 実クラウドの確認をやめ、模擬 API だけで④を判定する。メリット: 費用がかからない。デメリット: 実際の `destroy` が効くことを本探索の前に確かめられない。
@@ -173,7 +173,7 @@
 
 ### OI-52: 主解析（ITT 相当）と中断ブロック除外の優先関係（`B`）
 
-- **対象要件**: [REQ-SCP-002](./01_scope_and_roadmap.md#req-scp-002), [REQ-EXP-003](./04_experiment_and_print.md#req-exp-003)
+- **対象要件**: [REQ-SCP-002](./01_scope_and_roadmap.md#req-scp-002), [REQ-EXP-002](./04_experiment_and_print.md#req-exp-002), [REQ-EXP-003](./04_experiment_and_print.md#req-exp-003)
 - **課題**: 主解析は全観測 ITT 相当と定める一方、中断ブロックの既投射データは主比較解析から除外すると定めており、どちらが優先するかが書かれていなかった。
 - **選択肢とトレードオフ**:
   - 案 1（推奨・仮採用）: 事前に定めた除外を先に適用し、残りを ITT 相当とする。中断の理由は結果を参照せずに判定できるものに限る。メリット: 片方の機体だけが条件の違う投射を持つことを防げる。デメリット: 中断の判断が緩いと選択バイアスが入る。

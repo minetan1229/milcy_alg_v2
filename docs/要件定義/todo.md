@@ -2,7 +2,7 @@
 
 - `document_version`: `0.2.1`
 - `created_at`: `2027-01-01T01:37:00Z`
-- `updated_at`: `2027-01-02T03:47:21Z`
+- `updated_at`: `2027-01-02T08:02:13Z`
 - `normative`: `false`
 - `status`: `active`
 - `binding_role`: `guidance`（ユーザー明示指示による `AGENTS.md` L25 例外配置の非規範トラッカー。通常計画は `docs/plans/` 配置、`handoff_*.md` のような TBD 免除対象外。規範正本は [main.md](./main.md) 配下の `01`〜`06`・[traceability_matrix.md](./traceability_matrix.md)・[acceptance_checklist.md](./acceptance_checklist.md)）
@@ -81,7 +81,7 @@ pie showData
 
 - [x] `[AI/実装・人間プッシュ]` `tools/verify.py` と `.github/workflows/verify.yml`（`verify-ci`、`fetch-depth: 0`、`permissions: contents: read`）を実装し `CI-1` を導入する（`REQ-OPS-007`, `REQ-OPS-008`）
 - [x] `[AI/実装]` `tools/pr_ops.py` の `merge` に変更ファイル検査（`tools/github_pr/merge_guard.py`）を追加し、評価系・ロック対象パス変更時の自動マージを fail-closed 拒否する＋単体テストを追加する（`REQ-OPS-007` (2), `REQ-OPS-008` (1)）
-- [ ] `[AI/実装]` `tools/verify.py` に、`phase_0a` の範囲でまだない検査（Python の依存ライセンス、要件 ID の一意性、依存関係の循環、チェックリストとの照合、冒頭の役割記述、日時の形式、テストの配置）を加える（`REQ-OPS-007` (1c)〜(1e), `REQ-SCP-007`）
+- [ ] `[AI/実装]` `tools/verify.py` に、`phase_0a` の範囲でまだない検査（Python の依存ライセンス、要件 ID の一意性、依存関係の循環、チェックリストとの照合、冒頭の役割記述、日時の形式、テストの配置）を加える（`REQ-OPS-007` (1c)〜(1g), `REQ-SCP-007`）
 - [ ] `[人間]` `CI-1` 初回 green 後、GitHub Ruleset で必須ステータスチェック `verify-ci`（`RS-2`）を有効化する（[.agents/projects.md](../../.agents/projects.md)）
 - [ ] `[人間]` [acceptance_checklist.md](./acceptance_checklist.md) の Phase 0 移行項目（人間承認による `AGENTS.md` 整合確認、`holdout_final` 物理分離、`git worktree` 稼働確認）を完了する
 - [ ] `[人間]` 境界 1 の着手前を期限とする未決事項（`OI-10`, `OI-22`, `OI-25`, `OI-28`）を決め、実装に関わっていない人か別の AI セッションによる独立レビューを受けて、要件定義書を承認する（[main.md](./main.md) の「版と承認」）

@@ -119,6 +119,8 @@ _ANCHOR_STRIP_RE = re.compile(r"[^\w\s-]", re.UNICODE)
 _HTML_ID_RE = re.compile(r"""\b(?:id|name)\s*=\s*["']([^"']+)["']""")
 _INLINE_CODE_RE = re.compile(r"(`+)(?!`)(.+?)(?<!`)\1(?!`)")
 _HANDOFF_ALLOW_RE = re.compile(r"^docs/要件定義/handoff_[^/]+\.md$")
+_REQ_DIR_PREFIX = "docs/要件定義/"
+_REQ_INDEX_REL = "docs/要件定義/main.md"
 _CAL_HEADING_RE = re.compile(r"^###\s+CAL-\d+\b")
 _CAL_WHAT_TBD_RE = re.compile(r"^\s*-\s+\*\*what_tbd\*\*:")
 _DESELECTED_RE = re.compile(r"\b(\d+)\s+deselected\b")
@@ -288,7 +290,36 @@ def _strip_fenced_and_inline_code(lines: Sequence[str]) -> list[tuple[int, str]]
     return cleaned
 
 
-def _extract_markdown_targets(line: str) -> list[str]:
+def _is_escaped(line: str, pos: int) -> bool:
+    backslashes = 0
+    idx = pos - 1
+    while idx >= 0 and line[idx] == "\\":
+        backslashes += 1
+        idx -= 1
+    return backslashes % 2 == 1
+
+
+def _is_image_link(line: str, close_bracket: int) -> bool:
+    depth = 0
+    pos = close_bracket - 1
+    while pos >= 0:
+        if not _is_escaped(line, pos):
+            ch = line[pos]
+            if ch == "]":
+                depth += 1
+            elif ch == "[":
+                if depth == 0:
+                    return (
+                        pos > 0
+                        and line[pos - 1] == "!"
+                        and not _is_escaped(line, pos - 1)
+                    )
+                depth -= 1
+        pos -= 1
+    return False
+
+
+def _extract_markdown_targets(line: str, *, include_images: bool = True) -> list[str]:
     targets: list[str] = []
     idx = 0
     n = len(line)
@@ -296,13 +327,15 @@ def _extract_markdown_targets(line: str) -> list[str]:
         bracket = line.find("](", idx)
         if bracket == -1:
             break
+        is_image = not include_images and _is_image_link(line, bracket)
         start = bracket + 2
         if start < n and line[start] == "<":
             close = line.find(">", start + 1)
             if close != -1:
                 paren_close = line.find(")", close + 1)
                 if paren_close != -1:
-                    targets.append(line[start + 1 : close])
+                    if not is_image:
+                        targets.append(line[start + 1 : close])
                     idx = paren_close + 1
                     continue
         depth = 1
@@ -316,7 +349,7 @@ def _extract_markdown_targets(line: str) -> list[str]:
             pos += 1
         if depth == 0:
             raw_target = line[start : pos - 1].strip()
-            if raw_target:
+            if raw_target and not is_image:
                 targets.append(raw_target.split(None, 1)[0])
         idx = pos
     return targets
@@ -452,12 +485,72 @@ def _check_placeholders_in_doc(
     return errors
 
 
+def _resolve_repo_relative_posix(doc_rel: str, path_part: str) -> str | None:
+    if path_part.startswith("/") or "\\" in path_part:
+        return None
+    base_dir = posixpath.dirname(doc_rel)
+    joined = posixpath.normpath(posixpath.join(base_dir, path_part))
+    if joined in ("", ".") or joined == ".." or joined.startswith("../"):
+        return None
+    return joined
+
+
+def _extract_linked_rel_paths(
+    doc_rel: str, stripped_lines: Sequence[tuple[int, str]]
+) -> set[str]:
+    linked: set[str] = set()
+    for _, stripped in stripped_lines:
+        for target in _extract_markdown_targets(stripped, include_images=False):
+            if not target or target.startswith(
+                ("http://", "https://", "mailto:", "tel:", "data:", "#")
+            ):
+                continue
+            base_part = target.partition("#")[0]
+            path_part = urllib.parse.unquote(base_part.split("?", 1)[0])
+            if not path_part:
+                continue
+            rel_target = _resolve_repo_relative_posix(doc_rel, path_part)
+            if rel_target is not None:
+                linked.add(unicodedata.normalize("NFC", rel_target))
+    return linked
+
+
+def _check_requirements_toc(
+    repo_root: Path,
+    rel_paths: Sequence[str],
+    parsed_index: dict[str, list[tuple[int, str]]],
+) -> list[str]:
+    """Verify every tracked Markdown file under docs/要件定義/ is linked in main.md."""
+    req_md_files = [
+        unicodedata.normalize("NFC", orig)
+        for orig in rel_paths
+        if unicodedata.normalize("NFC", orig).startswith(_REQ_DIR_PREFIX)
+        and orig.lower().endswith(".md")
+    ]
+    if not req_md_files:
+        return []
+    index_path = repo_root / _REQ_INDEX_REL
+    if _REQ_INDEX_REL not in req_md_files or not index_path.is_file():
+        return [f"missing required TOC index: {_REQ_INDEX_REL}"]
+
+    stripped_index = parsed_index.get(_REQ_INDEX_REL)
+    if stripped_index is None:
+        return [f"failed to parse required TOC index: {_REQ_INDEX_REL}"]
+
+    linked_targets = _extract_linked_rel_paths(_REQ_INDEX_REL, stripped_index)
+    return [
+        f"missing TOC entry in {_REQ_INDEX_REL} for: {rel}"
+        for rel in sorted(req_md_files)
+        if rel != _REQ_INDEX_REL and rel not in linked_targets
+    ]
+
+
 def check_docs_gate(
     repo_root: Path,
     rel_paths: Sequence[str],
     loaded: Sequence[LoadedFile] | None = None,
 ) -> list[str]:
-    """Validate Markdown links, anchors, bullet depth, and forbidden placeholders."""
+    """Validate Markdown links, anchors, bullet depth, placeholders, and req TOC."""
     errors: list[str] = []
     items = _load_files(repo_root, rel_paths) if loaded is None else loaded
     tracked_files = set(rel_paths)
@@ -493,6 +586,10 @@ def check_docs_gate(
         )
         errors.extend(_check_bullet_depth(rel, stripped_lines))
         errors.extend(_check_placeholders_in_doc(rel, stripped_lines))
+    parsed_index = {
+        unicodedata.normalize("NFC", rel): lines for rel, lines in parsed_docs
+    }
+    errors.extend(_check_requirements_toc(repo_root, rel_paths, parsed_index))
     return errors
 
 

@@ -2,7 +2,7 @@
 
 - `document_version`: `1.2.2`
 - `created_at`: `2026-12-21T15:54:00Z`
-- `updated_at`: `2026-12-31T13:30:00Z`
+- `updated_at`: `2027-01-01T02:22:07Z`
 - `status`: `in_review`
 - `scope`: 要件定義のみ（内部クラス設計・データストア実装・数値ソルバ詳細設計・実験手順細則は非規範の引き継ぎ文書へ分離。実行環境制約・機械的検証境界・外部連携契約のみ規範文書に含める）
 - `target_repository`: `https://github.com/minetan1229/milcy_alg_v2`
@@ -19,6 +19,7 @@
 - プロパティ名・設定キー・ログフィールドは `snake_case` を原則とする。ただし **要件 ID（`REQ-*`）・校正項目 ID（`CAL-*`）・標準物理/数式記号（例：$\text{CVaR}_{10}$, $C_{m\alpha}$, $L/D$, $T_{\text{floor}}$）および固有名詞** は表記上の例外とする（JSON/ログ上のキー名は `cvar_10` 等の `snake_case` を使用）。
 - ツール名やハードウェア名に「例：〜」と記した箇所は非義務の推奨参照例（informative）とする。
 - 実測前に机上で確定すると検証基準そのものが歪む 3 項目は Category B（意図的 `TBD`）として [calibration_parameters.md](./calibration_parameters.md) に分離する。
+- 本書は `docs/要件定義/` 配下の全 Markdown 文書の目次ハブとして運用する。`docs/要件定義/` 配下でファイルを追加・リネーム・削除する場合は、同一タスク内で本書のインデックス表も同期更新する（`python tools/verify.py` の `docs_gate` で未登録ファイルを自動検出する）。
 
 ## 文書構成インデックス（規範文書）
 
@@ -35,11 +36,12 @@
 | [glossary.md](./glossary.md) | 横断管理（用語・記号） | 用語定義・物理記号単一正本・`data_zone`×`phase_tag`×`scenario_mode` 対応表・RPO 3 階層 |
 | [acceptance_checklist.md](./acceptance_checklist.md) | 横断管理（受入） | Phase 0＋Stage 1 ゲート別 ID 参照チェックリスト（全 50 `REQ-*`＋3 `CAL-*` 100% 網羅） |
 
-## 文書構成インデックス（非規範・引き継ぎ退避文書）
+## 文書構成インデックス（非規範・補助文書）
 
-以下 2 ファイルは `normative: false`・`status: deferred_handover` であり、要件定義の凍結ロック対象外とする。後続の基本設計および実験計画フェーズで参照・確定する。
+以下 3 ファイルは `normative: false` であり、要件定義の凍結ロック対象外とする。`handoff_*.md` の 2 ファイルは `status: deferred_handover`（未定項目許可リスト対象）として後続の基本設計および実験計画フェーズで参照・確定し、`todo.md` は `status: active`・`binding_role: guidance`（未定項目許可リスト対象外）として進捗と優先 ToDo を追跡する。
 
 | file | role | contents |
 | --- | --- | --- |
 | [handoff_basic_design.md](./handoff_basic_design.md) | 非規範（基本設計退避） | リファレンス検証環境例、物理・最適化・ソフトウェア・CI・運用詳細の基本設計申し送り事項 |
 | [handoff_experiment_protocol.md](./handoff_experiment_protocol.md) | 非規範（実験計画退避） | 計測開始前事前登録凍結項目（統計検定・初速レンジ・共分散等）および現場運用参考手順 |
+| [todo.md](./todo.md) | 非規範（進捗・ToDo） | `master` 時点の実在成果物・アーキテクチャ検証 18 項目の進捗マトリクス・優先順位付き ToDo・YAGNI 線引き |

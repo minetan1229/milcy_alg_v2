@@ -111,7 +111,18 @@ def test_check_docs_gate_links_fences_inline_escape_and_cal_allowlist(
         encoding="utf-8",
     )
 
+    (req_dir / "main.md").write_text(
+        "- [t](./target_(1).md)\n"
+        "- [sp](./space%20file.md)\n"
+        "- [b](./bad.md)\n"
+        "- [n](./normal.md)\n"
+        "- [h](./handoff_basic_design.md)\n"
+        "- [c](./calibration_parameters.md)\n",
+        encoding="utf-8",
+    )
+
     rel_paths = [
+        "docs/要件定義/main.md",
         "docs/要件定義/target_(1).md",
         "docs/要件定義/space file.md",
         "docs/要件定義/bad.md",
@@ -346,3 +357,138 @@ def test_inspect_junit_xml_edge_cases_and_deselected(
 
     monkeypatch.setattr(verify, "_run_tool", _run_deselected)
     assert any("deselected" in e for e in verify.check_python_quality(tmp_path))
+
+
+def test_check_docs_gate_enforces_requirements_toc_completeness(tmp_path: Path) -> None:
+    req_dir = tmp_path / "docs" / "要件定義"
+    sub_dir = req_dir / "sub"
+    sub_dir.mkdir(parents=True)
+    (req_dir / "01_scope.md").write_text("# Scope\n", encoding="utf-8")
+    (req_dir / "todo.md").write_text("# Todo\n## section\n", encoding="utf-8")
+    (req_dir / "unlisted.md").write_text("# Unlisted\n", encoding="utf-8")
+    (sub_dir / "nested.md").write_text("# Nested\n", encoding="utf-8")
+    (req_dir / "main.md").write_text(
+        "# Index\n"
+        "- [scope](./01_scope.md)\n"
+        "- [todo](todo.md#section)\n"
+        "`[inline](./unlisted.md)`\n"
+        "```md\n"
+        "[fenced](./sub/nested.md)\n"
+        "```\n"
+        "![img](./unlisted.md)\n",
+        encoding="utf-8",
+    )
+
+    rel_paths = [
+        "docs/要件定義/main.md",
+        "docs/要件定義/01_scope.md",
+        "docs/要件定義/todo.md",
+        "docs/要件定義/unlisted.md",
+        "docs/要件定義/sub/nested.md",
+    ]
+    errors = verify.check_docs_gate(tmp_path, rel_paths)
+    assert any(
+        "missing TOC entry in docs/要件定義/main.md for: docs/要件定義/unlisted.md" in e
+        for e in errors
+    )
+    assert any(
+        "missing TOC entry in docs/要件定義/main.md for: docs/要件定義/sub/nested.md"
+        in e
+        for e in errors
+    )
+    assert not any("01_scope.md" in e for e in errors)
+    assert not any("todo.md" in e for e in errors)
+
+
+def test_check_docs_gate_requirements_toc_passes_on_complete_index(
+    tmp_path: Path,
+) -> None:
+    req_dir = tmp_path / "docs" / "要件定義"
+    req_dir.mkdir(parents=True)
+    (req_dir / "01_scope.md").write_text("# Scope\n", encoding="utf-8")
+    (req_dir / "todo.md").write_text("# Todo\n", encoding="utf-8")
+    (req_dir / "main.md").write_text(
+        '- [scope](<./01_scope.md>)\n- [todo](./todo.md "ToDo")\n',
+        encoding="utf-8",
+    )
+    rel_paths = [
+        "docs/要件定義/main.md",
+        "docs/要件定義/01_scope.md",
+        "docs/要件定義/todo.md",
+    ]
+    assert verify.check_docs_gate(tmp_path, rel_paths) == []
+
+
+def test_check_docs_gate_requirements_toc_rejects_case_mismatch_and_missing_index(
+    tmp_path: Path,
+) -> None:
+    req_dir = tmp_path / "docs" / "要件定義"
+    req_dir.mkdir(parents=True)
+    (req_dir / "01_scope.md").write_text("# Scope\n", encoding="utf-8")
+
+    missing_errors = verify.check_docs_gate(tmp_path, ["docs/要件定義/01_scope.md"])
+    assert any(
+        "missing required TOC index: docs/要件定義/main.md" in e for e in missing_errors
+    )
+
+    (req_dir / "main.md").write_text("- [scope](./01_SCOPE.md)\n", encoding="utf-8")
+    case_errors = verify.check_docs_gate(
+        tmp_path, ["docs/要件定義/main.md", "docs/要件定義/01_scope.md"]
+    )
+    assert any(
+        "missing TOC entry in docs/要件定義/main.md for: docs/要件定義/01_scope.md" in e
+        for e in case_errors
+    )
+
+
+def test_check_docs_gate_requirements_toc_handles_nested_badge_escaped_bang_and_nfd(
+    tmp_path: Path,
+) -> None:
+    import unicodedata
+    import urllib.parse
+
+    req_dir = tmp_path / "docs" / "要件定義"
+    req_dir.mkdir(parents=True)
+    (req_dir / "badge_target.md").write_text("# Badge\n", encoding="utf-8")
+    (req_dir / "escaped_target.md").write_text("# Escaped\n", encoding="utf-8")
+    (req_dir / "ガイダンス.md").write_text("# Guide\n", encoding="utf-8")
+    (req_dir / "img.png").write_bytes(b"png")
+
+    (req_dir / "main.md").write_text(
+        "- [![badge](./img.png)](./badge_target.md)\n"
+        "- \\![not-an-image](./escaped_target.md)\n"
+        "- [guide](./ガイダンス.md)\n",
+        encoding="utf-8",
+    )
+    rel_paths = [
+        "docs/要件定義/main.md",
+        "docs/要件定義/badge_target.md",
+        "docs/要件定義/escaped_target.md",
+        "docs/要件定義/ガイダンス.md",
+        "docs/要件定義/img.png",
+    ]
+    assert verify.check_docs_gate(tmp_path, rel_paths) == []
+
+    nfd_quoted = urllib.parse.quote(unicodedata.normalize("NFD", "ガイダンス.md"))
+    toc_errors = verify._check_requirements_toc(
+        tmp_path,
+        ["docs/要件定義/main.md", "docs/要件定義/ガイダンス.md"],
+        parsed_index={"docs/要件定義/main.md": [(1, f"- [guide](./{nfd_quoted})")]},
+    )
+    assert toc_errors == []
+
+
+def test_check_requirements_toc_fails_closed_when_index_unparsed(
+    tmp_path: Path,
+) -> None:
+    req_dir = tmp_path / "docs" / "要件定義"
+    req_dir.mkdir(parents=True)
+    (req_dir / "main.md").write_text("# Main\n", encoding="utf-8")
+    (req_dir / "01_scope.md").write_text("# Scope\n", encoding="utf-8")
+
+    errors = verify._check_requirements_toc(
+        tmp_path,
+        ["docs/要件定義/main.md", "docs/要件定義/01_scope.md"],
+        parsed_index={},
+    )
+    assert errors == ["failed to parse required TOC index: docs/要件定義/main.md"]

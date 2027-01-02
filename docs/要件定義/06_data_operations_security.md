@@ -100,9 +100,13 @@
 
 - **ipa_area**: `security`
 - **why**: 無人稼働の異常や日次進捗を離席中でも把握しつつ、Webhook 漏洩・レート制限・通知障害による計算停止を防ぐため。
-- **what**: **外部 Webhook 通知と秘密情報保護** として、通知先 Webhook URL（例：Discord）は `.env`（Git 管理外・可搬データルート外）で管理し、構造化ロガーで機密フィールドを分離・自動マスクする。送信失敗時は非ブロッキング（探索本体を停止・遅延させない）とし、1 回の HTTP 送信タイムアウト上限（既定 `10 秒` 以内）・最小送信間隔 `2 秒`・HTTP 429 `retry_after` 尊重・429 以外の一時障害（5xx／ネットワークタイムアウト）時の有界リトライ上限（最大 `3` 回・超過時はローカルログへ記録して当該通知を破棄）を実装する。緊急即時通知は同一種別 `30 分` クールダウン（重要度上昇時は即時バイパス）とし、クラウドバースト（`REQ-RES-004`）解禁時は停止・異常親凍結・課金警告アラートを `conditional_must` とする。日次サマリは設定可能な UTC 時刻（既定 **`00:00 UTC`**）に累計機体評価数・最良 `cvar_10`・要確認件数・ロール状態・直近異常を送信する。
-- **how_verify**: Test: Webhook 遮断時の非ブロッキング継続、429 模擬バックオフ、HTTP タイムアウト上限・一時障害リトライ上限（最大 3 回後破棄＆ログ記録）テスト、ログ/例外の秘密漏洩 0 件検査、およびクールダウン/日次書式テストで確認する。
-- **updated_at**: `2026-12-31T21:10:00Z`
+- **what**: **外部 Webhook 通知と秘密情報保護** を規定する。
+  - **(1) 秘密の保護**: 通知先 Webhook URL（例：Discord）は `.env`（Git 管理外・可搬データルート外；置き場所は `REQ-OPS-002` (7)）で管理し、構造化ロガーで機密フィールドを分離・自動マスクする（対象の一覧は `DV-27`）。
+  - **(2) 送信の失敗**: 送信失敗時は非ブロッキング（探索本体を停止・遅延させない）とし、1 回の HTTP 送信タイムアウト上限（既定 `10 秒` 以内）・最小送信間隔 `2 秒`・HTTP 429 `retry_after` 尊重・429 以外の一時障害（5xx／ネットワークタイムアウト）時の有界リトライ上限（最大 `3` 回・超過時はローカルログへ記録して当該通知を破棄）を実装する。通知先を読めない環境（AI エージェントが始めた探索など；`REQ-OPS-002` (7)）では、警告を記録し、通知なしで続ける。登録した本探索は、通知を送れることを確かめたうえで、オーナーが始める（本要件を見送った場合は、通知の確認を省く）。
+  - **(3) 緊急の通知**: 緊急即時通知は同一種別 `30 分` クールダウン（重要度上昇時は即時バイパス）とする。クラウドを使う場合（`REQ-RES-004`）は、停止・異常親凍結・課金警告の通知を必須（`conditional_must`）とし、見送れない。
+  - **(4) 日次サマリ**: 日次サマリは設定可能な UTC 時刻（既定 **`00:00 UTC`**）に累計機体評価数・最良 `cvar_10`・要確認件数・ロール状態・直近異常を送信する。
+- **how_verify**: Test: Webhook 遮断時の非ブロッキング継続、429 模擬バックオフ、HTTP タイムアウト上限・一時障害リトライ上限（最大 3 回後破棄＆ログ記録）テスト、通知先を読めない環境で警告を記録して探索を続けることのテスト、ログ/例外の秘密漏洩 0 件検査、クールダウン/日次書式テスト、およびクラウドを使う場合の停止・異常親凍結・課金警告の通知が届くことの確認で行う。
+- **updated_at**: `2027-01-02T08:02:13Z`
 
 ### REQ-SEC-001
 
@@ -141,7 +145,7 @@
 - **ipa_area**: `operations`
 - **why**: 任意の AI モデル・サブエージェント・人間・自動スクリプト・暴走する探索/計算プロセスのいずれかが規約（`AGENTS.md` 等）を無視・バイパスまたは誤操作しても、初期段階から構築した多層ハーネスで機械的に受け止めて被害を封じ込め、本流実装コードや物理基準値・検証データの汚染を防ぐため。
 - **what**: **Phase 0 最小 AI バイパス防壁（Stage 1 必須）および多層封じ込めハーネス完全版（Stage 2 拡張）** を二段階分割で規定する。個別検証ロジックや実行時閾値は `REQ-OPS-007` を単一正本（DRY）とし、Stage 1 個人開発で過剰負荷となる重厚ハーネスは Stage 2 へ送る一方、AI による評価系・ホールドアウトのバイパス防壁は Phase 0 で必須維持する。
-  - **(1) Phase 0 必須防壁・出口ゲート（Stage 1 必須・本流コードマージ前完了）**: ① GitHub Branch Ruleset（`RS-1`/`RS-2`：`master` 直 push/force-push 禁止、`Required approvals = 0`・`Code Owners = OFF`）に加え、評価系パス（`.github/workflows/**`, `tools/pr_ops.py`, ゲート用テスト）変更時は **AI 用 PAT の権限剥奪（`workflows:write = None`）＋`tools/pr_ops.py` の自動マージ拒否＋人間アカウントによる手動レビュー・マージ** を Phase 0 必須運用防壁とする、② 基本 CI（`ruff`/`mypy`/`pytest`＋無承認 `skipped`/`xfail` 増加 fail＋秘密スキャン＋`python3 -I` 実行維持、ワークフロー `permissions: contents: read` 固定・`pull_request_target` 禁止）、③ `holdout_final` のリポジトリおよび AI 作業ディレクトリからの物理分離、④ 既存 `tools/pr_ops.py` ガード（非 force-push・厳密 SHA マージ・保護ブランチ直 push 拒否）および `git worktree` 分離の稼働確認。これらが完了するまで、境界 1 以降の本流実装コード（`src/` 等）の `master` マージを禁止する。
-  - **(2) Stage 2 送り項目（完全封じ込め拡張）**: サーバ側強制承認（AI 用別アカウント移行時）、二重隔離 `git archive` Trusted Check / Untrusted Test 物理分離ハーネス、人間専用 SSH 署名鍵の `allowed_signers` CI 照合、および隔離環境での Layer 4 フル 6 系統故障注入スイートは Stage 2 へ先送りする。
+  - **(1) Phase 0 必須防壁・出口ゲート（Stage 1 必須・本流コードマージ前完了）**: ① GitHub Branch Ruleset（`RS-1`/`RS-2`：`master` 直 push/force-push 禁止、必須ステータスチェック）に加え、評価系パス（`.github/workflows/**`, `tools/pr_ops.py`, ゲート用テスト）変更時は **AI 用 PAT の権限剥奪（`workflows:write = None`）＋`tools/pr_ops.py` の自動マージ拒否＋人間アカウントによる手動レビュー・マージ** を Phase 0 必須運用防壁とする、② 基本 CI（`ruff`/`mypy`/`pytest`＋無承認 `skipped`/`xfail` 増加 fail＋秘密スキャン＋`python3 -I` 実行維持、ワークフロー `permissions: contents: read` 固定・`pull_request_target` 禁止）、③ `holdout_final` のリポジトリおよび AI 作業ディレクトリからの物理分離、④ 既存 `tools/pr_ops.py` ガード（非 force-push・厳密 SHA マージ・保護ブランチ直 push 拒否）および `git worktree` 分離の稼働確認。これらが完了するまで、境界 1 以降の本流実装コード（`src/` 等）の `master` マージを禁止する。
+  - **(2) Stage 2 送り項目（完全封じ込め拡張）**: サーバ側強制承認（AI 用別アカウント移行時；移行の時期は `OI-08`）、二重隔離 `git archive` Trusted Check / Untrusted Test 物理分離ハーネス、人間専用 SSH 署名鍵の `allowed_signers` CI 照合、および隔離環境での Layer 4 フル 6 系統故障注入スイートは Stage 2 へ先送りする。
 - **how_verify**: Test / Inspection: Phase 0 出口ゲートにて (1) Branch Ruleset（`RS-1`/`RS-2`）・AI 用 PAT 権限剥奪（`workflows:write = None`）および評価系パス変更時の `tools/pr_ops.py` 自動マージ拒否＋人間手動レビュー・マージ運用設定、(2) 基本 CI（`ruff`/`mypy`/`pytest`・`skipped`/`xfail` 増加 fail・秘密スキャン・`python3 -I`）の初回 green および違反注入時の FAIL 検知、(3) `holdout_final` のリポジトリ/AI 作業ディレクトリ外への物理分離確認、(4) 既存 `tools/pr_ops.py` ガードおよび `git worktree` 分離の稼働確認で合格判定する。
-- **updated_at**: `2026-12-31T13:00:00Z`
+- **updated_at**: `2027-01-02T03:47:21Z`

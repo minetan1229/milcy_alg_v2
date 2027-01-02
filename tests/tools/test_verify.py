@@ -454,12 +454,10 @@ def test_check_docs_gate_requirements_toc_handles_nested_badge_escaped_bang_and_
     (req_dir / "ガイダンス.md").write_text("# Guide\n", encoding="utf-8")
     (req_dir / "img.png").write_bytes(b"png")
 
-    nfd_name = unicodedata.normalize("NFD", "ガイダンス.md")
-    nfd_quoted = urllib.parse.quote(nfd_name)
     (req_dir / "main.md").write_text(
         "- [![badge](./img.png)](./badge_target.md)\n"
         "- \\![not-an-image](./escaped_target.md)\n"
-        f"- [guide](./{nfd_quoted})\n",
+        "- [guide](./ガイダンス.md)\n",
         encoding="utf-8",
     )
     rel_paths = [
@@ -467,8 +465,17 @@ def test_check_docs_gate_requirements_toc_handles_nested_badge_escaped_bang_and_
         "docs/要件定義/badge_target.md",
         "docs/要件定義/escaped_target.md",
         "docs/要件定義/ガイダンス.md",
+        "docs/要件定義/img.png",
     ]
     assert verify.check_docs_gate(tmp_path, rel_paths) == []
+
+    nfd_quoted = urllib.parse.quote(unicodedata.normalize("NFD", "ガイダンス.md"))
+    toc_errors = verify._check_requirements_toc(
+        tmp_path,
+        ["docs/要件定義/main.md", "docs/要件定義/ガイダンス.md"],
+        parsed_index={"docs/要件定義/main.md": [(1, f"- [guide](./{nfd_quoted})")]},
+    )
+    assert toc_errors == []
 
 
 def test_check_requirements_toc_fails_closed_when_index_unparsed(

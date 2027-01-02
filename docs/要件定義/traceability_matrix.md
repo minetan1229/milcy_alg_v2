@@ -28,7 +28,7 @@
 | `REQ-PHY-001` | FR | `must` | `both` | `boundary_1` | `REQ-DOM-002`, `REQ-SCP-004` | `-` | Gate A（並進/全角インパルス保存・慣性乗積規約）/ Gate A+ / Gate B・方式 (b) |
 | `REQ-PHY-002` | FR | `must` | `stage_1` | `boundary_1` | `REQ-DOM-004`, `REQ-PHY-001` | `CAL-001` | Stage 1 IN/OUT・大気・2 軸剛性（2/4 層 $I_{\text{eff}}$ 補間校正・地面効果感度確定） |
 | `REQ-PHY-003` | NFR | `should` | `both` | `boundary_1` | `REQ-PHY-001` | `-` | Stage 2 拡張メタデータ契約（`OI-03` 承認により `should` 調整） |
-| `REQ-PHY-004` | FR | `must` | `stage_1` | `boundary_1` | `REQ-PHY-002` | `CAL-001` | Morris→Sobol・アブレーション・計算内探索アブレーション＆簡易製造公差 UQ |
+| `REQ-PHY-004` | FR | `must` | `stage_1` | `boundary_1` | `REQ-PHY-002`, `REQ-DOM-006` | `CAL-001` | Morris→Sobol・アブレーション・計算内探索アブレーション＆簡易製造公差 UQ |
 | `REQ-PHY-005` | CON | `must` | `stage_1` | `boundary_3a` | `REQ-PHY-001`, `REQ-SCP-001` | `CAL-001`, `CAL-003` | 2 段階凍結・$k_{\text{fit}} \le 2$＆6-fold LOAO・正式再オープン $N_{\text{specimen}} \ge 5$ |
 | `REQ-EXP-001` | CON | `must` | `both` | `boundary_1` | `REQ-DOM-001` | `-` | 定番 6 機体・境界 2 対象 4 機固定（境界 1 台帳・印刷確認） |
 | `REQ-EXP-002` | CON | `must` | `stage_1` | `boundary_2` | `REQ-EXP-001`, `REQ-DAT-003` | `-` | 反復試行・別枠トリム・2 回平均ドリフト引退・+50% 予備機上限＆ITT 主解析 |
@@ -43,7 +43,7 @@
 | `REQ-RES-001` | NFR | `must` | `both` | `boundary_1` | `REQ-ENV-001` | `-` | 汎用ロール（`interactive`/`dedicated`） |
 | `REQ-RES-002` | NFR | `must` | `both` | `boundary_1` | `REQ-RES-001` | `-` | 絶対安全床 4 項目（固定チャンク簡易バッテリーポーリング） |
 | `REQ-RES-003` | NFR | `must` | `both` | `boundary_1` | `REQ-DAT-001`, `REQ-DAT-003` | `-` | 1 台完結・単一ライター・3 点一致 |
-| `REQ-RES-004` | NFR | `conditional_must` | `stage_1` | `boundary_3b` | `REQ-RES-003`, `REQ-PHY-005`, `REQ-SEC-001` | `CAL-002` | 境界 3-b 任意クラウドバースト時のみ発火 |
+| `REQ-RES-004` | NFR | `conditional_must` | `stage_1` | `boundary_3b` | `REQ-RES-003`, `REQ-PHY-005`, `REQ-SEC-001`, `REQ-OPS-003` | `CAL-002` | 境界 3-b 任意クラウドバースト時のみ発火 |
 | `REQ-RES-005` | NFR | `must` | `both` | `boundary_1` | `REQ-RES-003`, `REQ-PHY-001` | `-` | 再現性 4 ルール・TOST 許容基準 |
 | `REQ-RES-006` | NFR | `must` | `both` | `boundary_1` | `REQ-OPS-004`, `REQ-DAT-001` | `-` | RTO（クラッシュ 5 分・軽量コピー 30 分） |
 | `REQ-DAT-001` | NFR | `must` | `both` | `boundary_1` | `-` | `-` | 可搬データルート・4 領域隔離・リンク/ルート脱出多段拒否検査 |

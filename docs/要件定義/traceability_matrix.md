@@ -25,7 +25,7 @@
 | `REQ-DOM-005` | FR | `must` | `stage_1` | `boundary_1` | `REQ-DOM-001` | `CAL-001` | FRD/NED/`mivio` 単一座標規約（境界 3-a で 5 点初速ロック） |
 | `REQ-DOM-006` | FR | `must` | `stage_1` | `boundary_1` | `REQ-DOM-005` | `CAL-001` | 5 速度別 `cvar_10`・OOS 再評価・計算機内ベースライン比較（境界 3-b 本探索適用） |
 | `REQ-DOM-007` | CON | `must` | `stage_1` | `boundary_1` | `REQ-DOM-006` | `-` | CG/AC 目標ペナルティ禁止 |
-| `REQ-PHY-001` | FR | `must` | `both` | `boundary_1` | `REQ-DOM-002`, `REQ-SCP-004` | `-` | Gate A（並進/全角インパルス保存・慣性乗積規約）/ Gate A+ / Gate B・方式 (b) |
+| `REQ-PHY-001` | FR | `must` | `both` | `boundary_1` | `REQ-DOM-002`, `REQ-SCP-004`, `REQ-EXP-001` | `-` | Gate A（並進/全角インパルス保存・慣性乗積規約）/ Gate A+ / Gate B・方式 (b) |
 | `REQ-PHY-002` | FR | `must` | `stage_1` | `boundary_1` | `REQ-DOM-004`, `REQ-PHY-001` | `CAL-001` | Stage 1 IN/OUT・大気・2 軸剛性（2/4 層 $I_{\text{eff}}$ 補間校正・地面効果感度確定） |
 | `REQ-PHY-003` | NFR | `should` | `both` | `boundary_1` | `REQ-PHY-001` | `-` | Stage 2 拡張メタデータ契約（`OI-03` 承認により `should` 調整） |
 | `REQ-PHY-004` | FR | `must` | `stage_1` | `boundary_1` | `REQ-PHY-002` | `CAL-001` | Morris→Sobol・アブレーション・計算内探索アブレーション＆簡易製造公差 UQ |

@@ -2,7 +2,7 @@
 
 - `document_version`: `0.2.1`
 - `created_at`: `2027-01-01T01:37:00Z`
-- `updated_at`: `2027-01-02T10:59:00Z`
+- `updated_at`: `2027-01-02T11:45:00Z`
 - `normative`: `false`
 - `status`: `active`
 - `binding_role`: `guidance`（ユーザー明示指示による `AGENTS.md` L25 例外配置の非規範トラッカー。通常計画は `docs/plans/` 配置、`handoff_*.md` のような TBD 免除対象外。規範正本は [main.md](./main.md) 配下の `01`〜`06`・[traceability_matrix.md](./traceability_matrix.md)・[acceptance_checklist.md](./acceptance_checklist.md)）
@@ -43,7 +43,7 @@ pie showData
 
 ## 3. 終わっているところ（実在成果物）
 
-- **要件定義・追跡・引き継ぎ（`docs/要件定義/`）**: [main.md](./main.md)（v1.2.2 `in_review`）、規範 6 分冊（[01](./01_scope_and_roadmap.md)〜[06](./06_data_operations_security.md)、監査 14 PR 反映済み）、[traceability_matrix.md](./traceability_matrix.md)（全 53 ID 非循環 DAG）、[calibration_parameters.md](./calibration_parameters.md)（`CAL-001`〜`003`）、[glossary.md](./glossary.md)、[acceptance_checklist.md](./acceptance_checklist.md)、[open_issues.md](./open_issues.md)（`OI-01`〜`OI-11`）、[handoff_basic_design.md](./handoff_basic_design.md)、[handoff_experiment_protocol.md](./handoff_experiment_protocol.md)。
+- **要件定義・追跡・引き継ぎ（`docs/要件定義/`）**: [main.md](./main.md)（v1.2.2 `in_review`）、規範 6 分冊（[01](./01_scope_and_roadmap.md)〜[06](./06_data_operations_security.md)、監査 14 PR 反映済み）、[traceability_matrix.md](./traceability_matrix.md)（全 53 ID 非循環 DAG）、[calibration_parameters.md](./calibration_parameters.md)（`CAL-001`〜`003`）、[glossary.md](./glossary.md)、[acceptance_checklist.md](./acceptance_checklist.md)、[open_issues.md](./open_issues.md)（`OI-01`〜`OI-11`・`OI-51`〜`OI-53`）、[handoff_basic_design.md](./handoff_basic_design.md)、[handoff_experiment_protocol.md](./handoff_experiment_protocol.md)。
 - **開発規約・文書ガイド・初回 ADR**: [AGENTS.md](../../AGENTS.md)、[CONTRIBUTING.md](../../CONTRIBUTING.md)、[.agents/projects.md](../../.agents/projects.md)、[docs/documentation_guide.md](../documentation_guide.md)、[ADR テンプレート](../templates/adr.md)、[設計・計画テンプレート](../templates/design_or_plan.md)、[docs/adr/README.md](../adr/README.md)（初回 ADR 6 本: `20270101-01`〜`06`）、[pyproject.toml](../../pyproject.toml)、[.coderabbit.yaml](../../.coderabbit.yaml)、[.gitattributes](../../.gitattributes)。
 - **基本設計引き継ぎ（`docs/基本設計/`）**: [docs/基本設計/future.md](../基本設計/future.md)（要件定義から基本設計以降の How・5 設計領域・段階的確定順を分離し託した設計インプット文書。`docs/基本設計/main.md` 本体は PoC 実測後に確定予定）。
 - **検証基盤・CI・PR 運用 CLI（`tools/`・`.github/workflows/`）**: [tools/verify.py](../../tools/verify.py)、[.github/workflows/verify.yml](../../.github/workflows/verify.yml)（`verify-ci`）、[tools/pr_ops.py](../../tools/pr_ops.py)＋[tools/github_pr/merge_guard.py](../../tools/github_pr/merge_guard.py)（評価系・規範パス自動マージ fail-closed 拒否）、[tools/knowledge.py](../../tools/knowledge.py)、[tools/README.md](../../tools/README.md)、および `tests/tools/`（214 テスト合格）。

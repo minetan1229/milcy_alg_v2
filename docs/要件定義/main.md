@@ -2,7 +2,7 @@
 
 - `document_version`: `1.2.2`
 - `created_at`: `2026-12-21T15:54:00Z`
-- `updated_at`: `2027-01-01T20:18:00Z`
+- `updated_at`: `2027-01-02T11:45:00Z`
 - `status`: `in_review`
 - `scope`: 要件定義のみ（内部クラス設計・データストア実装・数値ソルバ詳細設計・実験手順細則は非規範の引き継ぎ文書へ分離。実行環境制約・機械的検証境界・外部連携契約のみ規範文書に含める）
 - `target_repository`: `https://github.com/minetan1229/milcy_alg_v2`
@@ -24,7 +24,7 @@
 
 | file | role | contents |
 | --- | --- | --- |
-| [01_scope_and_roadmap.md](./01_scope_and_roadmap.md) | 要件（スコープ） | `REQ-SCP-001`〜`008`（8 件）：学術貢献・Phase 0＋3 層境界・構造分離・予算カウンタ・クリーンルーム移行・ライセンス・二段階公開パッケージ（`must`） |
+| [01_scope_and_roadmap.md](./01_scope_and_roadmap.md) | 要件（スコープ） | `REQ-SCP-001`〜`008`（8 件）：学術貢献・Phase 0＋3 層境界・構造分離・予算カウンタ・クリーンルーム移行・ライセンス・二段階公開パッケージ（`must`。`REQ-SCP-005` のみ `should`：`OI-03`） |
 | [02_aircraft_domain.md](./02_aircraft_domain.md) | 要件（機体ドメイン） | `REQ-DOM-001`〜`007`（7 件）：A4 80 g/m² 固定・直線折りトポロジー・製作性上限・スプリングバック分離・単一座標規約・主目的 $\text{CVaR}_{10}$・CG/AC 方針 |
 | [03_physics_and_gates.md](./03_physics_and_gates.md) | 要件（物理・ゲート） | `REQ-PHY-001`〜`005`（5 件）：Gate A/A+/B・Stage 1 IN/OUT 境界・Stage 2 拡張契約・感度分析/アブレーション・2 段階フリーズ |
 | [04_experiment_and_print.md](./04_experiment_and_print.md) | 要件（実機・印刷） | `REQ-EXP-001`〜`006`, `REQ-PRT-001`〜`002`（8 件）：定番 6 機体・反復試行/引退・環境統制・無効試行/最小スレート・iPad 撮影・`mivio`＋2 次 OLS・A4 印刷パック |
@@ -34,7 +34,7 @@
 | [calibration_parameters.md](./calibration_parameters.md) | 横断管理（校正） | Category B 意図的 `TBD` 3 項目（`CAL-001`〜`003`）と凍結契約 |
 | [glossary.md](./glossary.md) | 横断管理（用語・記号） | 用語定義・物理記号単一正本・`data_zone`×`phase_tag`×`scenario_mode` 対応表・RPO 3 階層 |
 | [acceptance_checklist.md](./acceptance_checklist.md) | 横断管理（受入） | Phase 0＋Stage 1 ゲート別 ID 参照チェックリスト（全 50 `REQ-*`＋3 `CAL-*` 100% 網羅） |
-| [open_issues.md](./open_issues.md) | 横断管理（未決・リスク） | 未決事項・仮定事項・リスク管理台帳（分類 B `[仮定/要確認]`・分類 C `[人間判断必須]` の `OI-01`〜`OI-11` 一元管理） |
+| [open_issues.md](./open_issues.md) | 横断管理（未決・リスク） | 未決事項・仮定事項・リスク管理台帳（分類 B `[仮定/要確認]`・分類 C `[人間判断必須]` の `OI-01`〜`OI-11`・`OI-51`〜`OI-53` 一元管理） |
 
 ## 文書構成インデックス（非規範・引き継ぎ退避文書）
 

@@ -8,7 +8,7 @@
 | --- | --- |
 | `Phase 0 / 3 層境界（案 B-2 改）` | 本流実装前に最小機械ガードレールを敷く **Phase 0**、実機 0 投で全機能を垂直スライス段階検収する **境界 1（`provisional`）**、定番 4 機 12〜24 投で構造異常だけ確認する **境界 2（`Smoke Gate` / `smoke_only`）**、厳密 6 機体本計測・本探索・独立ホールドアウト＆対決を集約する **境界 3（3-a/3-b/3-c、`calibrated`）** の進行構造。 |
 | `多層封じ込めハーネス（Containment Harness）` | 実行主体（人間・任意 AI・サブエージェント・スクリプト・計算プロセス）の規約無視や暴走を受け止める段階的防壁基盤（`REQ-OPS-008`）。Stage 1 Phase 0 では **最小 AI バイパス防壁**（`RS-1`/`RS-2`・AI 用 PAT `workflows:write = None`・評価系パス変更時の `tools/pr_ops.py` 自動マージ拒否＋人間手動レビュー/マージ・基本 CI・`holdout_final` 物理分離・`git worktree` 分離）を必須稼働させ、二重隔離 `git archive` Trusted Base 分離・SSH `allowed_signers` 照合・Layer 4 フル 6 系統故障注入スイートは Stage 2 へ拡張分離する。個別検証仕様の正本は `REQ-OPS-007` とする。 |
-| `Gate A / Gate A+ / Gate B` | **Gate A**（FP64 無空力保存則・散逸仕事・短時間対称性）、**Gate A+**（実機前必須の古典解析解 4 点・単一要素感度符号マトリクス・独立縦 2D 剛体 3DoF 検算）、**Gate B**（探索時 FP32 発散/エネルギー超過棄却＋代表機 FP64 パリティ）の 3 段階数値検証ゲート。 |
+| `Gate A / Gate A+ / Gate B` | **Gate A**（FP64 無空力保存則・散逸仕事・短時間対称性）、**Gate A+**（実機前必須の古典解析解 4 点・単一要素感度符号マトリクス・独立縦 2D 剛体 3DoF 検算）、**Gate B**（探索時 FP32 発散/エネルギー超過棄却＋定番 6 機体の FP64 パリティ）の 3 段階数値検証ゲート。 |
 | `cal_set_hash` | 境界 3-a で確定凍結した `CAL-001`〜`003` および外部校正定数ファイルの統合 SHA-256 ハッシュ。RFC 8785 JCS（§3.2.3：ASCII キー限定時は非 ASCII キーを Fail Fast 拒否、非限定時は UTF-16 コード単位順ソート必須；§3.2.2.3：IEEE 754 最短ラウンドトリップ・`-0.0`→`0`・`NaN`/`±Infinity` 拒否）準拠シリアライザを用い、重複 JSON キーを Fail Fast 拒否する。UTF-8 テキスト形式の外部校正ファイルはデコード前生バイト列で先頭 UTF-8 BOM（`0xEF 0xBB 0xBF`）を Fail Fast 拒否したうえで LF 正規化（`\r\n`→`\n`、単独 `\r` 拒否）後の小文字 64 桁 hex SHA-256 ダイジェストを JCS 対象オブジェクトへ格納し、Windows/Linux ゴールデン一致テストで担保する。 |
 | `mivio` | 60fps 以上 CFR 動画から PTS 昇順で滞空時間（11 列 TSV/CSV）およびサイドカー JSON（`schema_version`, `cfr_valid`, `pts_anomaly_frames`, `scale_px_per_m`, SAR 補正済生クリック座標 $(x_{\text{img}}, y_{\text{img}})$・$\theta_0$ 算出元・PTS）を出力する独立外部計測ツール（Python 本体側で 2 次 OLS を正本算出）。 |
 | `cvar_10` / $\text{CVaR}_{10}$ | Conditional Value at Risk（下位 10% 平均）。昇順ソート＋非整数端数の線形補間による直接平均で定義し（$N \ge 10$ 前提・本体非クランプ）、Stage 1 では 5 速度別 $\text{CVaR}_{10}$ を重み付き平均する。データ/ログキーは `cvar_10` を使用する。 |
@@ -54,6 +54,6 @@
 | Phase 0（境界 0：`phase_0a`＝機械的ガードレール・CI 基盤・最小 AI バイパス防壁整備、`phase_0b`＝追補運用整備［割当要件がない場合は `phase_0a` 出口ゲート達成で境界 1 移行可；完全封じ込め拡張は Stage 2 送り］） | `n/a`（本流データ未生成） | `phase_0` | `n/a` | 禁止（実行拒否） |
 | 境界 1（Offline / Provisional） | `provisional` | `provisional` | `provisional` | 禁止（実行拒否） |
 | 境界 2（Smoke Gate） | `smoke_only` | `smoke_checked` | `smoke_provisional` | 禁止（実行拒否） |
-| 境界 3-a（Calibrated 確立） | `calibrated_fit` | `calibrated` | `calibrated` | 未解禁（Unlock 準備） |
+| 境界 3-a（Calibrated 確立） | `calibrated_fit` | `calibrated` | `calibrated` | 未解禁（Unlock 準備。`OI-51` の解禁前スモークのみ例外） |
 | 境界 3-b（本探索） | `calibrated_fit` | `calibrated` | `calibrated` | Unlock 4/4 で解禁 |
 | 境界 3-c（独立検証・対決） | `holdout_final` | `calibrated` | `calibrated` | 不要（実機・最終評価） |

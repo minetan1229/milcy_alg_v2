@@ -2,7 +2,7 @@
 
 - `document_version`: `1.3.0`
 - `created_at`: `2026-12-21T15:54:00Z`
-- `updated_at`: `2027-01-02T08:02:13Z`
+- `updated_at`: `2027-01-02T08:52:54Z`
 - `status`: `in_review`
 - `scope`: 要件定義のみ（内部クラス設計・データストア実装・数値ソルバ詳細設計・実験手順細則は非規範の引き継ぎ文書へ分離。実行環境制約・機械的検証境界・外部連携契約のみ規範文書に含める）
 - `target_repository`: `https://github.com/minetan1229/milcy_alg_v2`

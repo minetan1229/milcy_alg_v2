@@ -2,7 +2,7 @@
 
 - `document_version`: `1.3.0`
 - `created_at`: `2026-12-21T15:54:00Z`
-- `updated_at`: `2027-01-02T08:52:54Z`
+- `updated_at`: `2027-01-02T09:29:56Z`
 - `status`: `in_review`
 - `scope`: 要件定義のみ（内部クラス設計・データストア実装・数値ソルバ詳細設計・実験手順細則は非規範の引き継ぎ文書へ分離。実行環境制約・機械的検証境界・外部連携契約のみ規範文書に含める）
 - `target_repository`: `https://github.com/minetan1229/milcy_alg_v2`
@@ -58,7 +58,7 @@
 
 ## 本書の目的・読み方・表記規約
 
-本書は ISO/IEC/IEEE 29148 および IPA 非機能要求グレード 6 分野（`availability`・`performance`・`operations`・`migration`・`security`・`environment`）に基づき、`milcy_alg_v2` の全要件（50 `REQ-*`＋3 `CAL-*`）を **1 要件＝1 受入単位** の粒度で定義する目次ハブである。1 つの要件の中で独立に合否が決まる条件は、括弧番号の枝番（例: `REQ-PHY-001` (1a)）で区切り、枝番ごとに合否を記録する。要件は、すべての枝番が合格したときに合格とする（[traceability_matrix.md](./traceability_matrix.md) で `should` とした枝番は、見送りと理由を記録すれば除く）。研究の仮説を確かめる要件（`REQ-SCP-001` (7a) の論文ゲートと `REQ-SCP-002` の優越性検定）は、仮説が成り立ったかどうかによらず、登録した手順で判定し、結果を確定して報告したときに合格とする。次の段階へ進む条件である Smoke Gate と MVP ゲートは、基準に届いたときだけ合格とする。
+本書は ISO/IEC/IEEE 29148 および IPA 非機能要求グレード 6 分野（`availability`・`performance`・`operations`・`migration`・`security`・`environment`）に基づき、`milcy_alg_v2` の全要件（50 `REQ-*`＋3 `CAL-*`）を **1 要件＝1 受入単位** の粒度で定義する目次ハブである。1 つの要件の中で独立に合否が決まる条件は、括弧番号の枝番（例: `REQ-PHY-001` (1a)）で区切り、枝番ごとに合否を記録する。要件は、すべての枝番が合格したときに合格とする（[traceability_matrix.md](./traceability_matrix.md) で `should` とした枝番は、見送りと理由を記録すれば除く。Stage 2 へ送ると書いた枝番は含めない）。研究の仮説を確かめる要件（`REQ-SCP-001` (7a) の論文ゲートと `REQ-SCP-002` の優越性検定）は、仮説が成り立ったかどうかによらず、登録した手順で判定し、結果を確定して報告したときに合格とする。その記録では、要件の合否と、仮説の判定（達成・未達・判定できない）を分けて書く。次の段階へ進む条件である Smoke Gate と MVP ゲートは、基準に届いたときだけ合格とする。
 
 - 各要件は 2W1H（`why`＝理由・背景、`what`＝検証可能な必須仕様、`how_verify`＝検証手段と定量的合格基準）のフラットな見出し＋箇条書き形式で記述する（原則 1 項目 1 行、3 サブ項目以上のみ 2 段目展開、最大ネスト 2 段）。
 - `ipa_area` は、研究要件（RES）と機能要件（FR）には `n/a` を付け、非機能要件（NFR）には IPA 6 分野のいずれかを付ける。制約（CON）には、関係する分野があればその分野を、なければ `n/a` を付ける。枝番だけが別の分野に当たるときは、その番号と分野をかっこ書きで添える。種別・優先度・対象 Stage・初回必須通過境界（`exit_boundary`）・実装依存 DAG（`depends_on`）・校正凍結依存（`cal_depends_on`）は [traceability_matrix.md](./traceability_matrix.md) に集約する。

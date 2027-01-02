@@ -37,10 +37,9 @@
 
 ## 文書構成インデックス（非規範・引き継ぎ退避文書）
 
-以下 3 ファイルは `normative: false` であり、要件定義の凍結ロック対象外とする（`handoff_*.md` の 2 件は `status: deferred_handover` の引き継ぎ退避文書、[`todo.md`](./todo.md) は `AGENTS.md` L25 例外配置の進捗トラッカー［TBD 免除対象外］）。
+以下 2 ファイルは `normative: false`・`status: deferred_handover` であり、要件定義の凍結ロック対象外とする。後続の基本設計および実験計画フェーズで参照・確定する。
 
 | file | role | contents |
 | --- | --- | --- |
 | [handoff_basic_design.md](./handoff_basic_design.md) | 非規範（基本設計退避） | リファレンス検証環境例、物理・最適化・ソフトウェア・CI・運用詳細の基本設計申し送り事項 |
 | [handoff_experiment_protocol.md](./handoff_experiment_protocol.md) | 非規範（実験計画退避） | 計測開始前事前登録凍結項目（統計検定・初速レンジ・共分散等）および現場運用参考手順 |
-| [todo.md](./todo.md) | 非規範（進捗・検証 ToDo） | `master` 時点の実在成果物・アーキテクチャ検証 18 項目・優先順位付き ToDo（TBD 免除対象外） |

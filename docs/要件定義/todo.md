@@ -2,7 +2,7 @@
 
 - `document_version`: `0.2.1`
 - `created_at`: `2027-01-01T01:37:00Z`
-- `updated_at`: `2027-01-02T08:02:13Z`
+- `updated_at`: `2027-01-02T09:29:56Z`
 - `normative`: `false`
 - `status`: `active`
 - `binding_role`: `guidance`（ユーザー明示指示による `AGENTS.md` L25 例外配置の非規範トラッカー。通常計画は `docs/plans/` 配置、`handoff_*.md` のような TBD 免除対象外。規範正本は [main.md](./main.md) 配下の `01`〜`06`・[traceability_matrix.md](./traceability_matrix.md)・[acceptance_checklist.md](./acceptance_checklist.md)）
@@ -108,7 +108,7 @@ pie showData
 
 - [ ] `[人間]` A4 100% 印刷パック検品（`REQ-PRT-001`/`002`, `100.0 mm ± 0.5 mm`）→ 境界 2 Smoke Gate（定番 4 機 12〜24 投、`smoke_only` 隔離）→ 境界 3-a 本計測（24 時間順化・定番 6 機）を実施する
 - [ ] `[AI/実装・人間]` 境界 3-a 実測解析（`REQ-PHY-002`: 2 層/4 層 $n \ge 3$ の $I_{\text{eff}}$ 校正・地面効果 3 成分オフライン感度、`REQ-PHY-004`: Morris→Sobol・$\sigma_{t,\text{floor}}$ 打ち切り、`REQ-PHY-005`: $k_{\text{fit}} \le 2$・リークなし 6-fold LOAO・レバレッジ $h_{ii}$/条件数検査・正式再オープン $N_{\text{specimen}} \ge 5$）を実行し、`CAL-001`（3-a 凍結時）・`CAL-002`（3-a 完了〜3-b 開始前：SESOI 整合の相対改善率目標＋最小絶対秒ガード）・`CAL-003`（3-a/3-c 各実機テスト完了時）を確定する（[calibration_parameters.md](./calibration_parameters.md)）
-- [ ] `[AI/実装・人間]` **境界 3-b 条件付き（`REQ-RES-004` クラウドバースト発動時のみ。単機完走時はスキップ可）**：`calibrated` 再ベンチマークで `usd_cap` 等 6 上限（Unlock 4/4 ③）を確定し、一次防波堤（プリペイド残高/課金ハード上限/デッドマン TTL）・最短 TTL 自動 `destroy` 実動作スモーク（Unlock 4/4 ④）・`usd_spent`/資源カウンタ巻き戻り防止テスト・Vast.ai `destroy`/請求 API および Webhook（`REQ-OPS-005`）のバックオフ/冪等性/障害注入テスト・クラウド起動定義（`4-3`）を整備する
+- [ ] `[AI/実装・人間]` **境界 3-b 条件付き（`REQ-RES-004` クラウドバースト発動時のみ。単機完走時はスキップ可。ただし手元の 3 上限の確定は単機でも必須；`REQ-RES-003` (5)）**：`calibrated` 再ベンチマークで `usd_cap` 等 6 上限（Unlock 4/4 ③）を確定し、一次防波堤（プリペイド残高/課金ハード上限/デッドマン TTL）・最短 TTL 自動 `destroy` 実動作スモーク（Unlock 4/4 ④）・`usd_spent`/資源カウンタ巻き戻り防止テスト・Vast.ai `destroy`/請求 API および Webhook（`REQ-OPS-005`）のバックオフ/冪等性/障害注入テスト・クラウド起動定義（`4-3`）を整備する
 
 ## 6. 個人研究・物理バッチ基盤としての YAGNI 線引きと未検証事項
 

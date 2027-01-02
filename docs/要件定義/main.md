@@ -2,7 +2,7 @@
 
 - `document_version`: `1.2.2`
 - `created_at`: `2026-12-21T15:54:00Z`
-- `updated_at`: `2027-01-01T18:10:00Z`
+- `updated_at`: `2027-01-01T20:18:00Z`
 - `status`: `in_review`
 - `scope`: 要件定義のみ（内部クラス設計・データストア実装・数値ソルバ詳細設計・実験手順細則は非規範の引き継ぎ文書へ分離。実行環境制約・機械的検証境界・外部連携契約のみ規範文書に含める）
 - `target_repository`: `https://github.com/minetan1229/milcy_alg_v2`
@@ -12,7 +12,7 @@
 
 ## 本書の目的・読み方・表記規約
 
-本書は ISO/IEC/IEEE 29148 および IPA 非機能要求グレード 6 分野（`availability`・`performance`・`operations`・`migration`・`security`・`environment`）に基づき、`milcy_alg_v2` の全要件（50 `REQ-*`＋3 `CAL-*`）を **1 要件＝1 テスト単位** の粒度で定義する目次ハブである。
+本書は ISO/IEC/IEEE 29148 および IPA 非機能要求グレード 6 分野（`availability`・`performance`・`operations`・`migration`・`security`・`environment`）に基づき、`milcy_alg_v2` の全要件（50 `REQ-*`＋3 `CAL-*`）を **1 要件＝1 テスト単位** の粒度で定義する目次ハブである（複合要件 7 件［`OI-04` 承認済］は既存 53 ID 体系を維持し、テスト・受入管理側でサブチェック項目番号により 1 テスト単位へ分解管理する）。
 
 - 各要件は 2W1H（`why`＝理由・背景、`what`＝検証可能な必須仕様、`how_verify`＝検証手段と定量的合格基準）のフラットな見出し＋箇条書き形式で記述する（原則 1 項目 1 行、3 サブ項目以上のみ 2 段目展開、最大ネスト 2 段）。
 - 非機能要件（`NFR`）には IPA 6 分野のいずれかを必須付与する。機能要件（`FR`）・研究制約（`CON`）は原則 `ipa_area: n/a` とし、品質特性（`security`・`migration`・`operations`・`environment`・`performance` 等）の横断管理上分類が有用な項目に限り該当 IPA 分野の付与を許容する。種別・優先度・対象 Stage・初回必須通過境界（`exit_boundary`）・実装依存 DAG（`depends_on`）・校正凍結依存（`cal_depends_on`）は [traceability_matrix.md](./traceability_matrix.md) に集約する。

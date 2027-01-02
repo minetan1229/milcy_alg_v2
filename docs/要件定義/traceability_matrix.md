@@ -14,7 +14,7 @@
 | `REQ-SCP-002` | RES | `must` | `stage_1` | `boundary_3c` | `REQ-SCP-001`, `REQ-EXP-002`, `REQ-EXP-004`, `REQ-PHY-005` | `-` | 方向性 $\Delta_{\text{HL}} > 0$・ITT 主解析固定・`structural_unreliable` 除外・Blinded SSR 有限標本補正 |
 | `REQ-SCP-003` | CON | `must` | `both` | `phase_0a` | `-` | `-` | Phase 0a/0b＋3 層境界ロードマップ（全境界で継続適用） |
 | `REQ-SCP-004` | CON | `must` | `both` | `phase_0a` | `-` | `-` | 構造分離 5 原則（境界 1 以降で実コード静的検査有効化） |
-| `REQ-SCP-005` | CON | `must` | `stage_1` | `boundary_3b` | `REQ-SCP-001`, `REQ-DOM-006` | `CAL-002` | 2 系統予算カウンタ・同一エポック停滞不変条件・高度手法解禁 |
+| `REQ-SCP-005` | CON | `should` | `stage_1` | `boundary_3b` | `REQ-SCP-001`, `REQ-DOM-006` | `CAL-002` | 2 系統予算カウンタ・同一エポック停滞不変条件・高度手法解禁（`OI-03` 承認により `should` 調整） |
 | `REQ-SCP-006` | CON | `must` | `both` | `phase_0a` | `-` | `-` | v1 クリーンルーム移行境界 |
 | `REQ-SCP-007` | CON | `must` | `both` | `phase_0a` | `-` | `-` | SPDX 許可リスト・Eigen 直接依存禁止・全 TU `-DEIGEN_MPL2_ONLY` |
 | `REQ-SCP-008` | FR | `must` | `stage_1` | `boundary_3c` | `REQ-SCP-007`, `REQ-DAT-003` | `-` | 論文再現パッケージ二段階公開（3-c 再現＋秘密スキャン必須、投稿時ライセンス/DOI） |
@@ -27,7 +27,7 @@
 | `REQ-DOM-007` | CON | `must` | `stage_1` | `boundary_1` | `REQ-DOM-006` | `-` | CG/AC 目標ペナルティ禁止 |
 | `REQ-PHY-001` | FR | `must` | `both` | `boundary_1` | `REQ-DOM-002`, `REQ-SCP-004` | `-` | Gate A（並進/全角インパルス保存・慣性乗積規約）/ Gate A+ / Gate B・方式 (b) |
 | `REQ-PHY-002` | FR | `must` | `stage_1` | `boundary_1` | `REQ-DOM-004`, `REQ-PHY-001` | `CAL-001` | Stage 1 IN/OUT・大気・2 軸剛性（2/4 層 $I_{\text{eff}}$ 補間校正・地面効果感度確定） |
-| `REQ-PHY-003` | NFR | `must` | `both` | `boundary_1` | `REQ-PHY-001` | `-` | Stage 2 拡張メタデータ契約 |
+| `REQ-PHY-003` | NFR | `should` | `both` | `boundary_1` | `REQ-PHY-001` | `-` | Stage 2 拡張メタデータ契約（`OI-03` 承認により `should` 調整） |
 | `REQ-PHY-004` | FR | `must` | `stage_1` | `boundary_1` | `REQ-PHY-002` | `CAL-001` | Morris→Sobol・アブレーション・計算内探索アブレーション＆簡易製造公差 UQ |
 | `REQ-PHY-005` | CON | `must` | `stage_1` | `boundary_3a` | `REQ-PHY-001`, `REQ-SCP-001` | `CAL-001`, `CAL-003` | 2 段階凍結・$k_{\text{fit}} \le 2$＆6-fold LOAO・正式再オープン $N_{\text{specimen}} \ge 5$ |
 | `REQ-EXP-001` | CON | `must` | `both` | `boundary_1` | `REQ-DOM-001` | `-` | 定番 6 機体・境界 2 対象 4 機固定（境界 1 台帳・印刷確認） |

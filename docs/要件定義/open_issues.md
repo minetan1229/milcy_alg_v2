@@ -3,7 +3,7 @@
 上位目次: [main.md](./main.md) / 追跡: [traceability_matrix.md](./traceability_matrix.md) / 校正パラメータ: [calibration_parameters.md](./calibration_parameters.md)
 
 - `document_version`: `1.2.2`
-- `updated_at`: `2027-01-02T10:59:00Z`
+- `updated_at`: `2027-01-02T11:30:00Z`
 - `normative`: `true`（規範横断管理台帳。本台帳に登録された `OI-*` は対応するブロッカー境界の突入前に人間オーナーが確定・クローズする）
 
 ## 1. 運用ルール
@@ -23,7 +23,7 @@
 | `OI-04` | `C` | `closed` | `boundary_1` | 人間オーナー | `REQ-PHY-001`, `REQ-OPS-007`, `REQ-EXP-006`, `REQ-DOM-006`, `REQ-RES-004`, `REQ-OPS-003`, `REQ-PHY-005` | 複合要件 7 件は 53 ID 体系維持＋テスト側サブ項目番号管理で承認済（`main.md` 反映済） |
 | `OI-05` | `C` | `open` | `boundary_1`〜`3b` | 人間オーナー | `REQ-SCP-001/005`, `REQ-DOM-002/003/005/006`, `REQ-PHY-001/002/005`, `REQ-EXP-002/003/006`, `REQ-ENV-001`, `REQ-RES-002/004/005`, `REQ-OPS-001/003` | 非 Category B 委譲閾値（`handoff_*.md` 退避全項目）の境界別凍結承認 |
 | `OI-06` | `C` | `open` | `boundary_2` | 人間オーナー | `REQ-EXP-004`, `REQ-SCP-008`, `REQ-SEC-001` | 公開代表動画サンプルの本人顔・口頭宣言音声の無音化・マスク・同意方針 |
-| `OI-07` | `C` | `open` | `boundary_2` | 人間オーナー | `REQ-PHY-002`, `REQ-EXP-003`, `REQ-EXP-006`, `REQ-RES-004`, `REQ-SEC-001` | 外部データセット・`mivio` ライセンス、時間貸し会場規約、Vast.ai 利用規約の法務確認 |
+| `OI-07` | `C` | `open` | `boundary_2` | 人間オーナー | `REQ-SCP-007`, `REQ-PHY-002`, `REQ-EXP-003`, `REQ-EXP-006`, `REQ-RES-004`, `REQ-SEC-001` | 外部データセット・`mivio` ライセンス、時間貸し会場規約、Vast.ai 利用規約の法務確認 |
 | `OI-08` | `C` | `open` | `boundary_3a` | 人間オーナー | `REQ-EXP-002`, `REQ-EXP-003`, `REQ-EXP-005`, `REQ-DAT-005` | 個人 1 名実機 900〜1,700 投の作業時間上限および時間超過時の縮小方針・データ保持期間 |
 | `OI-09` | `C` | `open` | `boundary_1` | 人間オーナー | `REQ-EXP-006` | 外部ツール `mivio` 11 列 TSV/CSV およびサイドカー JSON 後半 3 項目・欠損値表現の確定（疎通 PoC 連動） |
 | `OI-10` | `B` | `closed` | `phase_0a`〜`boundary_3c` | 人間オーナー | `REQ-SCP-008`, `REQ-EXP-005`, `REQ-RES-001/002/004/006`, `REQ-DAT-002`, `REQ-OPS-007`, `REQ-SEC-001` | 非機能・運用基準 `OI-10a`〜`10h` を Stage 1 初期ベースラインとして承認済（各境界実測で乖離時のみ改訂） |
@@ -104,7 +104,7 @@
 
 ### OI-07: 外部データ・ツール・会場・クラウドの法務／規約確認（`C`）
 
-- **対象要件**: [REQ-PHY-002](./03_physics_and_gates.md#req-phy-002), [REQ-EXP-003](./04_experiment_and_print.md#req-exp-003), [REQ-EXP-006](./04_experiment_and_print.md#req-exp-006), [REQ-RES-004](./05_runtime_and_compute.md#req-res-004), [REQ-SEC-001](./06_data_operations_security.md#req-sec-001)
+- **対象要件**: [REQ-SCP-007](./01_scope_and_roadmap.md#req-scp-007), [REQ-PHY-002](./03_physics_and_gates.md#req-phy-002), [REQ-EXP-003](./04_experiment_and_print.md#req-exp-003), [REQ-EXP-006](./04_experiment_and_print.md#req-exp-006), [REQ-RES-004](./05_runtime_and_compute.md#req-res-004), [REQ-SEC-001](./06_data_operations_security.md#req-sec-001)
 - **課題**: 低 Re 参照風洞データセットの再配布可否、`mivio` の利用・同梱条件、時間貸し屋内会場の撮影・照明・機体投射（Stage 2 の `15–22 m/s` 含む）規約、およびクラウドプロバイダ（Vast.ai 等）の `destroy` 後データ消去保証・利用規約の確認が未完了である。
 - **選択肢とトレードオフ**:
   - 案 1（推奨）: 外部データセットは原本再配布せず取得元 URL・引用情報・ハッシュ検証手順のみ公開パッケージへ同梱し、会場規約・クラウド規約は各利用開始前にチェックリストで人間確認する。メリット: 著作権・施設トラブルを確実に回避できる。デメリット: 第三者再現時に外部データ手動取得が必要になる場合がある。

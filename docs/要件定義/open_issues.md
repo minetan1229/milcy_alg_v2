@@ -3,7 +3,7 @@
 上位目次: [main.md](./main.md) / 追跡: [traceability_matrix.md](./traceability_matrix.md) / 校正パラメータ: [calibration_parameters.md](./calibration_parameters.md)
 
 - `document_version`: `1.2.2`
-- `updated_at`: `2027-01-01T18:20:00Z`
+- `updated_at`: `2027-01-02T10:59:00Z`
 - `normative`: `true`（規範横断管理台帳。本台帳に登録された `OI-*` は対応するブロッカー境界の突入前に人間オーナーが確定・クローズする）
 
 ## 1. 運用ルール
@@ -26,7 +26,7 @@
 | `OI-07` | `C` | `open` | `boundary_2` | 人間オーナー | `REQ-PHY-002`, `REQ-EXP-003`, `REQ-EXP-006`, `REQ-RES-004`, `REQ-SEC-001` | 外部データセット・`mivio` ライセンス、時間貸し会場規約、Vast.ai 利用規約の法務確認 |
 | `OI-08` | `C` | `open` | `boundary_3a` | 人間オーナー | `REQ-EXP-002`, `REQ-EXP-003`, `REQ-EXP-005`, `REQ-DAT-005` | 個人 1 名実機 900〜1,700 投の作業時間上限および時間超過時の縮小方針・データ保持期間 |
 | `OI-09` | `C` | `open` | `boundary_1` | 人間オーナー | `REQ-EXP-006` | 外部ツール `mivio` 11 列 TSV/CSV およびサイドカー JSON 後半 3 項目・欠損値表現の確定（疎通 PoC 連動） |
-| `OI-10` | `B` | `closed` | `phase_0a` / `boundary_1` | 人間オーナー | `REQ-SCP-008`, `REQ-EXP-005`, `REQ-RES-001/002/004/006`, `REQ-DAT-002`, `REQ-OPS-007`, `REQ-SEC-001` | 非機能・運用基準 `OI-10a`〜`10h` を Stage 1 初期ベースラインとして承認済（各境界実測で乖離時のみ改訂） |
+| `OI-10` | `B` | `closed` | `phase_0a`〜`boundary_3c` | 人間オーナー | `REQ-SCP-008`, `REQ-EXP-005`, `REQ-RES-001/002/004/006`, `REQ-DAT-002`, `REQ-OPS-007`, `REQ-SEC-001` | 非機能・運用基準 `OI-10a`〜`10h` を Stage 1 初期ベースラインとして承認済（各境界実測で乖離時のみ改訂） |
 | `OI-11` | `C` | `open` | `boundary_2` / `stage_2_start` | 人間オーナー | `REQ-DAT-004`, `REQ-SEC-001`, `REQ-OPS-007/008` | AI 用別アカウント移行の発動トリガ、および非公開アーカイブ動画への第三者誤混入時の追記専用例外・マスキング手順 |
 
 ## 3. 詳細と意思決定オプション
@@ -144,6 +144,7 @@
 | `OI-10f` | `REQ-SCP-008` | 論文再現パッケージ代表サンプルは標準 CPU 環境（GPU 任意）で完結・想定所要時間/メモリ目安を README 明記 | `boundary_3c` | 境界 3-c 再現スクリプト通し実行の CPU 実測時間・メモリを確認し、上限目安を確定記載 |
 | `OI-10g` | `REQ-RES-001`, `REQ-RES-006`, `REQ-DAT-002` | 2 時間負荷試験後半 1 時間 RSS 増加 `<= 5%`・軽量コピー規模目安 `<= 10 GB`・カタログ代表照会目安 `<= 1 秒` | `boundary_1` | 境界 1 単機負荷試験・カタログ単体試験・RTO 訓練の実測値で妥当性を確認し確定 |
 | `OI-10h` | `REQ-EXP-005` | 境界 1 ブラー/フリッカー非発生の定量目安（エッジ幅増大なし・フレーム間背景輝度変動率 `<= 2%`） | `boundary_1` | 境界 1 照明・撮影試験クリップの実測輝度変動・エッジ幅を確認し確定 |
+- **ステータス / 境界別運用ルール**: 親 `OI-10` は Stage 1 初期ベースラインとして人間オーナー承認済（`closed`）。各境界ゲート（`phase_0a` / `boundary_1` / `boundary_2` / `boundary_3b` / `boundary_3c`）の通過判定では、`blocker_boundary` が当該境界以前のサブ項目 `OI-10*` について実測妥当性を確認し（後続境界向けサブ項目は次境界へ持ち越し可）、実測乖離が生じた場合のみ該当要件・暫定値を改訂する。
 
 ### OI-11: AI 用別アカウント移行トリガおよび非公開アーカイブのプライバシー例外手順（`C`）
 

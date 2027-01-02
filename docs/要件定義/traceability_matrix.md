@@ -6,7 +6,8 @@
 - **`req_type` の略号**: RES＝研究要件（論文の判定に直結）、FR＝機能要件、NFR＝非機能要件、CON＝制約（守るべき前提と規則）、CAL＝実測で決める校正項目
 - **`priority` 許容 enum（単一値）**: `must` | `should` | `could` | `conditional_must`（条件補足や部分拡張は `notes` 列へ分離）
 - **`priority` の判定基準**: `must` は、欠けると Stage 1 の判定（MVP・論文ゲート・優越性検定）、データの保全、安全と費用の歯止めのどれかが成り立たないもの。`should` は、ほかの手段でしのげるが、ないと手間か見落としが増えるもの。`could` は、なくても支障がないもの（要件単位では 0 件）。`conditional_must` は、`notes` の条件に当てはまる場合だけ必須のもの
-- **遅れたときに縮小・延期する順番**: ①`should` の 3 件（`REQ-DAT-002`、`REQ-OPS-005`［クラウドを使う場合を除く］、Stage 2 への備えである `REQ-PHY-003` の (2)〜(4)）、②使い勝手に関わる部分（`REQ-RES-001` の `dedicated`、`REQ-PRT-001` の両面印刷）、③標本数を目標値から最低値へ（ホールドアウト 15→10 設計、1 設計あたり 10→8 機、1 機あたり有効 4→3 投。結果を見て減らすことを防ぐため、各計測の事前登録の前に限る）。ここまでで足りなければ期限を延ばし、論文ゲートの基準、データの保全、安全と費用の歯止めは縮小しない。縮小はオーナーが決めて `notes` に記録する。`[仮定/要確認]`（`OI-10`）
+- **遅れたときに縮小・延期する順番**: ①`should` の 3 件（`REQ-DAT-002`、`REQ-OPS-005`［クラウドを使う場合を除く］、Stage 2 への備えである `REQ-PHY-003` の (2)〜(4)）、②`should` とした枝番（次の項目の順）、③標本数を目標値から最低値へ（ホールドアウト 15→10 設計、1 設計あたり 10→8 機、1 機あたり有効 4→3 投。結果を見て減らすことを防ぐため、各計測の事前登録の前に限る）。ここまでで足りなければ期限を延ばし、論文ゲートの基準、データの保全、安全と費用の歯止めは縮小しない。縮小はオーナーが決めて `notes` に記録する。`[仮定/要確認]`（`OI-10`）
+- **`should` とする枝番**（要件そのものは `must`。見送るときは、上から順に、かっこ内の代わりの方法とともに記録する）: ①`REQ-OPS-006` (1)(4) の README とテンプレートの更新（境界の判定を止めず、次の変更のときに直す）、②`REQ-PRT-001` の両面印刷（片面だけで印刷する）、③`REQ-RES-001` の `dedicated` と、もう一方の OS での確認（`interactive` だけで動かし、確かめていない OS を記録する）、④`REQ-OPS-001` (3) のライブ進捗確認（ログとチェックポイントを直接読む）、⑤`REQ-OPS-002` (1) のうち、探索の実行中の印刷・取込・閲覧（探索を一時停止してから行う）、⑥`REQ-RES-006` (2) の 30 分の時間目標（再開できることだけを確かめ、かかった時間を記録する）。`[仮定/要確認]`（`OI-10`）
 - **`exit_boundary` 許容 enum（単一値・初回必須通過境界）**: `phase_0a` | `phase_0b` | `boundary_1` | `boundary_2` | `boundary_3a` | `boundary_3b` | `boundary_3c`（順序: `phase_0a < phase_0b < boundary_1 < boundary_2 < boundary_3a < boundary_3b < boundary_3c`。初回の境界だけでは確かめきれない要件は、[acceptance_checklist.md](./acceptance_checklist.md) の「複数の境界で確かめる要件」の表で範囲を分け、初回の境界ではその表の初回の範囲を満たせば合格とする）
 - **`depends_on` 記載基準**: 実装・検証順序を拘束する非循環のハード依存のみを記載する（既存逆辺と循環を生じる参照関係は含めない。トポロジカルソート循環 0 件、およびすべての `depends_on` 辺 `u -> v`［前提 `u` → 依存元 `v`］について境界単調性 `rank(exit_boundary(u)) <= rank(exit_boundary(v))` を必須とする。本文で参照していてもここに載せない ID は、説明のための参照とみなす。要件を変えたときは本文の参照と照合し、前提として使う ID の漏れがないことをレビューで確かめる）
 - **`cal_depends_on` 記載基準**: 境界 3-a 以降の実測確定・校正凍結に依存する `CAL-*` 参照を `depends_on` から分離記載する（境界単調性チェック対象外。[calibration_parameters.md](./calibration_parameters.md) の `target_req` と 1 対 1 双方向一致を必須とする。`CAL-*` 自体は実測入力ノードのため `depends_on` / `cal_depends_on` とも `-` とする）
@@ -31,19 +32,19 @@
 | `REQ-PHY-001` | FR | `must` | `both` | `boundary_1` | `REQ-DOM-002`, `REQ-SCP-004` | `CAL-001` | Gate A（並進/全角インパルス保存・慣性乗積規約）/ Gate A+ / Gate B・方式 (b) |
 | `REQ-PHY-002` | FR | `must` | `stage_1` | `boundary_1` | `REQ-DOM-004`, `REQ-PHY-001` | `CAL-001` | Stage 1 IN/OUT・大気・計算の条件と終了・2 軸剛性（2/4 層 $I_{\text{eff}}$ 補間校正・地面効果感度確定） |
 | `REQ-PHY-003` | NFR | `should` | `both` | `boundary_1` | `REQ-PHY-001` | `-` | Stage 2 への備え（見送れるのは (2)〜(4)。(1) シナリオ入力は `REQ-PHY-004` が使う） |
-| `REQ-PHY-004` | FR | `must` | `stage_1` | `boundary_1` | `REQ-PHY-002`, `REQ-DOM-007` | `CAL-001` | Morris→Sobol・アブレーション・計算内探索アブレーション＆簡易製造公差 UQ |
+| `REQ-PHY-004` | FR | `must` | `stage_1` | `boundary_1` | `REQ-PHY-002`, `REQ-PHY-003`, `REQ-DOM-007` | `CAL-001` | Morris→Sobol・アブレーション・計算内探索アブレーション＆簡易製造公差 UQ |
 | `REQ-PHY-005` | CON | `must` | `stage_1` | `boundary_3a` | `REQ-PHY-001`, `REQ-PHY-004`, `REQ-SCP-001` | `CAL-001`, `CAL-003` | 2 段階凍結・登録した 1 組での逆推定（$k_{\text{fit}} \le 2$）＆6-fold LOAO・正式再オープン $N_{\text{specimen}} \ge 5$ |
 | `REQ-EXP-001` | CON | `must` | `both` | `boundary_1` | `REQ-DOM-001` | `-` | 定番 6 機体・境界 2 対象 4 機固定（境界 1 台帳・印刷確認） |
-| `REQ-EXP-002` | CON | `must` | `stage_1` | `boundary_2` | `REQ-EXP-001`, `REQ-DAT-003`, `REQ-PRT-002` | `-` | 反復試行・別枠トリム・2 回平均ドリフト引退・補填の対象と数え方・+50% 予備機上限＆ITT 主解析 |
+| `REQ-EXP-002` | CON | `must` | `stage_1` | `boundary_2` | `REQ-EXP-001`, `REQ-EXP-005`, `REQ-DAT-003`, `REQ-PRT-002` | `-` | 反復試行・別枠トリム・2 回平均ドリフト引退・補填の対象と数え方・+50% 予備機上限＆ITT 主解析 |
 | `REQ-EXP-003` | CON | `must` | `stage_1` | `boundary_2` | `REQ-DOM-005`, `REQ-EXP-002` | `-` | 24h 静置・繊維/気流/温湿度ドリフト中断・SMD 離手バランス（境界 2 は 24h 免除） |
-| `REQ-EXP-004` | CON | `must` | `stage_1` | `boundary_2` | `REQ-EXP-002`, `REQ-EXP-003`, `REQ-DAT-004` | `-` | 無効試行・ブラインド判定・`specimen_id` 直接スレート（二重別名廃止） |
+| `REQ-EXP-004` | CON | `must` | `stage_1` | `boundary_2` | `REQ-EXP-002`, `REQ-EXP-003`, `REQ-EXP-005`, `REQ-EXP-006`, `REQ-DAT-004` | `-` | 無効試行・ブラインド判定・`specimen_id` 直接スレート（二重別名廃止） |
 | `REQ-EXP-005` | NFR | `must` | `stage_1` | `boundary_1` | `REQ-DOM-005` | `-` | iPad 2 台 4K 60fps CFR・2 台の時刻の結合・投射ごとの必須記録項目・動画の保管は `REQ-DAT-005` の規則（着手の順序は縛らない）・歪み`< 1%`/RSS・層化再ラベリング $t_0/t_1$＆`ICC(A,1)` |
 | `REQ-EXP-006` | FR | `must` | `stage_1` | `boundary_1` | `REQ-EXP-005`, `REQ-DOM-005`, `REQ-DAT-003`, `REQ-PRT-002` | `-` | `mivio` 契約・Python 2 次 OLS 4 区分・手で記録した値の取込（境界 1 白紙片疎通） |
-| `REQ-PRT-001` | FR | `must` | `both` | `boundary_1` | `REQ-DOM-001`, `REQ-DAT-003` | `-` | A4 100% 実寸 PDF 印刷パック（両面印刷は縮小の対象） |
+| `REQ-PRT-001` | FR | `must` | `both` | `boundary_1` | `REQ-DOM-001`, `REQ-DAT-003` | `-` | A4 100% 実寸 PDF 印刷パック（両面印刷は `should`） |
 | `REQ-PRT-002` | FR | `must` | `both` | `boundary_1` | `REQ-PRT-001` | `-` | 一意手順書・検品寸法表（$d_{\text{CG}} \ge 0 \to x_{\text{CG}} = -d_{\text{CG}}$、左右開き角 $\delta_L, \delta_R$ 含む）・3D ビューアのみ `could` |
 | `REQ-ENV-001` | CON | `must` | `both` | `boundary_1` | `REQ-SCP-007` | `-` | Python 3.12＋C++20/CUDA 単一ソース・ビルド定義必須フラグ＆丸め差回帰 |
 | `REQ-ENV-002` | CON | `must` | `both` | `boundary_1` | `REQ-SCP-004`, `REQ-ENV-001` | `-` | CPU 互換単一ソース境界 |
-| `REQ-RES-001` | NFR | `must` | `both` | `boundary_1` | `REQ-ENV-001` | `-` | 汎用ロール（`interactive`/`dedicated`；`dedicated` は縮小の対象） |
+| `REQ-RES-001` | NFR | `must` | `both` | `boundary_1` | `REQ-ENV-001` | `-` | 汎用ロール（`interactive`/`dedicated`；`dedicated` は `should`） |
 | `REQ-RES-002` | NFR | `must` | `both` | `boundary_1` | `REQ-RES-001` | `-` | 絶対安全床 4 項目（固定チャンク簡易バッテリーポーリング） |
 | `REQ-RES-003` | NFR | `must` | `both` | `boundary_1` | `REQ-DAT-001`, `REQ-DAT-003` | `-` | 1 台完結・単一ライター・3 点一致・手元の計算予算と停止・本探索 30 日以内 |
 | `REQ-RES-004` | NFR | `conditional_must` | `stage_1` | `boundary_3b` | `REQ-RES-003`, `REQ-SCP-005`, `REQ-PHY-005`, `REQ-OPS-005`, `REQ-SEC-001` | `CAL-002` | 境界 3-b 任意クラウドバースト時のみ発火 |
@@ -51,9 +52,9 @@
 | `REQ-RES-006` | NFR | `must` | `both` | `boundary_1` | `REQ-OPS-004`, `REQ-DAT-001` | `-` | RTO（クラッシュ 5 分・軽量コピー 30 分） |
 | `REQ-DAT-001` | NFR | `must` | `both` | `boundary_1` | `-` | `-` | 可搬データルート・4 領域隔離・リンクとルート脱出の拒否 |
 | `REQ-DAT-002` | NFR | `should` | `both` | `boundary_1` | `REQ-DAT-001`, `REQ-DAT-003` | `-` | オフラインのカタログ照会（保存先は `REQ-DAT-003` の ID 台帳と同じ） |
-| `REQ-DAT-003` | NFR | `must` | `both` | `boundary_1` | `REQ-DAT-001` | `-` | 4 階層小文字固定 ASCII ID 正規表現（`\Z` 終端）・ID 台帳・`design_id` の採番対象 |
+| `REQ-DAT-003` | NFR | `must` | `both` | `boundary_1` | `REQ-DAT-001` | `-` | 4 階層小文字固定 ASCII ID 正規表現（全体一致）・ID 台帳・`design_id` の採番対象・設計と評価の記録の必須項目 |
 | `REQ-DAT-004` | NFR | `must` | `both` | `boundary_1` | `REQ-DAT-003` | `-` | 追記専用・安全削除 2 区分・旧版データの読込（`REQ-OPS-002` は逆辺回避） |
-| `REQ-DAT-005` | NFR | `must` | `both` | `boundary_1` | `REQ-DAT-001`, `REQ-DAT-004` | `-` | PC 外の 2 つの写し・保管先の区分・iPad 退避（2 TB 級目安）・復元テスト |
+| `REQ-DAT-005` | NFR | `must` | `both` | `boundary_1` | `REQ-DAT-001`, `REQ-DAT-004` | `-` | PC 外の 2 つの写し・保管先の区分・iPad 退避（2〜4 TB 級 × 2 目安）・復元テスト |
 | `REQ-OPS-001` | FR | `must` | `both` | `boundary_1` | `REQ-PRT-001`, `REQ-EXP-006`, `REQ-RES-003`, `REQ-DAT-001`, `REQ-DAT-005`, `REQ-OPS-003` | `-` | CLI 15 操作・終了コード 3 区分（(10) は `REQ-DAT-002` を採用した場合） |
 | `REQ-OPS-002` | NFR | `must` | `both` | `boundary_1` | `REQ-OPS-001`, `REQ-DAT-004` | `-` | 同時実行制御・危険操作・監査ログ 6 項目・役割と人間専用の判断・AI に渡さないデータ |
 | `REQ-OPS-003` | FR | `must` | `both` | `boundary_1` | `REQ-PHY-001`, `REQ-PHY-002`, `REQ-DOM-007` | `-` | 異常 3 レーン・暫定 `L/D > 18`（$Re, AR$ 連動）・定数出力退化・`pending_max_count` |

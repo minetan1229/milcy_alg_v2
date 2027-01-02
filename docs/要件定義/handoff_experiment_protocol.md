@@ -2,7 +2,7 @@
 
 - `normative`: `false`
 - `status`: `deferred_handover`
-- `updated_at`: `2027-01-02T11:12:00Z`
+- `updated_at`: `2027-01-02T11:45:00Z`
 - 上位目次: [main.md](./main.md)
 
 ## 計測開始前 事前登録凍結ゲート（重要）
@@ -14,7 +14,7 @@
 
 ## 1. 事前登録凍結対象（計測開始前に不変ロック・旧本文付録からの移管）
 
-- **Mann-Whitney U タイ補正・方向性判定・効果量・ITT 主解析固定細則**（元: `REQ-SCP-002`, `REQ-EXP-002`）: 60fps 量子化下の同点に対するタイ補正付き両側 Mann-Whitney U 検定、優越性成立の方向性規則（探索優勝機 $-$ スカイキングの Hodges-Lehmann 位置ずれ推定量 $\Delta_{\text{HL}} > 0$；$\Delta_{\text{HL}} \le 0$ は優越性未実証）、効果量 Cliff's $\delta_{\text{Cliff}}$ および対応なし HL 95% CI の具体計算手順・使用ライブラリ版数。主解析は `REQ-EXP-002` 3 系統のうち **①全観測 ITT 相当** に固定（②完走機のみ Per-Protocol および ③bounds 解析は感度解析）し、`+50%`（`floor(0.5 * 計画機体数)`）予備機上限超過で `structural_unreliable` が付与された設計は優位性主張から除外・構造的失敗として報告のうえ bounds 感度解析で評価する。
+- **Mann-Whitney U タイ補正・方向性判定・効果量・ITT 主解析固定細則**（元: `REQ-SCP-002`, `REQ-EXP-002`）: 60fps 量子化下の同点に対するタイ補正付き両側 Mann-Whitney U 検定、優越性成立の方向性規則（探索優勝機 $-$ スカイキングの Hodges-Lehmann 位置ずれ推定量 $\Delta_{\text{HL}} > 0$；$\Delta_{\text{HL}} \le 0$ は優越性未実証）、効果量 Cliff's $\delta_{\text{Cliff}}$ および対応なし HL 95% CI の具体計算手順・使用ライブラリ版数。主解析は `REQ-EXP-002` 3 系統のうち **①全観測 ITT 相当**（母集団は `REQ-SCP-002` に従う）に固定（②完走機のみ Per-Protocol および ③bounds 解析は感度解析）し、`+50%`（`floor(0.5 * 計画機体数)`）予備機上限超過で `structural_unreliable` が付与された設計は優位性主張から除外・構造的失敗として報告のうえ bounds 感度解析で評価する。
 - **境界 3-c 比較ペア・ファミリーサイズ $m$・最小実用効果・Blinded SSR 細則**（元: `REQ-SCP-002`）: 探索優勝機の固定 `design_id`、比較ペア数 $m$（主比較 $m = 1$ 推奨）、最小実用効果（$+10\%$ または $+0.5\text{ s}$ の大きい方）、および盲検プール分散再推定（Blinded SSR）の具体パラメータ（有限標本補正を含む推定式：等群 $n_1$ 時点 $\sigma^2 + \frac{n_1}{2(2n_1-1)}\Delta_{\text{target}}^2$・大標本極限 $\Delta_{\text{target}}^2/4$、中間参照 1 回時点、固定 $\alpha$ と目標効果量 $\Delta_{\text{target}}$、個人実施可能な上限 $n_{\max}$）および判定手順。
 - **再オープン $t$ 検定の事前固定標本数 $N_{\text{specimen}} \ge 5$ および独立スクランブル RQMC レプリケート数 $R$**（元: `REQ-PHY-005`, `CAL-003`）: 正式再オープン判定の事前固定標本数 $N_{\text{specimen}} \ge 5$（$N = 2\text{–}4$ は `exploratory_insufficient_n` 隔離・ピーキング拡張／任意停止禁止）および規範下限 $R \ge 8$（$\nu_{\text{sim}} = R - 1 \ge 7$）を満たす具体値 $R$ の事前確定。
 - **境界 2 初速レンジの具体上下限 `[v_min, v_max] m/s`**（元: `REQ-EXP-002`, `REQ-DOM-005`）: Smoke Gate での妥当初速レンジ確認基準。

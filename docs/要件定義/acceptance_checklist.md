@@ -14,7 +14,7 @@
 ## Must（第 1 論文提出の必須ゲート）
 
 - [ ] `REQ-SCP-001`（[01](./01_scope_and_roadmap.md#req-scp-001)）: RQ/仮説/反証条件・初期単一進化的/QD 探索族固定、境界 3-a MVP ゲートおよび境界 3-c 独立ホールドアウト論文ゲート（$T_{\text{floor}} = 0.05\text{ s}$ 適用・95% CI・副指標）達成
-- [ ] `REQ-SCP-002`（[01](./01_scope_and_roadmap.md#req-scp-002)）: 探索優勝機 vs スカイキング（Sky King）の `specimen_id` 単位タイ補正付き両側 MWU・方向性 $\Delta_{\text{HL}} > 0$・Cliff's $\delta_{\text{Cliff}}$・HL 95% CI・ITT 主解析固定・`structural_unreliable` 除外・Blinded SSR 有限標本補正・副次 LMM 完了
+- [ ] `REQ-SCP-002`（[01](./01_scope_and_roadmap.md#req-scp-002)）: 探索優勝機 vs スカイキング（Sky King）の `specimen_id` 単位タイ補正付き両側 MWU・方向性 $\Delta_{\text{HL}} > 0$・Cliff's $\delta_{\text{Cliff}}$・HL 95% CI・ITT 主解析固定・`structural_unreliable` 除外・Blinded SSR 有限標本補正・副次 LMM 完了（主解析の母集団は事前定義の除外後：`OI-52`）
 - [ ] `REQ-SCP-003`（[01](./01_scope_and_roadmap.md#req-scp-003)）: Phase 0＋3 層境界（垂直スライス段階検収・状態タグ隔離）遵守およびスコープ外機能未混入確認
 - [ ] `REQ-SCP-004`（[01](./01_scope_and_roadmap.md#req-scp-004)）: 単方向依存・単一評価器・フラグ 0 件・校正定数外部化＆Fail Fast・モック禁止・本番はりぼて 0 件監査合格
 - [ ] `REQ-SCP-006`（[01](./01_scope_and_roadmap.md#req-scp-006)）: 旧 `Milcy-algorithm`（v1）からのクリーンルーム非複製確認・引用出典記録完了
@@ -90,7 +90,7 @@
 ## Conditional Must / Should（条件発火または任意拡張ゲート；単独 `could` 要件は 0 件）
 
 - [ ] `REQ-RES-004`（`conditional_must` / [05](./05_runtime_and_compute.md#req-res-004)）: 境界 3-b 任意クラウドバースト時に Unlock 4/4（最短 TTL 自動 `destroy` 実動作スモークテスト含む）・一次防波堤（プリペイド/ハード上限/デッドマン TTL）＋二次安全弁（ソフトドレイン／ハード即時 `destroy`）・巻き戻り防止・統一停止式（`!isfinite` 即時停止含む）検証合格（単機完走時は正当スキップ記録）
-  - [ ] `(a)` 解禁条件（Unlock 4/4）
+  - [ ] `(a)` 解禁条件（Unlock 4/4・解禁前スモークの例外 `OI-51`）
   - [ ] `(b)` 2 段コスト安全弁とソフト/ハード停止分離
   - [ ] `(c)` RPO と巻き戻り防止
   - [ ] `(d)` 統一停止式

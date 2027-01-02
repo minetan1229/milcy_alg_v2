@@ -35,7 +35,7 @@
 | `REQ-EXP-003` | CON | `must` | `stage_1` | `boundary_2` | `REQ-DOM-005`, `REQ-EXP-002` | `-` | 24h 静置・繊維/気流/温湿度ドリフト中断・SMD 離手バランス（境界 2 は 24h 免除） |
 | `REQ-EXP-004` | CON | `must` | `stage_1` | `boundary_2` | `REQ-EXP-002`, `REQ-DAT-004` | `-` | 無効試行・ブラインド判定・`specimen_id` 直接スレート（二重別名廃止） |
 | `REQ-EXP-005` | NFR | `must` | `stage_1` | `boundary_1` | `REQ-DOM-005` | `-` | iPad 2 台 4K 60fps CFR・歪み`< 1%`/RSS・層化再ラベリング $t_0/t_1$＆`ICC(A,1)` |
-| `REQ-EXP-006` | FR | `must` | `stage_1` | `boundary_1` | `REQ-EXP-005`, `REQ-DOM-005`, `REQ-DAT-003` | `-` | `mivio` 契約・Python 2 次 OLS 4 区分（境界 1 白紙片疎通） |
+| `REQ-EXP-006` | FR | `must` | `stage_1` | `boundary_1` | `REQ-EXP-005`, `REQ-DOM-005`, `REQ-DAT-003` | `-` | `mivio` 1.1.0 契約・PTS 検算・Python 2 次 OLS 4 区分（境界 1 白紙片疎通） |
 | `REQ-PRT-001` | FR | `must` | `both` | `boundary_1` | `REQ-DOM-001`, `REQ-DAT-003` | `-` | A4 100% 実寸 PDF 印刷パック |
 | `REQ-PRT-002` | FR | `must` | `both` | `boundary_1` | `REQ-PRT-001` | `-` | 一意手順書・検品寸法表（$d_{\text{CG}} \ge 0 \to x_{\text{CG}} = -d_{\text{CG}}$ 含む）・3D ビューアのみ `could` |
 | `REQ-ENV-001` | CON | `must` | `both` | `boundary_1` | `REQ-SCP-007` | `-` | Python 3.12＋C++20/CUDA 単一ソース・ビルド定義必須フラグ＆丸め差回帰 |

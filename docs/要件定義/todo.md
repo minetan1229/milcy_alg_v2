@@ -2,7 +2,7 @@
 
 - `document_version`: `0.2.1`
 - `created_at`: `2027-01-01T01:37:00Z`
-- `updated_at`: `2027-01-01T18:20:00Z`
+- `updated_at`: `2027-01-02T10:59:00Z`
 - `normative`: `false`
 - `status`: `active`
 - `binding_role`: `guidance`（ユーザー明示指示による `AGENTS.md` L25 例外配置の非規範トラッカー。通常計画は `docs/plans/` 配置、`handoff_*.md` のような TBD 免除対象外。規範正本は [main.md](./main.md) 配下の `01`〜`06`・[traceability_matrix.md](./traceability_matrix.md)・[acceptance_checklist.md](./acceptance_checklist.md)）
@@ -36,7 +36,7 @@ flowchart LR
 
 ```mermaid
 pie showData
-  title アーキテクチャ検証 18 項目の達成状況（master: 038fbab / 完了 0・一部完了 14・未着手 4）
+  title アーキテクチャ検証 18 項目の達成状況（master: da144a1 / 完了 0・一部完了 14・未着手 4）
   "一部完了（要件定義・CI・初回ADRまで）" : 14
   "未着手（基本設計図・環境骨格・PoC・反証記録）" : 4
 ```
@@ -75,7 +75,7 @@ pie showData
 
 ## 5. 優先順位付き ToDo（次にやること）
 
-- **進捗サマリ（`master: 038fbab` 時点）**: 完了 `3 / 15` 件（`- [x]`：Phase 0a 検証基盤・マージガード・初回 ADR 6 本）／未完了 `12 / 15` 件（`- [ ]`：Phase 0 出口人間確認 2 件＋境界 1〜3 実装・基本設計・実機実験 10 件）。要件定義の文書整備および基本設計への引き継ぎ分離は [docs/基本設計/future.md](../基本設計/future.md) にて完了済みです。
+- **進捗サマリ（`master: da144a1` 時点）**: 完了 `3 / 15` 件（`- [x]`：Phase 0a 検証基盤・マージガード・初回 ADR 6 本）／未完了 `12 / 15` 件（`- [ ]`：Phase 0 出口人間確認 2 件＋境界 1〜3 実装・基本設計・実機実験 10 件）。要件定義の文書整備および基本設計への引き継ぎ分離は [docs/基本設計/future.md](../基本設計/future.md) にて完了済みです。
 
 ### P0：Phase 0 出口ブロッカー（基本設計・本流 `src/` マージ前の必須ゲート）
 
@@ -88,7 +88,7 @@ pie showData
 
 ※基本設計・契約へ託す要件の引き継ぎは [docs/基本設計/future.md](../基本設計/future.md) へ分離済みです（以下の環境骨格・PoC 実装自体は未着手）。
 
-- [x] `[AI/実装]` 初回 ADR 6 本（[docs/adr/README.md](../adr/README.md)・`20270101-01`〜`06`）を固定する（品質特性優先順位、Python 3.12＋C++20/CUDA 12.x 単一ソース、付加質量方式 (b) 固定、4 階層 ASCII ID、3 資源カウンタ・統一停止式・OOS 予算設計）
+- [x] `[AI/実装]` 初回 ADR 6 本（[docs/adr/README.md](../adr/README.md)・`20270101-01`〜`06`）を固定する（品質特性優先順位、Python 3.12＋C++20/CUDA 12.x 単一ソース、付加質量方式 (b) 固定、4 階層 ASCII ID、3 資源カウンタ・統一停止式・OOS 予算設計、質量行列事前 Cholesky 分解・CVaR10 推定安定化・2 次 OLS 端点分散緩和方針）
 - [ ] `[AI/実装]` `Sync-1` 最小契約・環境再現骨格（`uv.lock`・`CMakeLists.txt` 骨格、`4-3`）を先行固定する（`tf32_enabled: false`・FMA 縮約禁止・Eigen 直接依存禁止）
 - [ ] `[AI/実装]` 最小 PoC ①（`REQ-PHY-001`, `REQ-DOM-005`, `REQ-ENV-001`, `REQ-RES-005`）：Python 3.12–C++20/CUDA 最小バインディング＋6×6 ソルバを実装し、Gate A 全項目（保存則・$\Delta t/2$ 収束・慣性テンソル FAIL Fast）・FRD/NED/`mivio` 4 象限座標規約テスト（$I_{xz}=-\int xz\,dm$ 含む）・Gate A+（解析解 4 点・感度符号・独立 2D 剛体 3DoF 検算）・Gate B（FP32/FP64 パリティ＋方式 (b) 非保存仕事分離監視）を実測し、Gate 報告 4 点（実測/閾値/誤差定義/合否）と再現メタデータ（`cal_set_hash`/`git_sha`/`rng_seed`/積分器・`dt`・精度）を記録する
 - [ ] `[AI/実装・人間撮影]` 最小 PoC ②（`REQ-EXP-006`）：白 A4 紙片 1 クリップ（4K 60fps HEVC・実背景・検証用領域隔離）の `mivio` 実出力取込（`schema_version`・単位規約・CFR/実 PTS 単調増加・`scale_px_per_m > 0`・`+y_img = -Z_D`）と Python 側 2 次 OLS（中点正規化 $u \in [-1,1]$・鉛直自由フィット・4 区分判定）＋異常注入 100% 隔離テストを検証する
@@ -110,5 +110,5 @@ pie showData
 
 ## 6. 個人研究・物理バッチ基盤としての YAGNI 線引きと未検証事項
 
-- **意図的に軽量化・非適用とする Web サービス向け項目（および残す必須代替）**: 常時稼働率（99.9% 等）・Web API 型 p95/p99 SLA・24/7 オンコール（自動停止＋非ブロッキング Webhook で代替）、分散サーキットブレーカー（一次防波堤［プリペイド上限・デッドマン TTL］＋統一停止式［`!isfinite` 即時停止］＋連続 100 棄却停止で代替）、OpenTelemetry 的 `trace_id`・Web サービス向けエンドユーザー PII 管理基盤（`run_id`/`chunk_id`/`crn_epoch_id`/`cal_set_hash` 等の研究系相関 ID で代替。なお実機動画に含まれる顔・音声の肖像権・プライバシー保護は `REQ-SEC-001`・`REQ-SCP-008` および [open_issues.md](./open_issues.md)（`OI-06`） にて規範管理する）、Terraform 等の本格 IaC・カナリアデプロイ（`uv.lock`/`CMakeLists.txt` 必須フラグ・CUDA 12.x 固定の決定論再現で代替）、計算 PC/運用者の HA 冗長化・フル STRIDE・KMS/保存時暗号化・自動鍵ローテーション・SLO バーンレート型ページング（1 台完結・`.env` 分離・手動失効手順で代替）。
+- **意図的に軽量化・非適用とする Web サービス向け項目（および残す必須代替）**: 常時稼働率（99.9% 等）・Web API 型 p95/p99 SLA・24/7 オンコール（自動停止＋非ブロッキング Webhook で代替）、分散サーキットブレーカー（一次防波堤［プリペイド上限・デッドマン TTL］＋統一停止式［`!isfinite` 即時停止］＋連続 100 棄却停止で代替）、OpenTelemetry 的 `trace_id`・Web サービス向けエンドユーザー PII 管理基盤（`run_id`/`chunk_id`/`crn_epoch_id`/`cal_set_hash` 等の研究系相関 ID で代替。なお実機動画に含まれる顔・音声の肖像権・プライバシー保護は `REQ-SEC-001`・`REQ-SCP-008` および [open_issues.md](./open_issues.md)（`OI-06`）にて規範管理する）、Terraform 等の本格 IaC・カナリアデプロイ（`uv.lock`/`CMakeLists.txt` 必須フラグ・CUDA 12.x 固定の決定論再現で代替）、計算 PC/運用者の HA 冗長化・フル STRIDE・KMS/保存時暗号化・自動鍵ローテーション・SLO バーンレート型ページング（1 台完結・`.env` 分離・手動失効手順で代替）。
 - **未検証事項（ローカルクローン確認範囲外）**: GitHub サーバ側の Ruleset（`RS-1`/`RS-2`）、Secret Scanning / Push Protection、および AI 用 fine-grained PAT の実権限スコープ（`workflows:write = None` 等）はリモート管理画面での人間確認が必要。
